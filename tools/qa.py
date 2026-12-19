@@ -1,0 +1,180 @@
+"""HEMOWORKS QA suite. Run:  python tools/qa.py [--quick]
+Runs headless Godot checks and prints PASS/FAIL per check. Exit code 1 if anything failed."""
+import json, os, re, subprocess, sys, glob
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GODOT = os.path.expandvars(r"%USERPROFILE%\tools\godot\Godot_v4.7.2-stable_win64_console.exe")
+QUICK = "--quick" in sys.argv
+results = []
+
+# Every QA run gets its own user-data folder (Godot reads %APPDATA% on Windows), so tests never
+# touch the player's saves, settings or achievements in %APPDATA%/HEMOWORKS.
+import tempfile as _tf
+QA_ENV = dict(os.environ)
+QA_ENV["APPDATA"] = os.path.join(_tf.gettempdir(), "hemoworks_qa_appdata")
+os.makedirs(QA_ENV["APPDATA"], exist_ok=True)
+
+def godot(args, timeout=600):
+    p = subprocess.run([GODOT, "--headless", "--path", ROOT] + args, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout, env=QA_ENV)
+    return p.stdout + p.stderr
+
+def errors_in(out):
+    bad = []
+    for line in out.splitlines():
+        if ("SCRIPT ERROR" in line or "Parse Error" in line or line.startswith("ERROR:")) \
+                and "leaked" not in line and "resources still in use" not in line:
+            bad.append(line.strip())
+    return bad
+
+def check(name, ok, detail=""):
+    results.append((name, ok, detail))
+    print(("PASS " if ok else "FAIL ") + name + ("  — " + detail if detail else ""), flush=True)
+
+# 1. import
+out = godot(["--import"], 900)
+check("import", not errors_in(out), "; ".join(errors_in(out)[:3]))
+
+# 2. every mode / difficulty boots and simulates
+for mode in ["campaign", "endless", "sandbox", "tutorial"]:
+    for diff in (["normal"] if QUICK else ["easy", "normal", "hard"]):
+        out = godot(["--", "--mode=" + mode, "--difficulty=" + diff, "--demo" if mode != "tutorial" else "--x",
+                     "--enemies", "--sim=20", "--frames=40", "--report"])
+        rep = [l for l in out.splitlines() if l.startswith("REPORT")]
+        err = errors_in(out)
+        check(f"run {mode}/{diff}", bool(rep) and not err, (err[:2] or rep[:1] or ["no REPORT"])[0][:160])
+
+# 3. save / load round trip
+out = godot(["--", "--demo", "--enemies", "--sim=15", "--saveload", "--frames=20"])
+m = re.search(r"SAVELOAD ok=(\w+).*", out)
+check("save/load round trip", bool(m) and m.group(1) == "true" and not errors_in(out), m.group(0) if m else "no SAVELOAD line")
+
+out = godot(["--", "--demo", "--sim=5", "--savefile", "--frames=10"])
+m = re.search(r"SAVEFILE write=(\w+) valid=(\w+) rejects_damaged=(\w+)", out)
+check("save file write/validate/reject damaged", bool(m) and m.groups() == ("true", "true", "true"), m.group(0) if m else "no SAVEFILE line")
+
+# 4. localisation: every Loc.t("KEY") literal exists with ru + en
+table = {}
+for f in glob.glob(os.path.join(ROOT, "locale", "*.json")):
+    table.update(json.load(open(f, encoding="utf-8")))
+missing, half = set(), set()
+for f in glob.glob(os.path.join(ROOT, "scripts", "**", "*.gd"), recursive=True):
+    for key in re.findall(r'Loc\.t\("([A-Z0-9_]+)"', open(f, encoding="utf-8").read()):
+        if key.endswith("_") or key in ("KEY", "KEY_WITH_ARGS"):
+            continue  # prefixes built at runtime / doc examples
+        if key not in table:
+            missing.add(key)
+        elif not table[key].get("ru") or not table[key].get("en"):
+            half.add(key)
+for k, v in table.items():
+    if isinstance(v, dict) and (not v.get("ru") or not v.get("en")):
+        half.add(k)
+check("locale keys exist", not missing, ", ".join(sorted(missing))[:300])
+check("locale ru+en complete", not half, ", ".join(sorted(half))[:300])
+for f in glob.glob(os.path.join(ROOT, "data", "*.json")):
+    d = json.load(open(f, encoding="utf-8"))
+    bad = []
+    def walk(x, path=""):
+        if isinstance(x, dict):
+            for key in list(x.keys()):
+                if key.endswith("_ru") and (key[:-3] + "_en") not in x:
+                    bad.append(path + "/" + key)
+                walk(x[key], path + "/" + str(key))
+        elif isinstance(x, list):
+            for i, y in enumerate(x):
+                walk(y, path + f"[{i}]")
+    walk(d)
+    check("data ru/en pairs " + os.path.basename(f), not bad, ", ".join(bad[:5]))
+
+# 4b. map generator: 100 seeds must be playable (reachable wounds, nutrients near the heart, space)
+out = godot(["--", "--mapcheck=100", "--frames=3"])
+m = re.search(r"MAPCHECK done bad=(\d+) of (\d+)", out)
+check("map seeds playable", bool(m) and m.group(1) == "0", m.group(0) if m else "no MAPCHECK line")
+
+# 4c. menu panels driven like a player: open each one and leave with Esc; hover + click every gene.
+# A null call here is only a SCRIPT ERROR in debug but a hard crash in the release build.
+for tour in ("esc_tour", "genome_tour"):
+    out = godot(["--", "--menushot=none", "--menupanel=" + tour], 300)
+    ok = ("MENUTOUR done " + tour) in out and not errors_in(out)
+    check("menu tour " + tour, ok, "; ".join(errors_in(out)[:2]) or ("" if ok else "no MENUTOUR line"))
+
+# 4d. support: a throwaway local server, then the game's support window sends a letter and a
+# Supporter chat line through it. Letters and the chat are two separate channels, so the server
+# must hold two threads for the one player (the letter only in "letter", the chat line only in
+# "chat"), and each tab of the window must show only its own message.
+import socket, tempfile, time, urllib.request
+with socket.socket() as s_:
+    s_.bind(("127.0.0.1", 0)); port = s_.getsockname()[1]
+db = os.path.join(tempfile.gettempdir(), "hemoworks_qa_support.sqlite")
+if os.path.exists(db):
+    os.remove(db)
+sup_base = f"http://127.0.0.1:{port}"
+sup_http = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # never through a system proxy
+
+def desk(path):
+    """What the developer's desk app would get from the test server."""
+    req = urllib.request.Request(sup_base + path, headers={"Authorization": "Bearer qa"})
+    with sup_http.open(req, timeout=10) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+srv = subprocess.Popen([sys.executable, os.path.join(ROOT, "support", "server", "dev_server.py"), "--port", str(port),
+                        "--admin-token", "qa", "--db", db, "--quiet"])
+out, sup_threads, sup_msgs, sup_err = "", [], {}, ""
+try:
+    for _ in range(40):   # until the server listens (10 s at most)
+        try:
+            sup_http.open(sup_base + "/health", timeout=1).read()
+            break
+        except OSError:
+            time.sleep(0.25)
+    out = godot(["--", "--menushot=none", "--menupanel=support_send", "--menuframes=240",
+                 f"--support-endpoint={sup_base}", "--supporter"], 180)
+    sup_threads = desk("/admin/threads?channel=all").get("threads", [])
+    for t in sup_threads:
+        one = desk(f"/admin/thread?player_id={t['player_id']}&channel={t['channel']}")
+        sup_msgs[t["channel"]] = [(m["channel"], m["kind"], m["sender"]) for m in one.get("messages", [])]
+    only_letters = [t["channel"] for t in desk("/admin/threads?channel=letter").get("threads", [])]
+    only_chats = [t["channel"] for t in desk("/admin/threads?channel=chat").get("threads", [])]
+except Exception as e:   # the server did not start or answered nonsense
+    sup_err = f"{type(e).__name__}: {e}"
+    only_letters, only_chats = [], []
+finally:
+    srv.terminate()
+# on the server: one player, two threads, one message in each, and the channel filter tells them apart
+on_server = (len(sup_threads) == 2 and len({t["player_id"] for t in sup_threads}) == 1
+             and sup_msgs.get("letter") == [("letter", "letter", "player")]
+             and sup_msgs.get("chat") == [("chat", "chat", "player")]
+             and only_letters == ["letter"] and only_chats == ["chat"])
+# in the window: the last time each tab loaded, it showed exactly its own message
+in_window = {}
+for ch, n in re.findall(r"SUPTEST log (letter|chat) bubbles=(\d+)", out):
+    in_window[ch] = int(n)
+ok = ("SUPTEST letter status=" in out and "SUPTEST chat bubbles=" in out and on_server
+      and in_window == {"letter": 1, "chat": 1} and not sup_err and not errors_in(out))
+check("support: letter and supporter chat land in separate threads", ok,
+      f"server threads={sorted(sup_msgs.items())} window={sorted(in_window.items())} "
+      + sup_err + "; ".join(errors_in(out)[:2]))
+
+# 5. tutorial bot
+out = godot(["--fixed-fps", "30", "--", "--mode=tutorial", "--tutbot", "--frames=200000"], 900)
+m = re.search(r"TUTBOT_RESULT ok=(\d+) stuck=(\[[^\]]*\])", out)
+fails = [l for l in out.splitlines() if "ACTION FAILED" in l]
+check("tutorial bot", bool(m) and m.group(2) == "[]" and not fails and not errors_in(out),
+      (m.group(0) if m else "no result") + (" | " + fails[0] if fails else ""))
+
+# 5b. a campaign level from data/campaign.json: the bot must win it and earn DNA
+out = godot(["--fixed-fps", "20", "--", "--level=airlock", "--bot", "--frames=60000", "--report"], 900)
+m = re.search(r"BOT_RESULT (victory|defeat) wave=(\d+)", out)
+d = re.search(r'META_RESULT \{.*?"dna": (\d+)', out)
+check("campaign level bot (airlock)", bool(m) and m.group(1) == "victory" and bool(d) and int(d.group(1)) > 0 and not errors_in(out),
+      (m.group(0) if m else "no BOT_RESULT") + (" dna=" + d.group(1) if d else " no META_RESULT"))
+
+# 6. campaign bot (slow)
+if not QUICK:
+    out = godot(["--fixed-fps", "20", "--", "--bot", "--frames=60000", "--report"], 1500)
+    m = re.search(r"BOT_RESULT (\w+) wave=(\d+)", out)
+    check("campaign bot", bool(m) and not errors_in(out), m.group(0) if m else "no BOT_RESULT")
+
+failed = [r for r in results if not r[1]]
+print(f"\nQA: {len(results) - len(failed)}/{len(results)} passed")
+sys.exit(1 if failed else 0)

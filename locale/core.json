@@ -1,0 +1,162 @@
+{
+	"N_RUPTURE": {
+		"ru": "Сосуд разорвался от перегрузки! Проложите артерию или параллельный сосуд.",
+		"en": "A vessel burst from overload! Build an artery or a parallel vessel."
+	},
+	"N_STARVING": {
+		"ru": "Глюкоза закончилась! Носитель голодает, сердце слабеет.",
+		"en": "Out of glucose! The Host is starving and the heart is weakening."
+	},
+	"N_TOXINS": {
+		"ru": "Токсины отравляют органы. Нужна печень.",
+		"en": "Toxins are poisoning organs. Build a liver."
+	},
+	"N_OXYGEN": {
+		"ru": "Не хватает кислорода. Постройте лёгкие.",
+		"en": "Not enough oxygen. Build lungs."
+	},
+	"N_HEART_LOAD": {
+		"ru": "Сердце не справляется с нагрузкой. Поднимите пульс или отключите органы.",
+		"en": "The heart can't keep up. Raise the pulse or switch organs off."
+	},
+	"N_ORGAN_LOST": {
+		"ru": "Потерян орган: %s",
+		"en": "Organ lost: %s"
+	},
+	"E_UNKNOWN": {
+		"ru": "Неизвестный объект",
+		"en": "Unknown item"
+	},
+	"E_NOT_BUILDABLE": {
+		"ru": "Нельзя построить",
+		"en": "Cannot be built"
+	},
+	"E_BAD_GROUND": {
+		"ru": "Здесь нельзя строить",
+		"en": "Can't build here"
+	},
+	"E_OCCUPIED": {
+		"ru": "Место занято",
+		"en": "Occupied"
+	},
+	"E_NEEDS_NUTRIENT": {
+		"ru": "Нужны питательные залежи",
+		"en": "Needs a nutrient bed"
+	},
+	"E_NO_BIOMASS": {
+		"ru": "Не хватает биомассы",
+		"en": "Not enough biomass"
+	},
+	"S_DISABLED": {
+		"ru": "Отключён",
+		"en": "Switched off"
+	},
+	"S_NO_CONNECTION": {
+		"ru": "Нет сосуда к сердцу",
+		"en": "No vessel to the heart"
+	},
+	"S_HEART_OVERLOADED": {
+		"ru": "Сердце перегружено",
+		"en": "Heart overloaded"
+	},
+	"S_VESSEL_OVERLOAD": {
+		"ru": "Сосуд перегружен",
+		"en": "Vessel overloaded"
+	},
+	"S_LOW_PRESSURE": {
+		"ru": "Низкое давление (далеко от сердца)",
+		"en": "Low pressure (far from heart)"
+	},
+	"S_LOW_OXYGEN": {
+		"ru": "Мало кислорода",
+		"en": "Low oxygen"
+	},
+	"S_TOXINS": {
+		"ru": "Отравлен токсинами",
+		"en": "Poisoned by toxins"
+	},
+	"S_STARVING": {
+		"ru": "Голод (нет глюкозы)",
+		"en": "Starving (no glucose)"
+	},
+	"S_INFECTED": {
+		"ru": "Заражён",
+		"en": "Infected"
+	},
+	"S_DEPLETED": {
+		"ru": "Залежи истощены",
+		"en": "Nutrients depleted"
+	},
+	"T_VOID": {
+		"ru": "Пустота",
+		"en": "Void"
+	},
+	"T_TISSUE": {
+		"ru": "Живая ткань",
+		"en": "Living tissue"
+	},
+	"T_NUTRIENT": {
+		"ru": "Питательные залежи",
+		"en": "Nutrient bed"
+	},
+	"T_NECROTIC": {
+		"ru": "Рана (некроз)",
+		"en": "Wound (necrosis)"
+	},
+	"T_WALL": {
+		"ru": "Хрящевой риф",
+		"en": "Cartilage reef"
+	},
+	"N_MUTATION": {
+		"ru": "Мутация прижилась: %s",
+		"en": "Mutation took hold: %s"
+	},
+	"E_OWNED": {
+		"ru": "Уже есть",
+		"en": "Already owned"
+	},
+	"E_REQUIRES": {
+		"ru": "Нужна предыдущая мутация",
+		"en": "Requires the previous mutation"
+	},
+	"E_NO_GENES": {
+		"ru": "Не хватает мутагена",
+		"en": "Not enough mutagen"
+	},
+	"BIOME_START": {
+		"ru": "Регион: %s",
+		"en": "Region: %s"
+	},
+	"BIOME_REEF": {
+		"ru": "Лёгочный риф",
+		"en": "Lung Reef"
+	},
+	"BIOME_LAGOON": {
+		"ru": "Мятная лагуна",
+		"en": "Mint Lagoon"
+	},
+	"BIOME_DUNES": {
+		"ru": "Персиковые дюны",
+		"en": "Peach Dunes"
+	},
+	"N_SAVE_DAMAGED": {
+		"ru": "Сохранение повреждено, поэтому начата новая партия.",
+		"en": "The save file was damaged, so a new game was started."
+	},
+	"E_COOLDOWN": {
+		"ru": "Перезарядка",
+		"en": "Cooling down"
+	},
+	"E_ACTIVE": {
+		"ru": "Уже действует",
+		"en": "Already active"
+	},
+	"E_NO_GLUCOSE": {
+		"ru": "Не хватает глюкозы",
+		"en": "Not enough glucose"
+	},
+	"N_INFECTED_BURST": {
+		"ru": "Заражённый орган лопнул: патогены хлынули в кровь, а на его месте осталась плесень",
+		"en": "The infected organ burst: pathogens flooded the blood and mold took its place"
+	}
+}

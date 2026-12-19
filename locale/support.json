@@ -1,0 +1,178 @@
+{
+	"MENU_SUPPORT": {
+		"ru": "Поддержка",
+		"en": "Support"
+	},
+	"MENU_SUPPORT_UNREAD": {
+		"ru": "Поддержка · ответ",
+		"en": "Support · reply"
+	},
+	"HUD_SUPPORT": {
+		"ru": "Поддержка",
+		"en": "Support"
+	},
+	"SUP_TITLE": {
+		"ru": "Поддержка",
+		"en": "Support"
+	},
+	"SUP_TAB_LETTER": {
+		"ru": "Написать письмо",
+		"en": "Write a letter"
+	},
+	"SUP_TAB_CHAT": {
+		"ru": "Чат с разработчиком",
+		"en": "Chat with the developer"
+	},
+	"SUP_LETTERS_HEAD": {
+		"ru": "Ваши письма и ответы",
+		"en": "Your letters and replies"
+	},
+	"SUP_NEW_LETTER": {
+		"ru": "Новое письмо",
+		"en": "New letter"
+	},
+	"SUP_SUPPORTER": {
+		"ru": "♥ Вы поддержали игру",
+		"en": "♥ Supporter"
+	},
+	"SUP_TOPIC": {
+		"ru": "Тема",
+		"en": "Topic"
+	},
+	"SUP_TOPIC_BUG": {
+		"ru": "Ошибка или вылет",
+		"en": "Bug or crash"
+	},
+	"SUP_TOPIC_QUESTION": {
+		"ru": "Вопрос",
+		"en": "Question"
+	},
+	"SUP_TOPIC_IDEA": {
+		"ru": "Идея",
+		"en": "Idea"
+	},
+	"SUP_TOPIC_OTHER": {
+		"ru": "Другое",
+		"en": "Other"
+	},
+	"SUP_NAME": {
+		"ru": "Как к вам обращаться (необязательно)",
+		"en": "Your name (optional)"
+	},
+	"SUP_TEXT_HINT": {
+		"ru": "Опишите, что случилось или что хотите предложить. Если игра вылетела, напишите, что вы делали перед этим.",
+		"en": "Describe what happened or what you'd like to suggest. If the game crashed, say what you were doing right before."
+	},
+	"SUP_ATTACH": {
+		"ru": "Приложить сведения о системе и журнал игры",
+		"en": "Attach system info and the game log"
+	},
+	"SUP_PRIVACY": {
+		"ru": "Письмо читает только разработчик. Сохраняются текст, сведения о системе (если вы их приложили) и случайный номер игрока. Ни имя в Steam, ни почта не отправляются.",
+		"en": "Only the developer reads it. We keep the text, system info (if attached) and a random player number. Your Steam name and email are never sent."
+	},
+	"SUP_SEND": {
+		"ru": "Отправить",
+		"en": "Send"
+	},
+	"SUP_SENDING": {
+		"ru": "Отправляю…",
+		"en": "Sending…"
+	},
+	"SUP_SENT": {
+		"ru": "Письмо отправлено. Ответ появится слева, рядом с вашими письмами.",
+		"en": "Letter sent. The reply will show up on the left, next to your letters."
+	},
+	"SUP_EMPTY_TEXT": {
+		"ru": "Напишите хотя бы пару слов.",
+		"en": "Write at least a couple of words."
+	},
+	"SUP_NOT_CONFIGURED": {
+		"ru": "Сервер поддержки пока не подключён.",
+		"en": "The support server isn't connected yet."
+	},
+	"SUP_ERROR": {
+		"ru": "Не получилось отправить (%s). Попробуйте ещё раз чуть позже.",
+		"en": "Couldn't send (%s). Please try again a bit later."
+	},
+	"SUP_RATE": {
+		"ru": "На сегодня писем слишком много. Попробуйте завтра.",
+		"en": "Too many letters today. Please try again tomorrow."
+	},
+	"SUP_RATE_CHAT": {
+		"ru": "На сегодня сообщений в чате слишком много. Попробуйте завтра.",
+		"en": "Too many chat messages today. Please try again tomorrow."
+	},
+	"SUP_NOT_SUPPORTER": {
+		"ru": "Чат доступен только с DLC «Supporter». Письмо можно отправить во вкладке «Написать письмо».",
+		"en": "The chat needs the Supporter DLC. You can still send a letter on the Write a letter tab."
+	},
+	"SUP_TOO_LONG": {
+		"ru": "Слишком длинный текст. Уложитесь в 2000 знаков.",
+		"en": "The text is too long. Please keep it under 2000 characters."
+	},
+	"SUP_OFFLINE": {
+		"ru": "Нет связи с сервером поддержки. Проверьте интернет.",
+		"en": "Can't reach the support server. Check your connection."
+	},
+	"SUP_LOADING": {
+		"ru": "Загружаю…",
+		"en": "Loading…"
+	},
+	"SUP_LETTERS_EMPTY": {
+		"ru": "Здесь появятся ваши письма и ответы разработчика.",
+		"en": "Your letters and the developer's replies will show up here."
+	},
+	"SUP_CHAT_EMPTY": {
+		"ru": "Здесь пока пусто. Напишите разработчику, ответ придёт в этот чат.",
+		"en": "Nothing here yet. Write to the developer and the answer will come to this chat."
+	},
+	"SUP_LOAD_ERROR": {
+		"ru": "Не получилось загрузить переписку (%s).",
+		"en": "Couldn't load the messages (%s)."
+	},
+	"SUP_LOCKED": {
+		"ru": "Чат с разработчиком открывается с DLC «Supporter». Письмо может отправить любой игрок во вкладке «Написать письмо».",
+		"en": "The chat with the developer comes with the Supporter DLC. Anyone can send a letter on the Write a letter tab."
+	},
+	"SUP_CHAT_HINT": {
+		"ru": "Сообщение разработчику (Enter отправляет, Shift+Enter новая строка)",
+		"en": "Message to the developer (Enter sends, Shift+Enter adds a line)"
+	},
+	"SUP_YOU": {
+		"ru": "Вы",
+		"en": "You"
+	},
+	"SUP_DEV": {
+		"ru": "Разработчик",
+		"en": "Developer"
+	},
+	"SUP_CLOSE": {
+		"ru": "Закрыть",
+		"en": "Close"
+	},
+	"CRASH_TITLE": {
+		"ru": "Игра закрылась с ошибкой",
+		"en": "The game closed unexpectedly"
+	},
+	"CRASH_TEXT": {
+		"ru": "Похоже, в прошлый раз игра вылетела. Отправите разработчику короткий отчёт? К нему приложится журнал той игры, а вы напишете пару слов о том, что делали.",
+		"en": "Looks like the game crashed last time. Send the developer a short report? The log of that session is attached, and you add a few words about what you were doing."
+	},
+	"CRASH_SEND": {
+		"ru": "Написать отчёт",
+		"en": "Write a report"
+	},
+	"CRASH_SKIP": {
+		"ru": "Не сейчас",
+		"en": "Not now"
+	},
+	"SUP_CRASH_STARTER": {
+		"ru": "Игра вылетела. Перед этим я ",
+		"en": "The game crashed. Right before that I "
+	},
+	"HUD_CTRL_FEEDBACK": {
+		"ru": "F8 — написать разработчику (игра встанет на паузу).",
+		"en": "F8 — write to the developer (the game pauses)."
+	}
+}

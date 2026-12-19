@@ -1,0 +1,98 @@
+{
+	"TUT_STEP_COUNT": {
+		"ru": "%d/%d",
+		"en": "%d/%d"
+	},
+	"TUT_NEXT": {
+		"ru": "Далее",
+		"en": "Next"
+	},
+	"TUT_FINISH": {
+		"ru": "Начать игру",
+		"en": "Start playing"
+	},
+	"TUT_SKIP": {
+		"ru": "Пропустить обучение",
+		"en": "Skip tutorial"
+	},
+	"TUT_TITLE_1": {
+		"ru": "Добро пожаловать на борт Носителя",
+		"en": "Welcome aboard the Host"
+	},
+	"TUT_BODY_1": {
+		"ru": "Вы его иммунная система. Осмотритесь: WASD или стрелки двигают камеру, средняя кнопка мыши перетаскивает вид, колесо меняет масштаб.",
+		"en": "You are its immune system. Look around: WASD or the arrow keys move the camera, middle mouse drag pans, and the wheel zooms."
+	},
+	"TUT_TITLE_2": {
+		"ru": "Нарисуйте сосуд от сердца",
+		"en": "Draw a vessel from the heart"
+	},
+	"TUT_BODY_2": {
+		"ru": "Выберите сосуд клавишей V и протяните путь от сердца к органам. Сосуды несут им кровь, кислород и глюкозу.",
+		"en": "Press V and draw a path from the heart toward your organs. Vessels carry blood, oxygen and glucose to them."
+	},
+	"TUT_TITLE_3": {
+		"ru": "Постройте лёгкое",
+		"en": "Build a lung"
+	},
+	"TUT_BODY_3": {
+		"ru": "Нажмите 1 и поставьте лёгкое рядом с сосудом, чтобы оно подключилось. Лёгкие насыщают кровь кислородом.",
+		"en": "Press 1 and place a lung beside a vessel so it connects. Lungs oxygenate your blood."
+	},
+	"TUT_TITLE_4": {
+		"ru": "Найдите янтарные залежи",
+		"en": "Find the amber nutrient beds"
+	},
+	"TUT_BODY_4": {
+		"ru": "Нажмите 2 и поставьте кишечник на янтарную питательную клетку, затем соедините его с сердцем. Он производит глюкозу и биомассу.",
+		"en": "Press 2 and place a gut on an amber nutrient cell, then connect it to the heart. It produces glucose and biomass."
+	},
+	"TUT_TITLE_5": {
+		"ru": "Осмотрите орган",
+		"en": "Inspect an organ"
+	},
+	"TUT_BODY_5": {
+		"ru": "Наведите курсор на орган: панель справа объясняет, почему он работает или голодает.",
+		"en": "Hover over an organ: the panel on the right explains why it is working or starving."
+	},
+	"TUT_TITLE_6": {
+		"ru": "Настройте сердцебиение",
+		"en": "Tune the heartbeat"
+	},
+	"TUT_BODY_6": {
+		"ru": "Быстрый пульс даёт больше крови и расширяет радиус давления, но нагружает сосуды и сжигает больше глюкозы. Обычный сосуд несёт 12 единиц, артерия (R) 32. Перегруженные сосуды светятся оранжевым и могут лопнуть.",
+		"en": "A faster pulse gives more blood and a wider pressure range, but strains vessels and burns more glucose. A vessel carries 12 units, an artery (R) carries 32. Overloaded vessels glow orange and can burst."
+	},
+	"TUT_TITLE_7": {
+		"ru": "Выводите токсины",
+		"en": "Clear the toxins"
+	},
+	"TUT_BODY_7": {
+		"ru": "Токсины накапливаются со временем. Постройте печень клавишей 3 и подключите её к кровотоку.",
+		"en": "Toxins build up over time. Press 3 to build a liver and connect it to your blood network."
+	},
+	"TUT_TITLE_8": {
+		"ru": "Защитите Носителя",
+		"en": "Defend the Host"
+	},
+	"TUT_BODY_8": {
+		"ru": "Зараза приходит через фиолетовые раны по краям. Поставьте тучную клетку (5) или железу антител (6) между раной и органами; мембраны (4) служат стенами.",
+		"en": "Infection enters through the violet wounds on the rim. Place a mast cell (5) or antibody gland (6) between a wound and your organs; membranes (4) make walls."
+	},
+	"TUT_TITLE_9": {
+		"ru": "Остерегайтесь фагов",
+		"en": "Watch for phages"
+	},
+	"TUT_BODY_9": {
+		"ru": "Фаги могут ехать по вашим сосудам! Лимфоузлы (7) ловят патогены в сосудах поблизости. Щёлкните по клапану (C), чтобы закрыть ветвь и изолировать её.",
+		"en": "Phages can ride your vessels! Lymph nodes (7) catch pathogens in nearby vessels. Click a valve (C) to close and quarantine a branch."
+	},
+	"TUT_TITLE_10": {
+		"ru": "Носитель на вас рассчитывает",
+		"en": "The Host is counting on you"
+	},
+	"TUT_BODY_10": {
+		"ru": "В начале каждой волны вы получаете мутаген. Тратьте его в окне «Эволюция» (E).",
+		"en": "At the start of every wave you gain 1 mutagen. Spend it in the Evolution window (E)."
+	}
+}

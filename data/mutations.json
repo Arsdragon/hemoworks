@@ -1,0 +1,94 @@
+{
+	"branches": [
+		{"id": "circulation", "name_ru": "Кровообращение", "name_en": "Circulation", "color": "#f2879a"},
+		{"id": "immunity", "name_ru": "Иммунитет", "name_en": "Immunity", "color": "#7fe3c8"},
+		{"id": "metabolism", "name_ru": "Метаболизм", "name_en": "Metabolism", "color": "#f6c27a"},
+		{"id": "tissue", "name_ru": "Ткань", "name_en": "Tissue", "color": "#c99ae8"}
+	],
+	"mutations": {
+		"elastic_vessels": {
+			"branch": "circulation", "tier": 1, "cost": 1, "requires": [],
+			"name_ru": "Эластичные сосуды", "name_en": "Elastic Vessels",
+			"desc_ru": "Стенки сосудов тянутся и вмещают на 35% больше крови, но становятся тоньше: здоровье сосудов −30%.",
+			"desc_en": "Vessel walls stretch to carry 35% more blood, but grow thinner: −30% vessel health.",
+			"effects": {"vessel_capacity": 1.35, "vessel_hp": 0.7}
+		},
+		"athlete_heart": {
+			"branch": "circulation", "tier": 2, "cost": 2, "requires": ["elastic_vessels"],
+			"name_ru": "Сердце атлета", "name_en": "Athlete's Heart",
+			"desc_ru": "Тренированное сердце качает на 30% сильнее, но сжигает на 40% больше глюкозы.",
+			"desc_en": "A trained heart pumps 30% stronger, but burns 40% more glucose.",
+			"effects": {"heart_output": 1.3, "heart_upkeep": 1.4}
+		},
+		"long_reach": {
+			"branch": "circulation", "tier": 3, "cost": 3, "requires": ["athlete_heart"],
+			"name_ru": "Длинное плечо", "name_en": "Long Reach",
+			"desc_ru": "Давление сердца достаёт на 50% дальше, но все сосуды пропускают на 10% меньше крови.",
+			"desc_en": "Heart pressure reaches 50% further, but all vessels carry 10% less blood.",
+			"effects": {"heart_range": 1.5, "vessel_capacity": 0.9}
+		},
+		"fever_control": {
+			"branch": "immunity", "tier": 1, "cost": 1, "requires": [],
+			"name_ru": "Контроль жара", "name_en": "Fever Control",
+			"desc_ru": "Защитные органы бьют на 30% чаще, но все органы тратят на 20% больше глюкозы.",
+			"desc_en": "Defenses fire 30% faster, but every organ burns 20% more glucose.",
+			"effects": {"turret_rate": 1.3, "organ_upkeep": 1.2}
+		},
+		"white_blood": {
+			"branch": "immunity", "tier": 2, "cost": 2, "requires": ["fever_control"],
+			"name_ru": "Белая кровь", "name_en": "White Blood",
+			"desc_ru": "Лимфоузлы ловят патогены в крови на 60% быстрее, а сами патогены вязнут (−20% скорости). Но органы тратят на 10% больше глюкозы.",
+			"desc_en": "Lymph nodes catch blood pathogens 60% faster and the pathogens slow down (−20% speed), but organs burn 10% more glucose.",
+			"effects": {"lymph_rate": 1.6, "pathogen_speed": 0.8, "organ_upkeep": 1.1}
+		},
+		"killer_cells": {
+			"branch": "immunity", "tier": 3, "cost": 3, "requires": ["white_blood"],
+			"name_ru": "Клетки-убийцы", "name_en": "Killer Cells",
+			"desc_ru": "Яростные клетки дают +35% урона защитным органам, но бьют ближе: радиус −15%.",
+			"desc_en": "Fierce cells add +35% defense damage, but strike closer: −15% range.",
+			"effects": {"turret_damage": 1.35, "turret_range": 0.85}
+		},
+		"symbiotic_flora": {
+			"branch": "metabolism", "tier": 1, "cost": 1, "requires": [],
+			"name_ru": "Симбиотная флора", "name_en": "Symbiotic Flora",
+			"desc_ru": "Дружественная флора делится сахаром: +30% глюкозы, но зараза держится дольше и ползёт дальше (−20% очищения).",
+			"desc_en": "Friendly flora share their sugar: +30% glucose, but infection lingers and creeps further (−20% cleansing).",
+			"effects": {"glucose_out": 1.3, "creep_decay": 0.8}
+		},
+		"iron_liver": {
+			"branch": "metabolism", "tier": 2, "cost": 2, "requires": ["symbiotic_flora"],
+			"name_ru": "Железная печень", "name_en": "Iron Liver",
+			"desc_ru": "Печень фильтрует токсины на 60% лучше, но отдача глюкозы падает на 10%.",
+			"desc_en": "The liver filters toxins 60% better, but glucose output drops by 10%.",
+			"effects": {"toxin_filter": 1.6, "glucose_out": 0.9}
+		},
+		"frugal_metabolism": {
+			"branch": "metabolism", "tier": 3, "cost": 3, "requires": ["iron_liver"],
+			"name_ru": "Бережливый обмен", "name_en": "Frugal Metabolism",
+			"desc_ru": "Органы тратят на 25% меньше глюкозы, но защитным клеткам не хватает сил: урон −15%.",
+			"desc_en": "Organs sip 25% less glucose, but defense cells run low on strength: −15% damage.",
+			"effects": {"organ_upkeep": 0.75, "turret_damage": 0.85}
+		},
+		"regenerative_tissue": {
+			"branch": "tissue", "tier": 1, "cost": 1, "requires": [],
+			"name_ru": "Регенеративная ткань", "name_en": "Regenerative Tissue",
+			"desc_ru": "Мембраны зарастают на 80% быстрее, но органы рыхлее: здоровье органов −10%.",
+			"desc_en": "Membranes regrow 80% faster, but organs are looser: −10% organ health.",
+			"effects": {"regen": 1.8, "organ_hp": 0.9}
+		},
+		"cartilage_armor": {
+			"branch": "tissue", "tier": 2, "cost": 2, "requires": ["regenerative_tissue"],
+			"name_ru": "Хрящевая броня", "name_en": "Cartilage Armor",
+			"desc_ru": "Плотный хрящ даёт органам +40% здоровья, но постройки дорожают на 15%.",
+			"desc_en": "Dense cartilage gives organs +40% health, but building costs rise by 15%.",
+			"effects": {"organ_hp": 1.4, "build_cost": 1.15}
+		},
+		"deep_breath": {
+			"branch": "tissue", "tier": 3, "cost": 3, "requires": ["cartilage_armor"],
+			"name_ru": "Глубокое дыхание", "name_en": "Deep Breath",
+			"desc_ru": "Полный вдох даёт на 40% больше кислорода, но обмен ускоряется: органы выделяют на 20% больше токсинов.",
+			"desc_en": "A full breath gives 40% more oxygen, but metabolism races: organs vent 20% more toxins.",
+			"effects": {"o2_out": 1.4, "toxin_out": 1.2}
+		}
+	}
+}

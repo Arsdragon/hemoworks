@@ -1,0 +1,6 @@
+{
+	"endpoint": "https://hemoworks-support.hemoworks-support.workers.dev",
+	"poll_seconds": 12,
+	"supporter_dlc_app_id": 0,
+	"_note": "endpoint: the URL of the deployed support server (support/README.md), e.g. https://hemoworks-support.<name>.workers.dev. supporter_dlc_app_id: the Steam app id of the Supporter DLC."
+}

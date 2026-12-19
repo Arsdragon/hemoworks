@@ -1,0 +1,142 @@
+{
+	"UIP_CLOSE_ESC": {
+		"ru": "Закрыть (Esc)",
+		"en": "Close (Esc)"
+	},
+	"UIP_CONTINUE_WARD": {
+		"ru": "%s · волна %d из %d",
+		"en": "%s · wave %d of %d"
+	},
+	"UIP_CONTINUE_MODE": {
+		"ru": "%s · волна %d",
+		"en": "%s · wave %d"
+	},
+	"UIP_NG_START": {
+		"ru": "Начать",
+		"en": "Start"
+	},
+	"UIP_NG_BACK": {
+		"ru": "‹ Назад",
+		"en": "‹ Back"
+	},
+	"UIP_NG_DICE": {
+		"ru": "Случайное зерно",
+		"en": "Random seed"
+	},
+	"UIP_NG_SEED_TIP": {
+		"ru": "Одно и то же зерно — одна и та же карта. Пусто — каждый раз новая.",
+		"en": "The same seed gives the same map. Leave empty for a new one each time."
+	},
+	"UIP_DESC_HIGH_CONTRAST": {
+		"ru": "Более насыщенные цвета карты и меню",
+		"en": "Stronger colors on the map and in menus"
+	},
+	"UIP_DESC_REDUCED_MOTION": {
+		"ru": "Без тряски, вспышек и долгих анимаций",
+		"en": "No shake, flashes or long animations"
+	},
+	"UIP_DESC_EDGE_SCROLL": {
+		"ru": "Камера едет, когда курсор у края экрана",
+		"en": "The camera moves when the cursor touches the screen edge"
+	},
+	"UIP_DESC_HOMEOSTASIS": {
+		"ru": "Сердце само подстраивает пульс под нагрузку (кроме обучения)",
+		"en": "The heart adjusts its pulse to the load by itself (not in the tutorial)"
+	},
+	"UIP_CR_CREATOR_H": {
+		"ru": "Создатель",
+		"en": "Created by"
+	},
+	"UIP_CR_CREATOR": {
+		"ru": "Дизайн и код — Arsdrako. Арт — при участии ИИ-помощников",
+		"en": "Design & code — Arsdrako. Art with AI assistants"
+	},
+	"UIP_CR_ART_H": {
+		"ru": "Арт",
+		"en": "Art"
+	},
+	"UIP_CR_ART": {
+		"ru": "Органы, враги, отсеки, карта Носителя, логотип и ключевые арты — собственные 3D-сцены, отрендеренные в Blender",
+		"en": "Organs, enemies, wards, the Host map, the logo and key art — our own 3D scenes rendered in Blender"
+	},
+	"UIP_CR_MUSIC_H": {
+		"ru": "Музыка (CC0, OpenGameArt)",
+		"en": "Music (CC0, OpenGameArt)"
+	},
+	"UIP_CR_MUSIC_1": {
+		"ru": "«Cosmic Navigation» — Synth-thetic (спокойная тема)",
+		"en": "“Cosmic Navigation” — Synth-thetic (calm theme)"
+	},
+	"UIP_CR_MUSIC_2": {
+		"ru": "«Pulse», «Urgent», «Title» из «Dark Sci-Fi Audio Pack» — SRG774 (волны, босс, меню)",
+		"en": "“Pulse”, “Urgent”, “Title” from “Dark Sci-Fi Audio Pack” — SRG774 (waves, boss, menu)"
+	},
+	"UIP_CR_MUSIC_3": {
+		"ru": "Все четыре трека — общественное достояние. Спасибо авторам!",
+		"en": "All four tracks are in the public domain. Thank you!"
+	},
+	"UIP_CR_SFX_H": {
+		"ru": "Звуковые эффекты",
+		"en": "Sound effects"
+	},
+	"UIP_CR_SFX": {
+		"ru": "Синтезированы процедурно (tools/gen_audio.py), без сэмплов",
+		"en": "Synthesized procedurally (tools/gen_audio.py), no samples"
+	},
+	"UIP_CR_ENGINE_H": {
+		"ru": "Движок",
+		"en": "Engine"
+	},
+	"UIP_CR_ENGINE": {
+		"ru": "Godot Engine 4 — лицензия MIT, godotengine.org",
+		"en": "Godot Engine 4 — MIT license, godotengine.org"
+	},
+	"UIP_CR_FONT_H": {
+		"ru": "Шрифт",
+		"en": "Font"
+	},
+	"UIP_CR_FONT": {
+		"ru": "Bahnschrift / Segoe UI (системные шрифты Windows)",
+		"en": "Bahnschrift / Segoe UI (Windows system fonts)"
+	},
+	"UIP_CR_THANKS": {
+		"ru": "Спасибо, что лечите Носителя!",
+		"en": "Thank you for healing the Host!"
+	},
+	"UIP_STARS_TITLE": {
+		"ru": "Звёзды",
+		"en": "Stars"
+	},
+	"UIP_STAR_1": {
+		"ru": "Вылечить отсек",
+		"en": "Heal the ward"
+	},
+	"UIP_STAR_2": {
+		"ru": "Сердце в конце — от %d%%",
+		"en": "Heart at the end: %d%% or more"
+	},
+	"UIP_STAR_DNA": {
+		"ru": "+%d ДНК",
+		"en": "+%d DNA"
+	},
+	"UIP_GN_OPENS": {
+		"ru": "Открывает: %s",
+		"en": "Leads to: %s"
+	},
+	"UIP_GN_HEART_HP": {
+		"ru": "Здоровье сердца: %d → %d",
+		"en": "Heart health: %d → %d"
+	},
+	"UIP_COST_FREE": {
+		"ru": "с начала игры",
+		"en": "from the start"
+	},
+	"UIP_FIRST_TIME": {
+		"ru": "Впервые здесь? Обучение займёт минут десять и покажет все основы.",
+		"en": "First time here? The tutorial takes about ten minutes and covers the basics."
+	},
+	"UIP_PLAY_TUTORIAL": {
+		"ru": "Пройти обучение",
+		"en": "Play the tutorial"
+	}
+}

@@ -1,0 +1,134 @@
+{
+	"CM_TITLE": {
+		"ru": "Карта Носителя",
+		"en": "Host Map"
+	},
+	"CM_DNA": {
+		"ru": "ДНК: %d",
+		"en": "DNA: %d"
+	},
+	"CM_GENOME": {
+		"ru": "Геном",
+		"en": "Genome"
+	},
+	"CM_BACK": {
+		"ru": "Назад",
+		"en": "Back"
+	},
+	"CM_HINT": {
+		"ru": "Стрелки или Tab — выбрать отсек, Enter — начать, Esc — назад",
+		"en": "Arrows or Tab select a ward, Enter starts, Esc goes back"
+	},
+	"CM_EMPTY": {
+		"ru": "Отсеков пока нет",
+		"en": "No wards yet"
+	},
+	"CM_WARD": {
+		"ru": "Отсек %d из %d",
+		"en": "Ward %d of %d"
+	},
+	"CM_WAVES": {
+		"ru": "Волн",
+		"en": "Waves"
+	},
+	"CM_HP": {
+		"ru": "Здоровье врагов",
+		"en": "Enemy health"
+	},
+	"CM_COUNT": {
+		"ru": "Число врагов",
+		"en": "Enemy count"
+	},
+	"CM_MODS_TITLE": {
+		"ru": "Особые условия",
+		"en": "Special conditions"
+	},
+	"CM_MOD_TOXIN": {
+		"ru": "Токсины органов",
+		"en": "Organ toxins"
+	},
+	"CM_MOD_O2": {
+		"ru": "Кислород лёгких",
+		"en": "Lung oxygen"
+	},
+	"CM_MOD_PATHOGEN": {
+		"ru": "Скорость патогенов в крови",
+		"en": "Pathogen speed in blood"
+	},
+	"CM_REWARD": {
+		"ru": "+%d ДНК за прохождение",
+		"en": "+%d DNA for clearing"
+	},
+	"CM_FIRST_REWARD": {
+		"ru": "+%d ДНК за первое прохождение отсека",
+		"en": "+%d DNA for clearing this ward for the first time"
+	},
+	"CM_BEST": {
+		"ru": "Лучший результат: %d из 3",
+		"en": "Best result: %d of 3"
+	},
+	"CM_NOT_WON": {
+		"ru": "Отсек ещё не пройден",
+		"en": "Ward not cleared yet"
+	},
+	"CM_DIFFICULTY": {
+		"ru": "Сложность",
+		"en": "Difficulty"
+	},
+	"CM_START": {
+		"ru": "Начать",
+		"en": "Start"
+	},
+	"CM_LOCKED_HINT": {
+		"ru": "Пройдите предыдущий отсек",
+		"en": "Clear the previous ward first"
+	},
+	"GN_TITLE": {
+		"ru": "Геном",
+		"en": "Genome"
+	},
+	"GN_HINT": {
+		"ru": "ДНК дают за отсеки кампании и «Хроническую лихорадку»",
+		"en": "DNA comes from campaign wards and Chronic Fever runs"
+	},
+	"GN_SELECT": {
+		"ru": "Выберите ген в дереве",
+		"en": "Pick a gene in the tree"
+	},
+	"GN_COST": {
+		"ru": "%d ДНК",
+		"en": "%d DNA"
+	},
+	"GN_PRICE": {
+		"ru": "Стоимость",
+		"en": "Cost"
+	},
+	"GN_BUY": {
+		"ru": "Изучить за %d ДНК",
+		"en": "Learn for %d DNA"
+	},
+	"GN_OWNED": {
+		"ru": "Изучено",
+		"en": "Learned"
+	},
+	"GN_REQUIRES": {
+		"ru": "Сначала изучите: %s",
+		"en": "Learn first: %s"
+	},
+	"GN_UNLOCKS": {
+		"ru": "Открывает орган: %s",
+		"en": "Unlocks organ: %s"
+	},
+	"MENU_GENOME": {
+		"ru": "Геном",
+		"en": "Genome"
+	},
+	"CM_MOD_GLUCOSE": {
+		"ru": "Глюкоза кишечника",
+		"en": "Gut glucose"
+	},
+	"CM_MOD_VESSEL": {
+		"ru": "Вместимость сосудов",
+		"en": "Vessel capacity"
+	}
+}

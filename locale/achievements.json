@@ -1,0 +1,34 @@
+{
+	"ACH_TITLE": {
+		"ru": "Достижения",
+		"en": "Achievements"
+	},
+	"ACH_UNLOCKED_TOAST": {
+		"ru": "Достижение получено",
+		"en": "Achievement unlocked"
+	},
+	"ACH_PROGRESS": {
+		"ru": "%d / %d",
+		"en": "%d / %d"
+	},
+	"ACH_CLOSE": {
+		"ru": "Закрыть",
+		"en": "Close"
+	},
+	"ACH_LOCKED": {
+		"ru": "Ещё не получено",
+		"en": "Not unlocked yet"
+	},
+	"ACH_UNLOCKED_ON": {
+		"ru": "Получено: %s",
+		"en": "Unlocked: %s"
+	},
+	"ACH_CLEAN_PROGRESS": {
+		"ru": "Поймано лимфоузлами: %d / 500",
+		"en": "Caught by lymph nodes: %d / 500"
+	},
+	"MENU_ACHIEVEMENTS": {
+		"ru": "Достижения",
+		"en": "Achievements"
+	}
+}

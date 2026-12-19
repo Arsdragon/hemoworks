@@ -1,0 +1,494 @@
+{
+	"HUD_PULSE": {
+		"ru": "ПУЛЬС · УД/МИН",
+		"en": "PULSE · BPM"
+	},
+	"HUD_PULSE_TIP": {
+		"ru": "Чем чаще пульс, тем сильнее кровоток и шире радиус давления, но тем больше нагрузка на сосуды и расход глюкозы сердцем.",
+		"en": "A faster pulse increases blood flow and pressure range, but also raises vessel stress and the heart's glucose use."
+	},
+	"HUD_PERFUSION": {
+		"ru": "Перфузия",
+		"en": "Perfusion"
+	},
+	"HUD_PERFUSION_TIP": {
+		"ru": "Доля потребности органов, которую может обеспечить сердце.",
+		"en": "The share of organ blood demand that the heart can supply."
+	},
+	"HUD_PERFUSION_DETAIL": {
+		"ru": "Выброс сердца %s · потребность %s",
+		"en": "Heart output %s · demand %s"
+	},
+	"HUD_OXYGEN": {
+		"ru": "Кислород",
+		"en": "Oxygen"
+	},
+	"HUD_OXYGEN_TIP": {
+		"ru": "Насыщение крови кислородом. Стройте лёгкие, если спрос превышает предложение.",
+		"en": "Blood oxygen saturation. Build lungs when demand exceeds supply."
+	},
+	"HUD_OXYGEN_DETAIL": {
+		"ru": "Поступление %s/с · потребность %s/с",
+		"en": "Supply %s/s · demand %s/s"
+	},
+	"HUD_TOXINS": {
+		"ru": "Токсины",
+		"en": "Toxins"
+	},
+	"HUD_TOXINS_TIP": {
+		"ru": "Высокий уровень токсинов замедляет и повреждает органы. Печень очищает кровь.",
+		"en": "High toxin levels slow and damage organs. A liver cleanses the blood."
+	},
+	"HUD_GLUCOSE": {
+		"ru": "Глюкоза",
+		"en": "Glucose"
+	},
+	"HUD_GLUCOSE_TIP": {
+		"ru": "Энергия органов. Кишечник производит глюкозу, а работающие органы её расходуют.",
+		"en": "Energy for your organs. Guts produce glucose; active organs consume it."
+	},
+	"HUD_GLUCOSE_DETAIL": {
+		"ru": "Доход %s/с · расход –%s/с",
+		"en": "Income %s/s · upkeep –%s/s"
+	},
+	"HUD_GLUCOSE_RATE": {
+		"ru": "%s – %s/с",
+		"en": "%s – %s/s"
+	},
+	"HUD_BIOMASS": {
+		"ru": "Биомасса",
+		"en": "Biomass"
+	},
+	"HUD_BIOMASS_TIP": {
+		"ru": "Из биомассы Носитель строит органы. Её дают сердце и кишечник.",
+		"en": "The Host builds organs from biomass. The heart and guts produce it."
+	},
+	"HUD_BIOMASS_RATE": {
+		"ru": "%s/с",
+		"en": "%s/s"
+	},
+	"HUD_NET_RATE": {
+		"ru": "%s/с",
+		"en": "%s/s"
+	},
+	"HUD_WAVE_UNKNOWN": {
+		"ru": "Волны: ожидание данных",
+		"en": "Waves: awaiting data"
+	},
+	"HUD_WAVE_NUMBER": {
+		"ru": "Волна %d/%d",
+		"en": "Wave %d/%d"
+	},
+	"HUD_WAVE_NEXT": {
+		"ru": "Следующая через %s",
+		"en": "Next in %s"
+	},
+	"HUD_CALL_NOW": {
+		"ru": "Вызвать сейчас",
+		"en": "Call now"
+	},
+	"HUD_PAUSE": {
+		"ru": "Пауза",
+		"en": "Pause"
+	},
+	"HUD_RESUME": {
+		"ru": "Продолжить",
+		"en": "Resume"
+	},
+	"HUD_SPEED_1": {
+		"ru": "x1",
+		"en": "x1"
+	},
+	"HUD_SPEED_2": {
+		"ru": "x2",
+		"en": "x2"
+	},
+	"HUD_SPEED_3": {
+		"ru": "x3",
+		"en": "x3"
+	},
+	"HUD_REMOVE": {
+		"ru": "Удалить",
+		"en": "Remove"
+	},
+	"HUD_REMOVE_DESC": {
+		"ru": "Удаляет органы и сосуды и возвращает половину стоимости с учётом здоровья. Горячая клавиша: X.",
+		"en": "Removes organs and vessels, refunding half their cost adjusted for health. Hotkey: X."
+	},
+	"HUD_COST": {
+		"ru": "Стоимость: %d биомассы",
+		"en": "Cost: %d biomass"
+	},
+	"HUD_SIZE": {
+		"ru": "Размер: %d × %d клеток",
+		"en": "Size: %d × %d cells"
+	},
+	"HUD_STAT_FLOW": {
+		"ru": "Потребность в кровотоке",
+		"en": "Flow demand"
+	},
+	"HUD_STAT_O2_USE": {
+		"ru": "Расход O₂/с",
+		"en": "O₂ use/s"
+	},
+	"HUD_STAT_O2_OUT": {
+		"ru": "Производство O₂/с",
+		"en": "O₂ output/s"
+	},
+	"HUD_STAT_GLUCOSE_USE": {
+		"ru": "Расход глюкозы/с",
+		"en": "Glucose use/s"
+	},
+	"HUD_STAT_GLUCOSE_OUT": {
+		"ru": "Производство глюкозы/с",
+		"en": "Glucose output/s"
+	},
+	"HUD_STAT_BIOMASS_OUT": {
+		"ru": "Производство биомассы/с",
+		"en": "Biomass output/s"
+	},
+	"HUD_STAT_TOXIN_OUT": {
+		"ru": "Токсины/с",
+		"en": "Toxin output/s"
+	},
+	"HUD_STAT_TOXIN_FILTER": {
+		"ru": "Очистка токсинов/с",
+		"en": "Toxin filtering/s"
+	},
+	"HUD_STAT_CAPACITY": {
+		"ru": "Вместимость",
+		"en": "Capacity"
+	},
+	"HUD_STAT_RANGE": {
+		"ru": "Радиус, клеток",
+		"en": "Range, cells"
+	},
+	"HUD_STAT_DAMAGE": {
+		"ru": "Урон",
+		"en": "Damage"
+	},
+	"HUD_INSPECTOR": {
+		"ru": "Диагностика",
+		"en": "Diagnostics"
+	},
+	"HUD_PINNED": {
+		"ru": "Закреплённый орган",
+		"en": "Pinned organ"
+	},
+	"HUD_INSPECTOR_HINT": {
+		"ru": "Наведите курсор на ткань или сосуд. Щёлкните по органу без инструмента, чтобы закрепить его здесь.",
+		"en": "Hover over tissue or a vessel. Click an organ with no tool selected to pin it here."
+	},
+	"HUD_HP": {
+		"ru": "Здоровье",
+		"en": "Health"
+	},
+	"HUD_EFFICIENCY": {
+		"ru": "Эффективность",
+		"en": "Efficiency"
+	},
+	"HUD_DISTANCE": {
+		"ru": "Расстояние до сердца",
+		"en": "Distance to heart"
+	},
+	"HUD_INFECTION": {
+		"ru": "Заражение",
+		"en": "Infection"
+	},
+	"HUD_STATUS_OK": {
+		"ru": "Проблем не обнаружено",
+		"en": "No problems detected"
+	},
+	"HUD_SWITCH_OFF": {
+		"ru": "Выключить",
+		"en": "Switch off"
+	},
+	"HUD_SWITCH_ON": {
+		"ru": "Включить",
+		"en": "Switch on"
+	},
+	"HUD_VESSEL_LOAD": {
+		"ru": "Нагрузка / вместимость",
+		"en": "Load / capacity"
+	},
+	"HUD_STRESS": {
+		"ru": "Напряжение",
+		"en": "Stress"
+	},
+	"HUD_PRESSURE": {
+		"ru": "Давление",
+		"en": "Pressure"
+	},
+	"HUD_VALVE": {
+		"ru": "Клапан",
+		"en": "Valve"
+	},
+	"HUD_OPEN": {
+		"ru": "Открыт",
+		"en": "Open"
+	},
+	"HUD_CLOSED": {
+		"ru": "Закрыт",
+		"en": "Closed"
+	},
+	"HUD_NUTRIENT": {
+		"ru": "Питательный запас",
+		"en": "Nutrient left"
+	},
+	"HUD_SAVE_OK": {
+		"ru": "Игра сохранена.",
+		"en": "Game saved."
+	},
+	"HUD_SAVE_FAILED": {
+		"ru": "Не удалось сохранить игру.",
+		"en": "Could not save the game."
+	},
+	"HUD_PAUSED": {
+		"ru": "Игра приостановлена",
+		"en": "Game paused"
+	},
+	"HUD_SAVE": {
+		"ru": "Сохранить",
+		"en": "Save"
+	},
+	"HUD_LOAD": {
+		"ru": "Загрузить",
+		"en": "Load"
+	},
+	"HUD_SETTINGS": {
+		"ru": "Настройки",
+		"en": "Settings"
+	},
+	"HUD_MAIN_MENU": {
+		"ru": "Главное меню",
+		"en": "Main menu"
+	},
+	"HUD_QUIT": {
+		"ru": "Выйти",
+		"en": "Quit"
+	},
+	"HUD_LANGUAGE": {
+		"ru": "Язык",
+		"en": "Language"
+	},
+	"HUD_SWITCH_LANGUAGE": {
+		"ru": "Русский → English",
+		"en": "English → Русский"
+	},
+	"HUD_VOLUME_MASTER": {
+		"ru": "Общая громкость",
+		"en": "Master volume"
+	},
+	"HUD_VOLUME_MUSIC": {
+		"ru": "Музыка",
+		"en": "Music"
+	},
+	"HUD_VOLUME_SFX": {
+		"ru": "Эффекты",
+		"en": "Sound effects"
+	},
+	"HUD_BACK": {
+		"ru": "Назад",
+		"en": "Back"
+	},
+	"HUD_VICTORY": {
+		"ru": "Носитель спасён",
+		"en": "The Host is saved"
+	},
+	"HUD_DEFEAT": {
+		"ru": "Носитель погиб",
+		"en": "The Host has fallen"
+	},
+	"HUD_WAVES_SURVIVED": {
+		"ru": "Пережито волн: %d",
+		"en": "Waves survived: %d"
+	},
+	"HUD_TIME_PLAYED": {
+		"ru": "Время: %s",
+		"en": "Time played: %s"
+	},
+	"HUD_RESTART": {
+		"ru": "Начать заново",
+		"en": "Restart"
+	},
+	"HUD_GOAL_LUNG": {
+		"ru": "Постройте лёгкое (1) и соедините его с сердцем сосудом (V).",
+		"en": "Build a lung (1) and connect it to the heart with a vessel (V)."
+	},
+	"HUD_GOAL_GUT": {
+		"ru": "Постройте кишечник (2) на янтарных питательных залежах и подключите его.",
+		"en": "Build a gut (2) on amber nutrients and connect it."
+	},
+	"HUD_GOAL_LIVER": {
+		"ru": "Постройте печень (3), чтобы очищать кровь от токсинов.",
+		"en": "Build a liver (3) to filter toxins from the blood."
+	},
+	"HUD_GOAL_DEFENSE": {
+		"ru": "Враги придут из фиолетовых ран на краях. Постройте тучные клетки (5) и мембраны (4).",
+		"en": "Enemies come from the violet wounds on the rim. Build mast cells (5) and membranes (4)."
+	},
+	"HUD_WAVE_BANNER": {
+		"ru": "Волна %d / %d",
+		"en": "Wave %d / %d"
+	},
+	"HUD_WAVE_BANNER_ENDLESS": {
+		"ru": "Волна %d",
+		"en": "Wave %d"
+	},
+	"HUD_WAVE_MOTHER": {
+		"ru": "Споровая Мать приближается!",
+		"en": "The Spore Mother approaches!"
+	},
+	"HUD_WAVE_COUNTDOWN_CHIP": {
+		"ru": "Волна через %d с",
+		"en": "Wave in %d s"
+	},
+	"HUD_GENES_READY": {
+		"ru": "Доступна мутация: нажмите E",
+		"en": "A mutation is available: press E"
+	},
+	"HUD_CONTROLS_TITLE": {
+		"ru": "Управление",
+		"en": "Controls"
+	},
+	"HUD_CONTROLS_HINT": {
+		"ru": "F1 — управление",
+		"en": "F1 — controls"
+	},
+	"HUD_CONTROLS_BUTTON": {
+		"ru": "?",
+		"en": "?"
+	},
+	"HUD_CONTROLS_CLOSE": {
+		"ru": "Закрыть",
+		"en": "Close"
+	},
+	"HUD_CTRL_CAMERA": {
+		"ru": "Камера: WASD / стрелки или средняя кнопка мыши — перемещение, колесо — масштаб.",
+		"en": "Camera: WASD / arrow keys or middle mouse drag to pan, mouse wheel to zoom."
+	},
+	"HUD_CTRL_BUILD": {
+		"ru": "1–9, 0 — выбор органа (органы из Генома: M, K, L, N), щелчок — постройка.",
+		"en": "1–9, 0 — select an organ (Genome organs: M, K, L, N); click to build."
+	},
+	"HUD_CTRL_VESSELS": {
+		"ru": "V — сосуд, R — артерия, C — клапан; протяните мышью, чтобы проложить линию.",
+		"en": "V — vessel, R — artery, C — valve; drag to draw a line."
+	},
+	"HUD_CTRL_REMOVE": {
+		"ru": "X — удаление; протяните мышью, чтобы убрать область. Ctrl+Z отменяет недавнюю постройку.",
+		"en": "X — remove; drag to clear an area. Ctrl+Z undoes a recent build."
+	},
+	"HUD_CTRL_PIPETTE": {
+		"ru": "Q — взять тип органа или сосуда под курсором.",
+		"en": "Q — pick the type under the cursor."
+	},
+	"HUD_CTRL_PAUSE": {
+		"ru": "Пробел — пауза (строить можно и на паузе).",
+		"en": "Space — pause (building still works while paused)."
+	},
+	"HUD_CTRL_SPEED": {
+		"ru": "x1 / x2 / x3 — скорость симуляции.",
+		"en": "x1 / x2 / x3 — simulation speed."
+	},
+	"HUD_CTRL_ABILITIES": {
+		"ru": "F — лихорадка, B — антибиотик (круглые кнопки слева под панелью волн).",
+		"en": "F — fever, B — antibiotic (round buttons under the wave panel on the left)."
+	},
+	"HUD_ABILITIES": {
+		"ru": "Способности",
+		"en": "Abilities"
+	},
+	"HUD_ABILITY_CD": {
+		"ru": "Перезарядка: %d с",
+		"en": "Cooldown: %d s"
+	},
+	"HUD_ABILITY_COST": {
+		"ru": "Стоимость: %d глюкозы",
+		"en": "Cost: %d glucose"
+	},
+	"HUD_CTRL_EVOLUTION": {
+		"ru": "E — меню эволюции и мутаций.",
+		"en": "E — evolution and mutation menu."
+	},
+	"HUD_CTRL_ESCAPE": {
+		"ru": "Esc — снять инструмент, закрыть панель или открыть меню паузы. Правая кнопка мыши тоже снимает инструмент.",
+		"en": "Esc — clear the tool, close a panel, or open the pause menu. Right-click also clears the tool."
+	},
+	"HUD_CTRL_PAINT": {
+		"ru": "Мембраны тянутся мышью, как сосуды. Shift + протягивание — линия любых органов 1×1.",
+		"en": "Drag to draw membranes, just like vessels. Shift + drag paints a line of any 1×1 organ."
+	},
+	"HUD_CTRL_VALVE": {
+		"ru": "Щёлкните по клапану без инструмента, чтобы открыть или закрыть его.",
+		"en": "Click a valve with no tool selected to open or close it."
+	},
+	"HUD_CTRL_HELP": {
+		"ru": "F1 или «?» — показать или скрыть эту справку.",
+		"en": "F1 or \"?\" — show or hide this help."
+	},
+	"HUD_VICTORY_SUB": {
+		"ru": "Иммунитет выстоял. Носитель снова дышит ровно.",
+		"en": "The immune system held. The Host breathes evenly again."
+	},
+	"HUD_DEFEAT_SUB": {
+		"ru": "Инфекция победила. Попробуйте другую сеть сосудов.",
+		"en": "The infection won. Try a different vessel network."
+	},
+	"HUD_STAT_KILLS": {
+		"ru": "Врагов уничтожено",
+		"en": "Enemies destroyed"
+	},
+	"HUD_STAT_ORGANS_BUILT": {
+		"ru": "Органов построено",
+		"en": "Organs built"
+	},
+	"HUD_STAT_ORGANS_LOST": {
+		"ru": "Органов потеряно",
+		"en": "Organs lost"
+	},
+	"HUD_STAT_RUPTURES": {
+		"ru": "Разрывов сосудов",
+		"en": "Vessel ruptures"
+	},
+	"HUD_STAT_PATHOGENS": {
+		"ru": "Патогенов поймано",
+		"en": "Pathogens caught"
+	},
+	"HUD_STAT_WAVE": {
+		"ru": "Достигнутая волна",
+		"en": "Wave reached"
+	},
+	"HUD_STAT_TIME": {
+		"ru": "Время партии",
+		"en": "Time played"
+	},
+	"HUD_STAT_DIFFICULTY": {
+		"ru": "Сложность",
+		"en": "Difficulty"
+	},
+	"HUD_DIFF_EASY": {
+		"ru": "Лёгкая",
+		"en": "Easy"
+	},
+	"HUD_DIFF_NORMAL": {
+		"ru": "Нормальная",
+		"en": "Normal"
+	},
+	"HUD_DIFF_HARD": {
+		"ru": "Сложная",
+		"en": "Hard"
+	},
+	"HUD_PLAY_AGAIN": {
+		"ru": "Ещё раз",
+		"en": "Play again"
+	},
+	"HUD_TO_MENU": {
+		"ru": "В меню",
+		"en": "Main menu"
+	},
+	"HUD_SEED_INFO": {
+		"ru": "Зерно мира: %d · %s",
+		"en": "World seed: %d · %s"
+	}
+}

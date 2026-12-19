@@ -1,0 +1,331 @@
+{
+	"branches": [
+		{
+			"id": "heart",
+			"name_ru": "Сердце",
+			"name_en": "Heart",
+			"color": "#ff8fa8"
+		},
+		{
+			"id": "defense",
+			"name_ru": "Оборона",
+			"name_en": "Defense",
+			"color": "#ffb07a"
+		},
+		{
+			"id": "cells",
+			"name_ru": "Новые клетки",
+			"name_en": "New cells",
+			"color": "#7fe3c8"
+		},
+		{
+			"id": "blood",
+			"name_ru": "Кровь и обмен",
+			"name_en": "Blood & metabolism",
+			"color": "#ffd36e"
+		}
+	],
+	"base_max_level": 2,
+	"nodes": [
+		{
+			"id": "strong_heart",
+			"name_ru": "Крепкое сердце",
+			"name_en": "Strong Heart",
+			"desc_ru": "Сердце получает +25% здоровья.",
+			"desc_en": "The heart gets +25% health.",
+			"branch": "heart",
+			"tier": 0,
+			"cost": 2,
+			"requires": [],
+			"mods": {
+				"heart_hp": 1.25
+			},
+			"icon": "heart_plus"
+		},
+		{
+			"id": "wide_vessels",
+			"name_ru": "Широкие сосуды",
+			"name_en": "Wide Vessels",
+			"desc_ru": "Все сосуды пропускают на 15% больше крови.",
+			"desc_en": "All vessels carry 15% more blood.",
+			"branch": "heart",
+			"tier": 1,
+			"cost": 3,
+			"requires": [
+				"strong_heart"
+			],
+			"mods": {
+				"vessel_capacity": 1.15
+			},
+			"icon": "vessel_wide"
+		},
+		{
+			"id": "reserves",
+			"name_ru": "Запасы",
+			"name_en": "Reserves",
+			"desc_ru": "Каждая партия начинается со 120 дополнительной биомассы.",
+			"desc_en": "Every run starts with 120 extra biomass.",
+			"branch": "heart",
+			"tier": 1,
+			"cost": 3,
+			"requires": [
+				"strong_heart"
+			],
+			"start": {
+				"biomass": 120
+			},
+			"icon": "reserves"
+		},
+		{
+			"id": "mighty_pulse",
+			"name_ru": "Могучий пульс",
+			"name_en": "Mighty Pulse",
+			"desc_ru": "Сердце гонит на 12% больше крови, а его давление достаёт на 10% дальше.",
+			"desc_en": "The heart pumps 12% more blood and its pressure reaches 10% further.",
+			"branch": "heart",
+			"tier": 2,
+			"cost": 5,
+			"requires": [
+				"wide_vessels"
+			],
+			"mods": {
+				"heart_output": 1.12,
+				"heart_range": 1.1
+			},
+			"icon": "pulse"
+		},
+		{
+			"id": "legacy",
+			"name_ru": "Наследие",
+			"name_en": "Legacy",
+			"desc_ru": "Вся заработанная ДНК +25%: за отсеки и «Хроническую лихорадку».",
+			"desc_en": "+25% DNA from every ward and Chronic Fever run.",
+			"branch": "heart",
+			"tier": 2,
+			"cost": 6,
+			"requires": [
+				"reserves"
+			],
+			"dna_gain": 1.25,
+			"icon": "dna_up"
+		},
+		{
+			"id": "sharp_granules",
+			"name_ru": "Острые гранулы",
+			"name_en": "Sharp Granules",
+			"desc_ru": "Вся защита бьёт на 12% сильнее.",
+			"desc_en": "All defenses hit 12% harder.",
+			"branch": "defense",
+			"tier": 0,
+			"cost": 2,
+			"requires": [],
+			"mods": {
+				"turret_damage": 1.12
+			},
+			"icon": "spike"
+		},
+		{
+			"id": "thick_tissue",
+			"name_ru": "Плотная ткань",
+			"name_en": "Dense Tissue",
+			"desc_ru": "Органы получают +15% здоровья.",
+			"desc_en": "Organs get +15% health.",
+			"branch": "defense",
+			"tier": 1,
+			"cost": 3,
+			"requires": [
+				"sharp_granules"
+			],
+			"mods": {
+				"organ_hp": 1.15
+			},
+			"icon": "wall"
+		},
+		{
+			"id": "fast_reflex",
+			"name_ru": "Быстрый рефлекс",
+			"name_en": "Fast Reflex",
+			"desc_ru": "Вся защита стреляет на 12% чаще.",
+			"desc_en": "All defenses fire 12% faster.",
+			"branch": "defense",
+			"tier": 1,
+			"cost": 3,
+			"requires": [
+				"sharp_granules"
+			],
+			"mods": {
+				"turret_rate": 1.12
+			},
+			"icon": "bolt"
+		},
+		{
+			"id": "keen_sense",
+			"name_ru": "Чуткость",
+			"name_en": "Keen Sense",
+			"desc_ru": "Радиус всей защиты +12%.",
+			"desc_en": "All defense ranges +12%.",
+			"branch": "defense",
+			"tier": 2,
+			"cost": 4,
+			"requires": [
+				"fast_reflex"
+			],
+			"mods": {
+				"turret_range": 1.12
+			},
+			"icon": "target"
+		},
+		{
+			"id": "maturity",
+			"name_ru": "Зрелость клеток",
+			"name_en": "Cell Maturity",
+			"desc_ru": "Органы можно улучшать до III уровня.",
+			"desc_en": "Organs can be upgraded to level III.",
+			"branch": "defense",
+			"tier": 2,
+			"cost": 6,
+			"requires": [
+				"fast_reflex"
+			],
+			"max_level": 3,
+			"icon": "chevrons"
+		},
+		{
+			"id": "macrophage",
+			"name_ru": "Макрофаг",
+			"name_en": "Macrophage",
+			"desc_ru": "Открывает Макрофага: огромную клетку, которая глотает врагов рядом с собой и лечится от этого.",
+			"desc_en": "Unlocks the Macrophage: a huge cell that swallows nearby enemies and heals itself doing so.",
+			"branch": "cells",
+			"tier": 0,
+			"cost": 4,
+			"requires": [],
+			"unlock": "macrophage"
+		},
+		{
+			"id": "complement",
+			"name_ru": "Комплемент",
+			"name_en": "Complement",
+			"desc_ru": "Открывает Систему комплемента: облако белков замедляет врагов и делает их уязвимыми.",
+			"desc_en": "Unlocks the Complement system: a protein cloud that slows enemies and makes them vulnerable.",
+			"branch": "cells",
+			"tier": 1,
+			"cost": 5,
+			"requires": [
+				"macrophage"
+			],
+			"unlock": "complement"
+		},
+		{
+			"id": "spleen",
+			"name_ru": "Селезёнка",
+			"name_en": "Spleen",
+			"desc_ru": "Открывает Селезёнку: она перерабатывает убитых рядом врагов в биомассу и ловит патогены в крови.",
+			"desc_en": "Unlocks the Spleen: it recycles enemies killed nearby into biomass and catches pathogens in the blood.",
+			"branch": "cells",
+			"tier": 1,
+			"cost": 5,
+			"requires": [
+				"macrophage"
+			],
+			"unlock": "spleen"
+		},
+		{
+			"id": "nk_cell",
+			"name_ru": "NK-клетка",
+			"name_en": "NK Cell",
+			"desc_ru": "Открывает NK-клетку: снайпера, который бьёт самого живучего врага издалека.",
+			"desc_en": "Unlocks the NK Cell: a sniper that strikes the toughest enemy from afar.",
+			"branch": "cells",
+			"tier": 2,
+			"cost": 7,
+			"requires": [
+				"complement"
+			],
+			"unlock": "nk_cell"
+		},
+		{
+			"id": "sweet_blood",
+			"name_ru": "Сладкая кровь",
+			"name_en": "Sweet Blood",
+			"desc_ru": "Кишечник даёт на 12% больше глюкозы.",
+			"desc_en": "Guts produce 12% more glucose.",
+			"branch": "blood",
+			"tier": 0,
+			"cost": 2,
+			"requires": [],
+			"mods": {
+				"glucose_out": 1.12
+			},
+			"icon": "sugar"
+		},
+		{
+			"id": "recycling",
+			"name_ru": "Переработка",
+			"name_en": "Recycling",
+			"desc_ru": "Всё строительство дешевле на 8%.",
+			"desc_en": "All building is 8% cheaper.",
+			"branch": "blood",
+			"tier": 1,
+			"cost": 4,
+			"requires": [
+				"sweet_blood"
+			],
+			"mods": {
+				"build_cost": 0.92
+			},
+			"icon": "recycle"
+		},
+		{
+			"id": "lymph_flow",
+			"name_ru": "Лимфоток",
+			"name_en": "Lymph Flow",
+			"desc_ru": "Лимфоузлы ловят патогены в крови на 30% быстрее.",
+			"desc_en": "Lymph nodes catch blood pathogens 30% faster.",
+			"branch": "blood",
+			"tier": 1,
+			"cost": 3,
+			"requires": [
+				"sweet_blood"
+			],
+			"mods": {
+				"lymph_rate": 1.3
+			},
+			"icon": "filter"
+		},
+		{
+			"id": "early_evolution",
+			"name_ru": "Ранняя эволюция",
+			"name_en": "Early Evolution",
+			"desc_ru": "В начале каждой партии у вас уже есть 1 мутаген.",
+			"desc_en": "Every run starts with 1 mutagen.",
+			"branch": "blood",
+			"tier": 2,
+			"cost": 4,
+			"requires": [
+				"recycling"
+			],
+			"start": {
+				"genes": 1
+			},
+			"icon": "sprout"
+		},
+		{
+			"id": "quick_fever",
+			"name_ru": "Быстрый жар",
+			"name_en": "Quick Fever",
+			"desc_ru": "Способности перезаряжаются на 20% быстрее.",
+			"desc_en": "Abilities recharge 20% faster.",
+			"branch": "blood",
+			"tier": 2,
+			"cost": 4,
+			"requires": [
+				"lymph_flow"
+			],
+			"mods": {
+				"ability_cooldown": 0.8
+			},
+			"icon": "flame"
+		}
+	]
+}

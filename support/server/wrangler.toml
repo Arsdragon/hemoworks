@@ -1,0 +1,15 @@
+name = "hemoworks-support"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hemoworks-support"
+database_id = "b4a727ae-de47-405c-b0a7-c65298237701"
+
+# Optional Steam check of the Supporter DLC (fill in once the game has its Steam app):
+# [vars]
+# STEAM_APP_ID = "0000000"
+# SUPPORTER_DLC_ID = "0000000"
+# and the secret:  npx wrangler secret put STEAM_WEB_API_KEY
+# Required secret:  npx wrangler secret put ADMIN_TOKEN

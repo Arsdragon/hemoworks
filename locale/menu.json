@@ -1,0 +1,190 @@
+{
+	"MENU_SUBTITLE": {
+		"ru": "Иммунитет живого корабля",
+		"en": "Immune system of a living ship"
+	},
+	"MENU_TUTORIAL": {
+		"ru": "Обучение",
+		"en": "Tutorial"
+	},
+	"MENU_TUTORIAL_DESC": {
+		"ru": "Пошаговый урок: сосуды, органы, оборона и первая волна.",
+		"en": "A step-by-step lesson: vessels, organs, defense and your first wave."
+	},
+	"MENU_TUTORIAL_HINT": {
+		"ru": "Новичок? Начните отсюда",
+		"en": "New here? Start here"
+	},
+	"MENU_CONTINUE": {
+		"ru": "Продолжить",
+		"en": "Continue"
+	},
+	"MENU_NEW_GAME": {
+		"ru": "Новая игра",
+		"en": "New game"
+	},
+	"MENU_SETTINGS": {
+		"ru": "Настройки",
+		"en": "Settings"
+	},
+	"MENU_CREDITS": {
+		"ru": "Авторы",
+		"en": "Credits"
+	},
+	"MENU_QUIT": {
+		"ru": "Выход",
+		"en": "Quit"
+	},
+	"MENU_VERSION": {
+		"ru": "v0.3.1 · альфа-тест",
+		"en": "v0.3.1 · alpha test"
+	},
+	"MENU_SEED": {
+		"ru": "Зерно мира",
+		"en": "World seed"
+	},
+	"MENU_SEED_HINT": {
+		"ru": "по желанию",
+		"en": "optional"
+	},
+	"MENU_DIFFICULTY": {
+		"ru": "Сложность",
+		"en": "Difficulty"
+	},
+	"MENU_DIFF_EASY": {
+		"ru": "Лёгкая",
+		"en": "Easy"
+	},
+	"MENU_DIFF_EASY_DESC": {
+		"ru": "Больше времени, меньше урона.",
+		"en": "More time, less damage."
+	},
+	"MENU_DIFF_NORMAL": {
+		"ru": "Нормальная",
+		"en": "Normal"
+	},
+	"MENU_DIFF_NORMAL_DESC": {
+		"ru": "Сбалансированные волны и экономика.",
+		"en": "Balanced waves and economy."
+	},
+	"MENU_DIFF_HARD": {
+		"ru": "Сложная",
+		"en": "Hard"
+	},
+	"MENU_DIFF_HARD_DESC": {
+		"ru": "Тяжёлые волны и дефицит ресурсов.",
+		"en": "Tough waves and scarce resources."
+	},
+	"MENU_CAMPAIGN": {
+		"ru": "Кампания",
+		"en": "Campaign"
+	},
+	"MENU_CAMPAIGN_DESC": {
+		"ru": "Карта Носителя: 7 отсеков и 4 побочных, в каждом своя болезнь. За победы дают ДНК для Генома.",
+		"en": "The Host map: 7 wards plus 4 side wards, each with its own disease. Victories earn DNA for the Genome."
+	},
+	"MENU_ENDLESS": {
+		"ru": "Хроническая лихорадка",
+		"en": "Chronic Fever"
+	},
+	"MENU_ENDLESS_DESC": {
+		"ru": "Бесконечные волны, каждая тяжелее предыдущей.",
+		"en": "Endless waves, each one harder than the last."
+	},
+	"MENU_SANDBOX": {
+		"ru": "Чашка Петри",
+		"en": "Petri dish"
+	},
+	"MENU_SANDBOX_DESC": {
+		"ru": "Спокойная песочница: стройте без натиска волн.",
+		"en": "A calm sandbox: build at your own pace, with no wave timer."
+	},
+	"MENU_BACK": {
+		"ru": "Назад",
+		"en": "Back"
+	},
+	"MENU_CLOSE": {
+		"ru": "Закрыть",
+		"en": "Close"
+	},
+	"MENU_LANGUAGE": {
+		"ru": "Язык",
+		"en": "Language"
+	},
+	"MENU_LANG_RU": {
+		"ru": "Русский",
+		"en": "Русский"
+	},
+	"MENU_LANG_EN": {
+		"ru": "English",
+		"en": "English"
+	},
+	"MENU_VOL_MASTER": {
+		"ru": "Общая громкость",
+		"en": "Master volume"
+	},
+	"MENU_VOL_MUSIC": {
+		"ru": "Музыка",
+		"en": "Music"
+	},
+	"MENU_VOL_SFX": {
+		"ru": "Звуковые эффекты",
+		"en": "Sound effects"
+	},
+	"MENU_VOL_UI": {
+		"ru": "Звук интерфейса",
+		"en": "Interface sounds"
+	},
+	"MENU_FULLSCREEN": {
+		"ru": "Полный экран",
+		"en": "Fullscreen"
+	},
+	"MENU_HIGH_CONTRAST": {
+		"ru": "Повышенный контраст",
+		"en": "High contrast"
+	},
+	"MENU_REDUCED_MOTION": {
+		"ru": "Меньше движения",
+		"en": "Reduced motion"
+	},
+	"MENU_EDGE_SCROLL": {
+		"ru": "Прокрутка у края экрана",
+		"en": "Edge scrolling"
+	},
+	"MENU_HOMEOSTASIS": {
+		"ru": "Автопульс",
+		"en": "Auto pulse"
+	},
+	"CREDITS_DESIGN": {
+		"ru": "Дизайн и код: Arsdrako.",
+		"en": "Design & code: Arsdrako."
+	},
+	"CREDITS_ENGINE": {
+		"ru": "Движок: Godot (лицензия MIT).",
+		"en": "Engine: Godot (MIT license)."
+	},
+	"CREDITS_AUDIO": {
+		"ru": "Звук: сгенерирован процедурно.",
+		"en": "Audio: procedurally generated."
+	},
+	"CREDITS_FONTS": {
+		"ru": "Шрифты: системные.",
+		"en": "Fonts: system fonts."
+	},
+	"MENU_RECORD": {
+		"ru": "Рекорд «Хронической лихорадки»: волна %d",
+		"en": "Chronic Fever record: wave %d"
+	},
+	"MENU_VSYNC": {
+		"ru": "Вертикальная синхронизация",
+		"en": "V-Sync"
+	},
+	"MENU_FPS_LIMIT": {
+		"ru": "Ограничение кадров",
+		"en": "Frame rate limit"
+	},
+	"MENU_FPS_UNLIMITED": {
+		"ru": "Без ограничения",
+		"en": "Unlimited"
+	}
+}

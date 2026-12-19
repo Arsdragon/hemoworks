@@ -1,0 +1,144 @@
+{
+	"intro": {
+		"title_ru": "Журнал симбионта · пробуждение",
+		"title_en": "Symbiont log · awakening",
+		"text_ru": "Носитель спал девятьсот лет, пока мы летели к новой звезде. Сегодня он впервые закашлялся. Я подключилась к его сердцу. Оно бьётся ровно. Пока.",
+		"text_en": "The Host slept for nine hundred years while we drifted toward a new star. Today it coughed for the first time. I've linked myself to its heart. It beats steadily. For now."
+	},
+	"waves": {
+		"1": {
+			"title_ru": "Диагностика · волна 1",
+			"title_en": "Diagnostics · wave 1",
+			"text_ru": "Последний отсек. Раны открываются у самого сердца, и оттуда ползут знакомые кристаллы. Теперь я знаю, как их встречать.",
+			"text_en": "The last ward. Wounds are opening right by the heart, and the familiar crystals crawl out. This time I know how to meet them."
+		},
+		"4": {
+			"title_ru": "Диагностика · волна 4",
+			"title_en": "Diagnostics · wave 4",
+			"text_ru": "Снова фаги. Маленькие, хрупкие, ищут сосуды. Клапаны наготове.",
+			"text_en": "Phages again. Small, fragile, hunting for vessels. Valves at the ready."
+		},
+		"6": {
+			"title_ru": "Сон Носителя",
+			"title_en": "The Host dreams",
+			"text_ru": "Ночью пульс замедлился, и я увидела то, что видит он: океан под чужим солнцем, тёплый и пустой. Он хочет туда. Хочет там жить.",
+			"text_en": "Last night the pulse slowed and I saw what it sees: an ocean under a strange sun, warm and empty. It wants to go there. It wants to live there."
+		},
+		"8": {
+			"title_ru": "Диагностика · волна 8",
+			"title_en": "Diagnostics · wave 8",
+			"text_ru": "Споровые мешки прорастают глубже, чем в других отсеках. Похоже, зараза пряталась здесь с самого начала.",
+			"text_en": "Spore sacs sprout deeper than in any other ward. The infection has been hiding here from the start."
+		},
+		"10": {
+			"title_ru": "Тревога · Споровая Мать",
+			"title_en": "Alert · Spore Mother",
+			"text_ru": "Вот она. Огромная, медленная, рожает клещей на ходу. Предыдущий симбионт оставил одну запись: «не дай ей дойти до сердца».",
+			"text_en": "There she is. Huge, slow, birthing mites as she goes. The previous symbiont left a single note: \"don't let her reach the heart.\""
+		},
+		"12": {
+			"title_ru": "Журнал предыдущего симбионта",
+			"title_en": "Previous symbiont's log",
+			"text_ru": "«Я перекрыла южную ветку, чтобы спасти сердце. Органы за клапаном угасали два дня. Носитель простил меня. Я себя нет». Теперь я понимаю, о чём она.",
+			"text_en": "\"I closed the southern branch to save the heart. The organs behind the valve faded for two days. The Host forgave me. I didn't.\" Now I understand what she meant."
+		},
+		"15": {
+			"title_ru": "Диагностика · волна 15",
+			"title_en": "Diagnostics · wave 15",
+			"text_ru": "Кристаллы меняют рисунок ткани, слой за слоем. Похоже на терраформер, который проснулся не на той планете и принял Носителя за новый мир.",
+			"text_en": "The crystals are changing the tissue's pattern, layer by layer. It looks like a terraformer that woke on the wrong world and mistook the Host for a new planet."
+		},
+		"18": {
+			"title_ru": "Сон Носителя",
+			"title_en": "The Host dreams",
+			"text_ru": "Сердце билось так часто, что я почти не слышала собственных мыслей. Потом стало тихо. Носитель спросил меня без слов: «мы долетим?» Я соврала, что да.",
+			"text_en": "The heart beat so fast I could barely hear my own thoughts. Then it went quiet. The Host asked me, without words: \"will we make it?\" I lied and said yes."
+		},
+		"20": {
+			"title_ru": "Тревога · последняя волна",
+			"title_en": "Alert · final wave",
+			"text_ru": "Она вернулась, и не одна. Если удержим эту волну, инфекция выдохнется. Если нет, Носитель станет её миром. Держись, сердце.",
+			"text_en": "She's back, and not alone. Hold this wave and the infection will burn itself out. Fail, and the Host becomes its world. Hold on, heart."
+		}
+	},
+	"victory": {
+		"title_ru": "Журнал симбионта · исцеление",
+		"title_en": "Symbiont log · healing",
+		"text_ru": "Тишина. Раны затягиваются розовой тканью. Носитель впервые за долгое время дышит глубоко. Где-то впереди тёплый океан. Мы долетим.",
+		"text_en": "Silence. The wounds are closing with new pink tissue. For the first time in ages the Host breathes deeply. Somewhere ahead lies a warm ocean. We'll make it."
+	},
+	"defeat": {
+		"title_ru": "Журнал симбионта · последняя запись",
+		"title_en": "Symbiont log · final entry",
+		"text_ru": "Сердце остановилось. Кристаллы мягко светятся в темноте, почти красиво. Следующему симбионту: не дай им дойти до сердца. И прости себя за клапаны.",
+		"text_en": "The heart has stopped. The crystals glow softly in the dark, almost beautiful. To the next symbiont: don't let them reach the heart. And forgive yourself for the valves."
+	},
+	"levels": {
+		"airlock": {
+			"title_ru": "Журнал симбионта · Простуда",
+			"title_en": "Symbiont log · Common Cold",
+			"text_ru": "Носитель спал девятьсот лет. Сегодня он впервые чихнул. Через старый шлюз лезут споры. Я подключилась к его сердцу. Ничего страшного, просто простуда. Надеюсь.",
+			"text_en": "The Host slept for nine hundred years. Today it sneezed for the first time. Spores are crawling in through an old airlock. I've linked myself to its heart. Nothing serious, just a cold. I hope."
+		},
+		"lymph_lagoon": {
+			"title_ru": "Журнал симбионта · Бактериемия",
+			"title_en": "Symbiont log · Bacteremia",
+			"text_ru": "Плохо. Бактерии уже в крови: они плывут по сосудам и сами находят органы. Фильтруйте кровь, иначе зараза разойдётся по всему телу.",
+			"text_en": "Bad news. The bacteria are already in the blood: they ride the vessels and find the organs on their own. Filter the blood, or the infection will spread through the whole body."
+		},
+		"chem_works": {
+			"title_ru": "Журнал симбионта · Отравление",
+			"title_en": "Symbiont log · Poisoning",
+			"text_ru": "Здесь когда-то варили топливо. Реакторы до сих пор подтекают, и каждый вдох отравлен. Без печени в этом цеху не продержаться.",
+			"text_en": "They used to brew fuel here. The reactors still leak, and every breath is poisoned. The liver is my best friend in this place."
+		},
+		"thin_air": {
+			"title_ru": "Журнал симбионта · Лёгкие курильщика",
+			"title_en": "Symbiont log · Smoker's Lungs",
+			"text_ru": "Кто-то из экипажа курил здесь девятьсот лет подряд. Ткань серая от сажи, а Носитель заходится кашлем. Кашель хотя бы стряхивает врагов.",
+			"text_en": "Someone in the crew smoked here for nine hundred years straight. The tissue is gray with soot, and the Host keeps coughing. At least the coughing shakes the enemies off."
+		},
+		"phage_nest": {
+			"title_ru": "Журнал симбионта · Диабет",
+			"title_en": "Symbiont log · Diabetes",
+			"text_ru": "Кровь здесь сладкая, как сироп. Глюкозы сколько угодно, но лишний сахар разъедает стенки сосудов. Не копите, тратьте.",
+			"text_en": "The blood here is sweet as syrup. All the glucose you want, but the excess sugar eats into the vessel walls. Don't hoard it, spend it."
+		},
+		"drill_core": {
+			"title_ru": "Журнал симбионта · Атеросклероз",
+			"title_en": "Symbiont log · Atherosclerosis",
+			"text_ru": "Сосуды стареют на глазах: на стенках растут жирные бляшки, кровь едва протискивается. Придётся перекладывать трубы прямо под носом у бурильщиков.",
+			"text_en": "The vessels are aging before my eyes: fatty plaques grow on the walls and the blood barely squeezes through. We'll have to re-lay the pipes, right under the drillers' noses."
+		},
+		"ark_heart": {
+			"title_ru": "Журнал симбионта · Аритмия",
+			"title_en": "Symbiont log · Arrhythmia",
+			"text_ru": "Сердце Носителя устало: оно замирает и снова бьётся. Я слышу, как в глубине ворочается что-то огромное. Либо мы долетим вместе, либо не долетит никто.",
+			"text_en": "The Host's heart is tired: it stops, then beats again. I can hear something huge stirring in the depths. Either we arrive together, or no one does."
+		},
+		"allergy": {
+			"title_ru": "Журнал симбионта · Аллергия",
+			"title_en": "Symbiont log · Allergy",
+			"text_ru": "В воздуховодах проснулась пыльца из оранжереи экипажа. Носитель чихает, а мои тучные клетки бросаются на всё подряд, даже на своих.",
+			"text_en": "Pollen from the crew's greenhouse has woken in the air ducts. The Host sneezes, and my mast cells lash out at everything, even at our own."
+		},
+		"thrombosis": {
+			"title_ru": "Журнал симбионта · Тромбоз",
+			"title_en": "Symbiont log · Thrombosis",
+			"text_ru": "Кровь здесь густая, как смола. Сгустки встают в сосудах пробками. Если путь один, он станет ловушкой. Нужны обходы.",
+			"text_en": "The blood here is thick as resin. Clots plug the vessels. A single route is a trap; I need detours."
+		},
+		"tumor": {
+			"title_ru": "Журнал симбионта · Опухоль",
+			"title_en": "Symbiont log · Tumor",
+			"text_ru": "Это не чужие, а наши клетки, которые забыли, зачем живут. Они растут, едят и никого не слушают. Придётся их выжечь.",
+			"text_en": "These are not invaders. These are our own cells that forgot what they live for. They grow, they eat, they listen to no one. I'll have to burn them out."
+		},
+		"autoimmune": {
+			"title_ru": "Журнал симбионта · Аутоиммунный бунт",
+			"title_en": "Symbiont log · Autoimmune Revolt",
+			"text_ru": "Защитники перестали отличать своих от чужих. Я больше не могу им слепо доверять. Придётся следить за каждым.",
+			"text_en": "My defenders can no longer tell friend from foe. I can't trust them blindly any more. I'll have to watch every one of them."
+		}
+	}
+}

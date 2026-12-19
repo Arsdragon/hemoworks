@@ -1,0 +1,441 @@
+{
+	"stars_hp": [
+		0.0,
+		0.5,
+		0.85
+	],
+	"defeat_dna_per_wave": 0.5,
+	"star_bonus": 1,
+	"levels": [
+		{
+			"id": "airlock",
+			"name_ru": "Простуда",
+			"name_en": "Common Cold",
+			"desc_ru": "У ран копится слизь, и враги в ней вязнут. Спокойный отсек, чтобы научиться строить оборону.",
+			"desc_en": "Mucus gathers at the wounds, and enemies get stuck in it. A calm ward to learn how to build a defense.",
+			"seed": 1101,
+			"waves": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5
+			],
+			"hp": 0.9,
+			"count": 0.9,
+			"mods": {},
+			"reward": 4,
+			"first_bonus": 2,
+			"x": 0.1,
+			"y": 0.7,
+			"requires": [],
+			"biome": "reef",
+			"condition": {
+				"id": "cold",
+				"every": 18.0,
+				"first": 20.0,
+				"max": 8,
+				"slow": 0.55
+			},
+			"layout": "blob",
+			"breaches": 3
+		},
+		{
+			"id": "lymph_lagoon",
+			"name_ru": "Бактериемия",
+			"name_en": "Bacteremia",
+			"desc_ru": "Бактерии прорвались прямо в кровь лимфатической лагуны: каждые 28 секунд зараза сама появляется в сосудах. Лимфоузлы и клапаны нужны с первых минут.",
+			"desc_en": "Bacteria have broken straight into the blood of the lymph lagoon: every 28 seconds pathogens appear in the vessels on their own. You need lymph nodes and valves from the very start.",
+			"seed": 2203,
+			"waves": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				6,
+				6,
+				7
+			],
+			"hp": 1.05,
+			"count": 1.05,
+			"mods": {},
+			"reward": 5,
+			"first_bonus": 2,
+			"x": 0.24,
+			"y": 0.45,
+			"requires": [
+				"airlock"
+			],
+			"biome": "lagoon",
+			"condition": {
+				"id": "bacteremia",
+				"every": 28.0,
+				"max": 8
+			},
+			"layout": "islands",
+			"breaches": 3
+		},
+		{
+			"id": "chem_works",
+			"name_ru": "Отравление",
+			"name_en": "Poisoning",
+			"desc_ru": "Химический цех отравил ткань: органы выделяют в полтора раза больше токсинов, а старые реакторы время от времени выбрасывают новую порцию яда. Без печени не выжить.",
+			"desc_en": "The chemical works poisoned the tissue: organs give off 1.5x toxins, and the old reactors spill a fresh dose of poison every so often. You will not last without livers.",
+			"seed": 3307,
+			"waves": [
+				1,
+				2,
+				3,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"hp": 1.12,
+			"count": 1.05,
+			"mods": {
+				"toxin_out": 1.5
+			},
+			"reward": 6,
+			"first_bonus": 3,
+			"x": 0.38,
+			"y": 0.66,
+			"requires": [
+				"lymph_lagoon"
+			],
+			"biome": "dunes",
+			"condition": {
+				"id": "poisoning",
+				"every": 70.0,
+				"amount": 16.0
+			},
+			"layout": "lobes",
+			"breaches": 2
+		},
+		{
+			"id": "thin_air",
+			"name_ru": "Лёгкие курильщика",
+			"name_en": "Smoker's Lungs",
+			"desc_ru": "Девятьсот лет в курилке экипажа: ткань в пятнах сажи, лёгкие на них работают вдвое хуже, кислорода меньше на 20%. А приступы кашля оглушают врагов, но надрывают сосуды.",
+			"desc_en": "Nine hundred years in the crew's smoking room: the tissue is stained with soot, lungs on it work at half strength and oxygen is 20% lower. Coughing fits stun enemies but tear at vessels.",
+			"seed": 4409,
+			"waves": [
+				2,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hp": 1.18,
+			"count": 1.1,
+			"mods": {
+				"o2_out": 0.8
+			},
+			"reward": 7,
+			"first_bonus": 3,
+			"x": 0.52,
+			"y": 0.4,
+			"requires": [
+				"chem_works"
+			],
+			"biome": "ash",
+			"condition": {
+				"id": "smoker",
+				"every": 55.0,
+				"patches": 6,
+				"stun": 2.0,
+				"tears": 5,
+				"tear_damage": 40.0
+			},
+			"layout": "ring",
+			"breaches": 3
+		},
+		{
+			"id": "phage_nest",
+			"name_ru": "Диабет",
+			"name_en": "Diabetes",
+			"desc_ru": "Кровь отсека пересахарена: кишечник работает рывками, а когда глюкозы больше 220, сахар начинает разъедать сосуды. Тратьте глюкозу на защиту и способности.",
+			"desc_en": "This ward's blood is far too sweet: guts work in surges, and once glucose goes above 220 the sugar starts to corrode vessels. Spend your glucose on defenses and abilities.",
+			"seed": 5511,
+			"waves": [
+				3,
+				4,
+				6,
+				7,
+				9,
+				10,
+				11,
+				12,
+				13
+			],
+			"hp": 1.22,
+			"count": 1.2,
+			"mods": {
+				"glucose_out": 1.15
+			},
+			"reward": 8,
+			"first_bonus": 3,
+			"x": 0.66,
+			"y": 0.62,
+			"requires": [
+				"thin_air"
+			],
+			"biome": "candy",
+			"condition": {
+				"id": "diabetes",
+				"limit": 220.0,
+				"corrode": 45.0
+			},
+			"layout": "blob",
+			"breaches": 3
+		},
+		{
+			"id": "drill_core",
+			"name_ru": "Атеросклероз",
+			"name_en": "Atherosclerosis",
+			"desc_ru": "Сосуды забиваются бляшками: каждые 22 секунды одна клетка сосуда сужается почти втрое. Перекладывайте забитые сосуды или меняйте их на артерии. А бурильщики тем временем грызут всё подряд.",
+			"desc_en": "Vessels clog with plaque: every 22 seconds one vessel cell narrows to a third. Rebuild clogged vessels or swap them for arteries, while the drillers chew through everything.",
+			"seed": 6613,
+			"waves": [
+				5,
+				7,
+				8,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16
+			],
+			"hp": 1.3,
+			"count": 1.15,
+			"mods": {
+				"vessel_capacity": 0.95
+			},
+			"reward": 9,
+			"first_bonus": 4,
+			"x": 0.8,
+			"y": 0.38,
+			"requires": [
+				"phage_nest"
+			],
+			"biome": "dunes",
+			"condition": {
+				"id": "atherosclerosis",
+				"every": 22.0,
+				"max": 40
+			},
+			"layout": "corridor",
+			"breaches": 2
+		},
+		{
+			"id": "ark_heart",
+			"name_ru": "Аритмия",
+			"name_en": "Arrhythmia",
+			"desc_ru": "Финал. Сердце Носителя сбивается с ритма: каждые 42 секунды оно на 6 секунд начинает качать вдвое слабее. А в глубине просыпается Споровая Мать.",
+			"desc_en": "The finale. The Host's heart keeps stumbling: every 42 seconds it pumps at half strength for 6 seconds. And deep inside, the Spore Mother awakens.",
+			"seed": 7717,
+			"waves": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16,
+				17,
+				18,
+				19
+			],
+			"hp": 1.12,
+			"count": 1.05,
+			"mods": {},
+			"reward": 14,
+			"first_bonus": 6,
+			"x": 0.92,
+			"y": 0.62,
+			"requires": [
+				"drill_core"
+			],
+			"biome": "reef",
+			"condition": {
+				"id": "arrhythmia",
+				"every": 42.0,
+				"duration": 6.0
+			},
+			"layout": "blob",
+			"breaches": 4
+		},
+		{
+			"id": "allergy",
+			"name_ru": "Аллергия",
+			"name_en": "Allergy",
+			"desc_ru": "По отсеку плывут облака пыльцы. Сосуды под ними отекают и пропускают меньше крови, а тучные клетки в пыльце срываются и обжигают соседей.",
+			"desc_en": "Pollen clouds drift through the ward. Vessels under them swell and carry less blood, and mast cells caught in the pollen lash out at their neighbors.",
+			"seed": 8821,
+			"waves": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			],
+			"hp": 1.0,
+			"count": 1.0,
+			"mods": {},
+			"reward": 6,
+			"first_bonus": 3,
+			"x": 0.3,
+			"y": 0.2,
+			"requires": [
+				"lymph_lagoon"
+			],
+			"side": true,
+			"layout": "lobes",
+			"breaches": 2,
+			"biome": "dunes",
+			"condition": {
+				"id": "allergy",
+				"clouds": 3,
+				"swell": 0.6,
+				"scald": 6.0,
+				"scald_radius": 2.6
+			}
+		},
+		{
+			"id": "thrombosis",
+			"name_ru": "Тромбоз",
+			"name_en": "Thrombosis",
+			"desc_ru": "Кровь густеет: в сосудах то и дело образуются тромбы и полностью перекрывают их секунд на 35. Стройте запасные пути и кольца, чтобы органы не голодали.",
+			"desc_en": "The blood thickens: clots keep forming in vessels and block them completely for about 35 seconds. Build spare routes and loops so organs never starve.",
+			"seed": 9931,
+			"waves": [
+				2,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10
+			],
+			"hp": 1.1,
+			"count": 1.05,
+			"mods": {},
+			"reward": 8,
+			"first_bonus": 3,
+			"x": 0.46,
+			"y": 0.88,
+			"requires": [
+				"chem_works"
+			],
+			"side": true,
+			"layout": "ring",
+			"breaches": 3,
+			"biome": "reef",
+			"condition": {
+				"id": "thrombosis",
+				"every": 20.0,
+				"per_event": 2,
+				"life": 35.0
+			}
+		},
+		{
+			"id": "tumor",
+			"name_ru": "Опухоль",
+			"name_en": "Tumor",
+			"desc_ru": "В глубине отсека растёт опухоль: она ворует глюкозу, разносит плесень и со временем пускает новые ростки. Отсек вылечен, только когда уничтожена каждая опухоль.",
+			"desc_en": "A tumor grows deep in the ward: it steals glucose, spreads mold and seeds new growths over time. The ward is cured only when every tumor is destroyed.",
+			"seed": 10141,
+			"waves": [
+				5,
+				6,
+				7,
+				9,
+				10,
+				11,
+				12
+			],
+			"hp": 1.15,
+			"count": 1.05,
+			"mods": {},
+			"reward": 10,
+			"first_bonus": 4,
+			"x": 0.62,
+			"y": 0.18,
+			"requires": [
+				"thin_air"
+			],
+			"side": true,
+			"layout": "blob",
+			"breaches": 3,
+			"biome": "lagoon",
+			"condition": {
+				"id": "tumor",
+				"every": 80.0,
+				"max": 3,
+				"grow": 5.0,
+				"drain": 0.25
+			}
+		},
+		{
+			"id": "autoimmune",
+			"name_ru": "Аутоиммунный бунт",
+			"name_en": "Autoimmune Revolt",
+			"desc_ru": "Иммунитет сбился с толку: время от времени один из защитников начинает бить своих. Найдите бунтаря и выключите его, пока он не разнёс соседей.",
+			"desc_en": "The immune system is confused: every so often one of your defenders starts attacking its own. Find the rebel and switch it off before it wrecks its neighbors.",
+			"seed": 11251,
+			"waves": [
+				7,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15
+			],
+			"hp": 1.25,
+			"count": 1.1,
+			"mods": {},
+			"reward": 11,
+			"first_bonus": 4,
+			"x": 0.78,
+			"y": 0.88,
+			"requires": [
+				"phage_nest"
+			],
+			"side": true,
+			"layout": "islands",
+			"breaches": 3,
+			"biome": "candy",
+			"condition": {
+				"id": "autoimmune",
+				"every": 35.0,
+				"duration": 12.0,
+				"damage": 14.0,
+				"reach": 4.5
+			}
+		}
+	]
+}

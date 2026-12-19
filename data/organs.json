@@ -1,0 +1,438 @@
+{
+	"order": [
+		"lung",
+		"gut",
+		"liver",
+		"membrane",
+		"mast_cell",
+		"antibody_gland",
+		"lymph_node",
+		"nerve_node",
+		"stem_cell",
+		"pump",
+		"macrophage",
+		"complement",
+		"spleen",
+		"nk_cell"
+	],
+	"vessels": {
+		"vessel": {
+			"name_ru": "Сосуд",
+			"name_en": "Vessel",
+			"desc_ru": "Несёт кровь от сердца к органам. Вместимость 12.",
+			"desc_en": "Carries blood from the heart to organs. Capacity 12.",
+			"cost": 1,
+			"hp": 70,
+			"capacity": 12,
+			"hotkey": "V"
+		},
+		"artery": {
+			"name_ru": "Артерия",
+			"name_en": "Artery",
+			"desc_ru": "Толстый прочный сосуд. Вместимость 32.",
+			"desc_en": "A thick, sturdy vessel. Capacity 32.",
+			"cost": 4,
+			"hp": 180,
+			"capacity": 32,
+			"hotkey": "R"
+		},
+		"valve": {
+			"name_ru": "Клапан",
+			"name_en": "Valve",
+			"desc_ru": "Щелчок открывает/закрывает. Закрытый клапан не пропускает ни кровь, ни заразу.",
+			"desc_en": "Click to open/close. A closed valve stops blood and pathogens.",
+			"cost": 10,
+			"hp": 120,
+			"capacity": 12,
+			"hotkey": "C"
+		}
+	},
+	"organs": {
+		"heart": {
+			"name_ru": "Сердце",
+			"name_en": "Heart",
+			"desc_ru": "Качает кровь. Если сердце погибнет, погибнет и Носитель.",
+			"desc_en": "Pumps blood. If it dies, the Host dies.",
+			"size": [
+				3,
+				3
+			],
+			"hp": 2000,
+			"cost": 0,
+			"buildable": false,
+			"role": "heart",
+			"flow_out": 70,
+			"range": 16,
+			"falloff": 45,
+			"pulse_damage": 7,
+			"pulse_range": 3.6,
+			"o2_out": 3,
+			"glucose_use": 0.4,
+			"glucose_out": 0.0,
+			"biomass_out": 0.8,
+			"toxin_out": 0.03,
+			"color": "#f2879a"
+		},
+		"lung": {
+			"name_ru": "Лёгкое",
+			"name_en": "Lung",
+			"desc_ru": "Насыщает кровь кислородом. Хватает на 5–7 органов.",
+			"desc_en": "Oxygenates the blood. Enough for 5–7 organs.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 250,
+			"cost": 40,
+			"role": "lung",
+			"category": "production",
+			"flow": 2,
+			"o2_out": 11,
+			"glucose_use": 0.15,
+			"toxin_out": 0.03,
+			"color": "#9fd8f0",
+			"hotkey": "1",
+			"synergy": [
+				{
+					"with": "heart",
+					"bonus": 0.15
+				}
+			]
+		},
+		"gut": {
+			"name_ru": "Кишечник",
+			"name_en": "Gut",
+			"desc_ru": "Ставится на янтарные питательные залежи. Даёт глюкозу и биомассу.",
+			"desc_en": "Placed on amber nutrient beds. Produces glucose and biomass.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 300,
+			"cost": 60,
+			"role": "harvester",
+			"needs_nutrient": true,
+			"category": "production",
+			"flow": 2.5,
+			"o2_use": 2,
+			"glucose_out": 3.4,
+			"biomass_out": 1.1,
+			"drain": 1.2,
+			"toxin_out": 0.1,
+			"color": "#f6c27a",
+			"hotkey": "2"
+		},
+		"liver": {
+			"name_ru": "Печень",
+			"name_en": "Liver",
+			"desc_ru": "Фильтрует токсины из крови. Работает без выходных и ни разу не пожаловалась.",
+			"desc_en": "Filters toxins out of the blood. Works without days off and has never once complained.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 300,
+			"cost": 70,
+			"role": "liver",
+			"category": "production",
+			"flow": 2,
+			"o2_use": 1.5,
+			"glucose_use": 0.1,
+			"toxin_filter": 0.9,
+			"color": "#c99ae8",
+			"hotkey": "3",
+			"synergy": [
+				{
+					"with": "gut",
+					"bonus": 0.25
+				}
+			]
+		},
+		"membrane": {
+			"name_ru": "Мембрана",
+			"name_en": "Membrane",
+			"desc_ru": "Живая стена. Сама зарастает, тратя глюкозу. Сосуды не нужны.",
+			"desc_en": "A living wall. Regrows using glucose. Needs no vessels.",
+			"size": [
+				1,
+				1
+			],
+			"hp": 400,
+			"cost": 6,
+			"role": "wall",
+			"category": "defense",
+			"flow": 0,
+			"regen": 4,
+			"glucose_per_hp": 0.02,
+			"color": "#ffd9c7",
+			"hotkey": "4"
+		},
+		"mast_cell": {
+			"name_ru": "Тучная клетка",
+			"name_en": "Mast Cell",
+			"desc_ru": "Ближний бой: волна гистамина бьёт всех врагов вокруг и чистит заражённую ткань.",
+			"desc_en": "Melee: a histamine burst hits all nearby enemies and cleanses infected tissue.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 420,
+			"cost": 80,
+			"role": "turret_aoe",
+			"category": "defense",
+			"flow": 1.6,
+			"o2_use": 1.2,
+			"glucose_use": 0.08,
+			"toxin_out": 0.05,
+			"range": 2.8,
+			"damage": 20,
+			"cooldown": 0.8,
+			"shot_glucose": 0.1,
+			"color": "#ff9fb8",
+			"hotkey": "5",
+			"synergy": [
+				{
+					"with": "membrane",
+					"bonus": 0.15
+				}
+			]
+		},
+		"antibody_gland": {
+			"name_ru": "Железа антител",
+			"name_en": "Antibody Gland",
+			"desc_ru": "Дальний бой: выпускает самонаводящиеся антитела.",
+			"desc_en": "Ranged: fires homing antibodies.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 300,
+			"cost": 110,
+			"role": "turret_ranged",
+			"category": "defense",
+			"flow": 2.0,
+			"o2_use": 1.6,
+			"glucose_use": 0.12,
+			"toxin_out": 0.05,
+			"range": 8.0,
+			"damage": 14,
+			"cooldown": 0.65,
+			"shot_glucose": 0.16,
+			"projectile_speed": 260,
+			"color": "#7fe3c8",
+			"hotkey": "6",
+			"synergy": [
+				{
+					"with": "lymph_node",
+					"bonus": 0.2
+				}
+			]
+		},
+		"lymph_node": {
+			"name_ru": "Лимфоузел",
+			"name_en": "Lymph Node",
+			"desc_ru": "Ловит патогены в сосудах рядом. Вычищает заразу из органов в радиусе 4 клеток (−5% в секунду), подлечивает их и чистит ткань.",
+			"desc_en": "Catches pathogens in nearby vessels. Cleans infection out of organs within 4 cells (−5% per second), mends them and cleanses the tissue.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 300,
+			"cost": 60,
+			"role": "lymph",
+			"category": "utility",
+			"flow": 1.5,
+			"o2_use": 1,
+			"glucose_use": 0.1,
+			"filter_radius": 3,
+			"kill_rate": 3,
+			"cleanse_radius": 4,
+			"heal": 3,
+			"organ_cure": 0.05,
+			"cure_radius": 4,
+			"color": "#b8f0a8",
+			"hotkey": "7"
+		},
+		"nerve_node": {
+			"name_ru": "Нервный узел",
+			"name_en": "Nerve Node",
+			"desc_ru": "Ускоряет все органы в радиусе 6 клеток на 25%.",
+			"desc_en": "Speeds up all organs within 6 cells by 25%.",
+			"size": [
+				1,
+				1
+			],
+			"hp": 200,
+			"cost": 90,
+			"role": "nerve",
+			"category": "utility",
+			"flow": 1,
+			"o2_use": 1,
+			"glucose_use": 0.2,
+			"radius": 6,
+			"boost": 0.25,
+			"color": "#fff1a8",
+			"hotkey": "8"
+		},
+		"stem_cell": {
+			"name_ru": "Стволовая клетка",
+			"name_en": "Stem Cell",
+			"desc_ru": "Чинит органы и сосуды в радиусе 4 клеток, тратя глюкозу.",
+			"desc_en": "Mends organs and vessels within 4 cells, spending glucose.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 260,
+			"cost": 100,
+			"role": "repair",
+			"category": "utility",
+			"flow": 1.5,
+			"o2_use": 1,
+			"glucose_use": 0.1,
+			"repair_radius": 4,
+			"repair_rate": 10,
+			"glucose_per_hp": 0.02,
+			"color": "#bff5dc",
+			"hotkey": "9"
+		},
+		"pump": {
+			"name_ru": "Насосный узел",
+			"name_en": "Pump Node",
+			"desc_ru": "Малое сердце на сосуде. Подкачивает давление дальше по линии, и органы за ним работают так, будто сердце рядом.",
+			"desc_en": "A small heart on the vessel line: re-pressurizes the blood downstream, so organs beyond it work as if the heart were close.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 280,
+			"cost": 120,
+			"role": "pump",
+			"category": "utility",
+			"flow": 2,
+			"o2_use": 1,
+			"glucose_use": 0.3,
+			"color": "#ffb0a0",
+			"sprite": "pump",
+			"hotkey": "0"
+		},
+		"macrophage": {
+			"name_ru": "Макрофаг",
+			"name_en": "Macrophage",
+			"desc_ru": "Огромная клетка-пожиратель. Глотает врагов, подошедших вплотную, и залечивает себя за каждый укус. Живая пробка для узких проходов. Ест всё, кроме брокколи.",
+			"desc_en": "A huge devourer cell. Swallows enemies that come close and heals itself with every bite. A living plug for narrow passages. Eats everything except broccoli.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 700,
+			"cost": 90,
+			"role": "turret_melee",
+			"category": "defense",
+			"flow": 1.8,
+			"o2_use": 1.2,
+			"glucose_use": 0.1,
+			"toxin_out": 0.06,
+			"range": 1.7,
+			"damage": 55,
+			"cooldown": 1.5,
+			"shot_glucose": 0.12,
+			"lifesteal": 0.35,
+			"color": "#c9a6ff",
+			"hotkey": "M",
+			"locked": true,
+			"synergy": [
+				{
+					"with": "membrane",
+					"bonus": 0.2
+				}
+			]
+		},
+		"complement": {
+			"name_ru": "Комплемент",
+			"name_en": "Complement",
+			"desc_ru": "Окружает себя облаком белков комплемента. Враги внутри ползут вдвое медленнее и получают на 30% больше урона от всей защиты.",
+			"desc_en": "Surrounds itself with a cloud of complement proteins. Enemies inside crawl at half speed and take 30% more damage from every defense.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 320,
+			"cost": 100,
+			"role": "slow_aura",
+			"category": "defense",
+			"flow": 1.6,
+			"o2_use": 1.0,
+			"glucose_use": 0.14,
+			"range": 3.4,
+			"slow": 0.5,
+			"vulnerable": 1.3,
+			"color": "#ffd27f",
+			"hotkey": "K",
+			"locked": true
+		},
+		"spleen": {
+			"name_ru": "Селезёнка",
+			"name_en": "Spleen",
+			"desc_ru": "Кладбище и фильтр крови. Враги, убитые рядом, превращаются в биомассу. Ловит патогены в сосудах рядом и вычищает заразу из органов в радиусе 3 клеток (−3% в секунду).",
+			"desc_en": "Graveyard and blood filter. Enemies killed nearby turn into biomass. Catches pathogens in nearby vessels and cleans infection out of organs within 3 cells (−3% per second).",
+			"size": [
+				2,
+				2
+			],
+			"hp": 380,
+			"cost": 110,
+			"role": "spleen",
+			"category": "utility",
+			"flow": 2.2,
+			"o2_use": 1.2,
+			"glucose_use": 0.12,
+			"bounty_radius": 7,
+			"bounty": 6,
+			"filter_radius": 2,
+			"kill_rate": 2,
+			"organ_cure": 0.03,
+			"cure_radius": 3,
+			"color": "#e58aa0",
+			"hotkey": "L",
+			"locked": true,
+			"synergy": [
+				{
+					"with": "lymph_node",
+					"bonus": 0.25
+				}
+			]
+		},
+		"nk_cell": {
+			"name_ru": "NK-клетка",
+			"name_en": "NK Cell",
+			"desc_ru": "Природный убийца. Издалека выбирает самого живучего врага и пробивает его мощным разрядом гранзимов.",
+			"desc_en": "A natural killer. Picks the toughest enemy from afar and pierces it with a powerful burst of granzymes.",
+			"size": [
+				2,
+				2
+			],
+			"hp": 280,
+			"cost": 140,
+			"role": "turret_sniper",
+			"category": "defense",
+			"flow": 2.0,
+			"o2_use": 1.6,
+			"glucose_use": 0.16,
+			"toxin_out": 0.05,
+			"range": 12.0,
+			"damage": 110,
+			"cooldown": 2.8,
+			"shot_glucose": 0.5,
+			"color": "#ff7a9c",
+			"hotkey": "N",
+			"locked": true,
+			"synergy": [
+				{
+					"with": "nerve_node",
+					"bonus": 0.2
+				}
+			]
+		}
+	}
+}

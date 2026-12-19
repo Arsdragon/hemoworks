@@ -1,0 +1,130 @@
+{
+	"achievements": {
+		"FIRST_PULSE": {
+			"name_ru": "Первый пульс",
+			"name_en": "First Pulse",
+			"desc_ru": "Проложить первый сосуд",
+			"desc_en": "Draw your first vessel",
+			"icon": "vessel"
+		},
+		"TUTORIAL": {
+			"name_ru": "Симбионт",
+			"name_en": "Symbiont",
+			"desc_ru": "Пройти обучение",
+			"desc_en": "Finish the tutorial",
+			"icon": "star"
+		},
+		"ARTERY": {
+			"name_ru": "Магистраль",
+			"name_en": "Main Line",
+			"desc_ru": "Построить 20 клеток артерии",
+			"desc_en": "Build 20 artery cells",
+			"icon": "vessel"
+		},
+		"QUARANTINE": {
+			"name_ru": "Карантин",
+			"name_en": "Quarantine",
+			"desc_ru": "Закрыть клапан, когда за ним зараза. Пусть посидит дома.",
+			"desc_en": "Close a valve with pathogens behind it. They can stay home for a while.",
+			"icon": "shield"
+		},
+		"WAVE10": {
+			"name_ru": "Держим строй",
+			"name_en": "Holding the Line",
+			"desc_ru": "Пережить 10-ю волну",
+			"desc_en": "Survive wave 10",
+			"icon": "shield"
+		},
+		"MOTHER": {
+			"name_ru": "Матереубийца",
+			"name_en": "Spore Mother Down",
+			"desc_ru": "Победить Споровую Мать",
+			"desc_en": "Defeat the Spore Mother",
+			"icon": "virus"
+		},
+		"CAMPAIGN": {
+			"name_ru": "Исцеление",
+			"name_en": "Healed",
+			"desc_ru": "Пройти кампанию",
+			"desc_en": "Finish the campaign",
+			"icon": "heart"
+		},
+		"HARD": {
+			"name_ru": "Стальной иммунитет",
+			"name_en": "Iron Immunity",
+			"desc_ru": "Пройти кампанию на сложности «Сложная»",
+			"desc_en": "Finish the campaign on Hard",
+			"icon": "star"
+		},
+		"NO_LOSS": {
+			"name_ru": "Ни одной потери",
+			"name_en": "Not a Scratch",
+			"desc_ru": "Пройти кампанию без потери органов",
+			"desc_en": "Finish the campaign without losing an organ",
+			"icon": "heart"
+		},
+		"EVOLVED": {
+			"name_ru": "Эволюция",
+			"name_en": "Evolved",
+			"desc_ru": "Получить 6 мутаций за партию",
+			"desc_en": "Own 6 mutations in one run",
+			"icon": "dna"
+		},
+		"CHRONIC30": {
+			"name_ru": "Хроник",
+			"name_en": "Chronic",
+			"desc_ru": "Пережить 30 волн «Хронической лихорадки»",
+			"desc_en": "Survive 30 waves of Chronic Fever",
+			"icon": "virus"
+		},
+		"CLEAN_BLOOD": {
+			"name_ru": "Чистая кровь",
+			"name_en": "Clean Blood",
+			"desc_ru": "Поймать лимфоузлами 500 патогенов",
+			"desc_en": "Catch 500 pathogens with lymph nodes",
+			"icon": "shield"
+		},
+		"FIRST_DNA": {
+			"name_ru": "Наследственность",
+			"name_en": "Heredity",
+			"desc_ru": "Заработать первую ДНК",
+			"desc_en": "Earn your first DNA",
+			"icon": "dna"
+		},
+		"NEW_CELL": {
+			"name_ru": "Новая клетка",
+			"name_en": "New Cell",
+			"desc_ru": "Открыть в Геноме новый орган",
+			"desc_en": "Unlock a new organ in the Genome",
+			"icon": "star"
+		},
+		"MATURITY": {
+			"name_ru": "Зрелость",
+			"name_en": "Maturity",
+			"desc_ru": "Улучшить орган до III уровня",
+			"desc_en": "Upgrade an organ to level III",
+			"icon": "shield"
+		},
+		"GENOME_10": {
+			"name_ru": "Эволюционист",
+			"name_en": "Evolutionist",
+			"desc_ru": "Изучить 10 генов в Геноме",
+			"desc_en": "Learn 10 genes in the Genome",
+			"icon": "dna"
+		},
+		"ARK_SAVED": {
+			"name_ru": "Носитель спасён",
+			"name_en": "Host Saved",
+			"desc_ru": "Пройти финальный отсек «Аритмия»",
+			"desc_en": "Clear the final ward, Arrhythmia",
+			"icon": "heart"
+		},
+		"ALL_STARS": {
+			"name_ru": "Звёздный путь",
+			"name_en": "Star Path",
+			"desc_ru": "Получить три звезды во всех отсеках",
+			"desc_en": "Earn three stars in every ward",
+			"icon": "star"
+		}
+	}
+}

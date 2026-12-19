@@ -1,0 +1,230 @@
+{
+	"HUD_LEVEL_N": {
+		"ru": "ур. %s",
+		"en": "lv. %s"
+	},
+	"HUD_UPGRADE": {
+		"ru": "Улучшить до ур. %s: %d",
+		"en": "Upgrade to lv. %s: %d"
+	},
+	"HUD_UPGRADE_TIP": {
+		"ru": "Каждый уровень: +30% к работе органа и +25% к здоровью.",
+		"en": "Each level: +30% organ output and +25% health."
+	},
+	"HUD_MAX_LEVEL": {
+		"ru": "Максимальный уровень",
+		"en": "Max level"
+	},
+	"HUD_MAX_LEVEL_GENOME": {
+		"ru": "Ур. III открывается в Геноме",
+		"en": "Lv. III unlocks in the Genome"
+	},
+	"E_MAX_LEVEL": {
+		"ru": "Уже максимальный уровень",
+		"en": "Already at max level"
+	},
+	"E_NOT_UPGRADABLE": {
+		"ru": "Это нельзя улучшить",
+		"en": "This cannot be upgraded"
+	},
+	"E_LOCKED": {
+		"ru": "Сначала откройте это в Геноме",
+		"en": "Unlock this in the Genome first"
+	},
+	"HUD_DNA_EARNED": {
+		"ru": "+%d ДНК",
+		"en": "+%d DNA"
+	},
+	"HUD_DNA_TOTAL": {
+		"ru": "Всего ДНК: %d. Потратьте её в Геноме",
+		"en": "DNA total: %d. Spend it in the Genome"
+	},
+	"HUD_FIRST_CLEAR": {
+		"ru": "первое прохождение",
+		"en": "first clear"
+	},
+	"HUD_NEW_STARS": {
+		"ru": "новых звёзд: %d",
+		"en": "new stars: %d"
+	},
+	"HUD_NEXT_LEVEL": {
+		"ru": "Следующий отсек",
+		"en": "Next ward"
+	},
+	"HUD_TO_MAP": {
+		"ru": "Карта Носителя",
+		"en": "Host map"
+	},
+	"G_UNKNOWN": {
+		"ru": "Неизвестный ген",
+		"en": "Unknown gene"
+	},
+	"G_OWNED": {
+		"ru": "Уже изучено",
+		"en": "Already learned"
+	},
+	"G_LOCKED": {
+		"ru": "Сначала изучите предыдущий ген",
+		"en": "Learn the previous gene first"
+	},
+	"G_NO_DNA": {
+		"ru": "Не хватает ДНК",
+		"en": "Not enough DNA"
+	},
+	"C_BACTERIA": {
+		"ru": "Бактерии прорвались в кровь!",
+		"en": "Bacteria broke into the blood!"
+	},
+	"C_TOXIN_SURGE": {
+		"ru": "Выброс токсинов!",
+		"en": "Toxin surge!"
+	},
+	"C_COUGH": {
+		"ru": "Приступ кашля! Враги оглушены, но сосуды надорваны",
+		"en": "Coughing fit! Enemies are stunned, but vessels are torn"
+	},
+	"C_SUGAR": {
+		"ru": "Сахар разъедает сосуды! Тратьте глюкозу",
+		"en": "Sugar is corroding the vessels! Spend glucose"
+	},
+	"C_PLAQUE": {
+		"ru": "В сосудах растут бляшки. Перекладывайте сужённые сосуды",
+		"en": "Plaque is building up. Rebuild the narrowed vessels"
+	},
+	"C_ARRHYTHMIA": {
+		"ru": "Аритмия! Сердце сбилось с ритма",
+		"en": "Arrhythmia! The heart has lost its rhythm"
+	},
+	"BIOME_ASH": {
+		"ru": "Прокуренная ткань",
+		"en": "Smoke-stained tissue"
+	},
+	"BIOME_CANDY": {
+		"ru": "Сахарная ткань",
+		"en": "Sugary tissue"
+	},
+	"CS_CALM": {
+		"ru": "До первой волны затишье",
+		"en": "Calm until the first wave"
+	},
+	"CS_COLD": {
+		"ru": "Слизь у ран: %d (враги вязнут)",
+		"en": "Mucus at the wounds: %d (enemies get stuck)"
+	},
+	"CS_BACTERIA": {
+		"ru": "Бактерии в крови через %d с",
+		"en": "Bacteria in the blood in %d s"
+	},
+	"CS_TOXIN": {
+		"ru": "Выброс токсинов через %d с",
+		"en": "Toxin surge in %d s"
+	},
+	"CS_COUGH": {
+		"ru": "Приступ кашля через %d с",
+		"en": "Coughing fit in %d s"
+	},
+	"CS_SUGAR_OK": {
+		"ru": "Сахар в норме (опасно выше %d)",
+		"en": "Sugar is fine (dangerous above %d)"
+	},
+	"CS_SUGAR_BAD": {
+		"ru": "Сахар разъедает сосуды!",
+		"en": "Sugar is corroding the vessels!"
+	},
+	"CS_PLAQUE": {
+		"ru": "Бляшек: %d · новая через %d с",
+		"en": "Plaques: %d · next in %d s"
+	},
+	"CS_ARRHYTHMIA": {
+		"ru": "Сбой ритма через %d с",
+		"en": "Next arrhythmia in %d s"
+	},
+	"CS_ARRHYTHMIA_NOW": {
+		"ru": "Аритмия! Сердце качает вполсилы",
+		"en": "Arrhythmia! The heart pumps at half strength"
+	},
+	"HUD_WARD_CURED": {
+		"ru": "Отсек вылечен: %s",
+		"en": "Ward cured: %s"
+	},
+	"HUD_WARD_LOST": {
+		"ru": "Отсек потерян: %s",
+		"en": "Ward lost: %s"
+	},
+	"HUD_WARD_CURED_SUB": {
+		"ru": "Болезнь отступила, Носитель стал чуть здоровее. Впереди следующий отсек.",
+		"en": "The illness has retreated and the Host is a little healthier. The next ward is waiting."
+	},
+	"HUD_WARD_LOST_SUB": {
+		"ru": "Сердце не выдержало. Изучите гены в Геноме и попробуйте снова.",
+		"en": "The heart gave out. Learn some genes in the Genome and try again."
+	},
+	"HUD_HEART_HP": {
+		"ru": "СЕРДЦЕ",
+		"en": "HEART"
+	},
+	"C_ALLERGY": {
+		"ru": "Анафилаксия: тучная клетка в пыльце обжигает соседей!",
+		"en": "Anaphylaxis: a mast cell in the pollen is scalding its neighbors!"
+	},
+	"C_CLOT": {
+		"ru": "Тромб перекрыл сосуд!",
+		"en": "A clot has blocked a vessel!"
+	},
+	"C_TUMOR": {
+		"ru": "Новая опухоль пустила росток",
+		"en": "A new tumor has taken root"
+	},
+	"C_ROGUE": {
+		"ru": "Аутоиммунная атака: «%s» бьёт своих! Выключите бунтаря",
+		"en": "Autoimmune attack: your %s is attacking its own! Switch it off"
+	},
+	"CS_ALLERGY": {
+		"ru": "Облаков пыльцы: %d · сосуды в них отекают",
+		"en": "Pollen clouds: %d · vessels inside swell"
+	},
+	"CS_CLOTS": {
+		"ru": "Тромбов: %d · новые через %d с",
+		"en": "Clots: %d · more in %d s"
+	},
+	"CS_TUMOR": {
+		"ru": "Опухолей: %d · уничтожьте все",
+		"en": "Tumors: %d · destroy them all"
+	},
+	"CS_ROGUE": {
+		"ru": "Следующий бунт через %d с",
+		"en": "Next revolt in %d s"
+	},
+	"CS_ROGUE_NOW": {
+		"ru": "Бунтует «%s» (%d с). Выключите бунтаря!",
+		"en": "Rebelling: %s (%d s). Switch it off!"
+	},
+	"CM_SIDE_WARD": {
+		"ru": "Побочный отсек",
+		"en": "Side ward"
+	},
+	"B_SYNERGY": {
+		"ru": "Синергия +%d%%",
+		"en": "Synergy +%d%%"
+	},
+	"HUD_SYNERGY": {
+		"ru": "Синергия с соседом: +%d%% к работе",
+		"en": "Neighbor synergy: +%d%% output"
+	},
+	"HUD_SYNERGY_RULE": {
+		"ru": "Синергия: рядом с органом «%s» работает на %d%% лучше",
+		"en": "Synergy with an adjacent %s: +%d%% output"
+	},
+	"WI_WARD": {
+		"ru": "Отсек %d из %d",
+		"en": "Ward %d of %d"
+	},
+	"WI_WAVES": {
+		"ru": "Волн: %d",
+		"en": "Waves: %d"
+	},
+	"WI_START": {
+		"ru": "Щелчок или пробел — начать",
+		"en": "Click or Space to begin"
+	}
+}

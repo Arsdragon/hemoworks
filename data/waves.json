@@ -1,0 +1,166 @@
+{
+	"tuning": {
+		"manual_call_bonus": 0.10,
+		"endless_hp_growth": 0.12,
+		"endless_count_growth": 0.12,
+		"endless_pool": 5,
+		"default_delay": 75.0
+	},
+	"waves": [
+		{
+			"delay": 150.0,
+			"groups": [
+				{"enemy": "spore_mite", "count": 3, "interval": 2.4, "breach": -1}
+			]
+		},
+		{
+			"delay": 78.0,
+			"groups": [
+				{"enemy": "spore_mite", "count": 5, "interval": 2.0, "breach": -1}
+			]
+		},
+		{
+			"delay": 82.0,
+			"groups": [
+				{"enemy": "spore_mite", "count": 4, "interval": 1.9, "breach": 0},
+				{"enemy": "spore_mite", "count": 4, "interval": 1.9, "breach": 1}
+			]
+		},
+		{
+			"delay": 80.0,
+			"groups": [
+				{"enemy": "phage", "count": 8, "interval": 1.8, "breach": -1},
+				{"enemy": "spore_mite", "count": 5, "interval": 2.0, "breach": -1}
+			]
+		},
+		{
+			"delay": 76.0,
+			"groups": [
+				{"enemy": "spore_mite", "count": 9, "interval": 1.4, "breach": -1},
+				{"enemy": "phage", "count": 10, "interval": 1.6, "breach": -1}
+			]
+		},
+		{
+			"delay": 80.0,
+			"groups": [
+				{"enemy": "driller", "count": 2, "interval": 6.0, "breach": -1},
+				{"enemy": "spore_mite", "count": 6, "interval": 1.8, "breach": -1},
+				{"enemy": "phage", "count": 6, "interval": 2.0, "breach": -1}
+			]
+		},
+		{
+			"delay": 78.0,
+			"groups": [
+				{"enemy": "phage", "count": 14, "interval": 1.2, "breach": 0},
+				{"enemy": "spore_mite", "count": 8, "interval": 1.3, "breach": 2}
+			]
+		},
+		{
+			"delay": 75.0,
+			"groups": [
+				{"enemy": "driller", "count": 3, "interval": 5.0, "breach": -1},
+				{"enemy": "phage", "count": 12, "interval": 1.4, "breach": -1},
+				{"enemy": "spore_sac", "count": 1, "interval": 1, "spawn": "inland"}
+			]
+		},
+		{
+			"delay": 74.0,
+			"groups": [
+				{"enemy": "spore_mite", "count": 14, "interval": 1.0, "breach": 0},
+				{"enemy": "driller", "count": 2, "interval": 7.0, "breach": 1},
+				{"enemy": "phage", "count": 6, "interval": 1.6, "breach": 2}
+			]
+		},
+		{
+			"delay": 85.0,
+			"groups": [
+				{"enemy": "spore_mother", "count": 1, "interval": 1.0, "breach": -1},
+				{"enemy": "spore_mite", "count": 6, "interval": 2.2, "breach": -1}
+			]
+		},
+		{
+			"delay": 80.0,
+			"groups": [
+				{"enemy": "driller", "count": 4, "interval": 4.5, "breach": -1},
+				{"enemy": "phage", "count": 10, "interval": 1.3, "breach": -1},
+				{"enemy": "spore_mite", "count": 10, "interval": 1.1, "breach": -1},
+				{"enemy": "spore_sac", "count": 1, "interval": 1, "spawn": "inland"}
+			]
+		},
+		{
+			"delay": 78.0,
+			"groups": [
+				{"enemy": "driller", "count": 5, "interval": 4.0, "breach": 1},
+				{"enemy": "spore_mite", "count": 16, "interval": 0.9, "breach": -1},
+				{"enemy": "phage", "count": 8, "interval": 1.4, "breach": 2}
+			]
+		},
+		{
+			"delay": 88.0,
+			"groups": [
+				{"enemy": "phage", "count": 12, "interval": 1.1, "breach": -1},
+				{"enemy": "driller", "count": 3, "interval": 4.5, "breach": 0},
+				{"enemy": "spore_mite", "count": 10, "interval": 1.0, "breach": -1}
+			]
+		},
+		{
+			"delay": 88.0,
+			"groups": [
+				{"enemy": "driller", "count": 5, "interval": 3.8, "breach": -1},
+				{"enemy": "spore_mite", "count": 16, "interval": 0.85, "breach": -1},
+				{"enemy": "phage", "count": 8, "interval": 1.2, "breach": -1},
+				{"enemy": "spore_sac", "count": 1, "interval": 1, "spawn": "inland"}
+			]
+		},
+		{
+			"delay": 86.0,
+			"groups": [
+				{"enemy": "driller", "count": 6, "interval": 3.5, "breach": 0},
+				{"enemy": "spore_mite", "count": 18, "interval": 0.8, "breach": 1},
+				{"enemy": "phage", "count": 10, "interval": 1.1, "breach": 2}
+			]
+		},
+		{
+			"delay": 84.0,
+			"groups": [
+				{"enemy": "phage", "count": 16, "interval": 0.9, "breach": -1},
+				{"enemy": "spore_mite", "count": 19, "interval": 0.75, "breach": -1},
+				{"enemy": "driller", "count": 4, "interval": 4.0, "breach": -1}
+			]
+		},
+		{
+			"delay": 84.0,
+			"groups": [
+				{"enemy": "driller", "count": 8, "interval": 3.2, "breach": 0},
+				{"enemy": "spore_mite", "count": 24, "interval": 0.7, "breach": 1},
+				{"enemy": "phage", "count": 14, "interval": 1.0, "breach": 2},
+				{"enemy": "spore_sac", "count": 1, "interval": 1, "spawn": "inland"}
+			]
+		},
+		{
+			"delay": 82.0,
+			"groups": [
+				{"enemy": "driller", "count": 8, "interval": 3.0, "breach": -1},
+				{"enemy": "phage", "count": 17, "interval": 0.9, "breach": -1},
+				{"enemy": "spore_mite", "count": 22, "interval": 0.7, "breach": -1}
+			]
+		},
+		{
+			"delay": 82.0,
+			"groups": [
+				{"enemy": "driller", "count": 9, "interval": 2.8, "breach": 0},
+				{"enemy": "phage", "count": 18, "interval": 0.85, "breach": 1},
+				{"enemy": "spore_mite", "count": 25, "interval": 0.65, "breach": 2}
+			]
+		},
+		{
+			"delay": 100.0,
+			"groups": [
+				{"enemy": "spore_mother", "count": 1, "interval": 1.0, "breach": -1},
+				{"enemy": "driller", "count": 6, "interval": 4.0, "breach": 0},
+				{"enemy": "spore_mite", "count": 18, "interval": 0.9, "breach": 1},
+				{"enemy": "phage", "count": 12, "interval": 1.2, "breach": 2}
+			]
+		}
+	]
+}

@@ -1,0 +1,118 @@
+{
+	"HUDP_STAR_NEW": {
+		"ru": "новая",
+		"en": "new"
+	},
+	"HUDP_STARS_NEXT": {
+		"ru": "Сердце сохранило %d%%. Следующая звезда — от %d%%",
+		"en": "The heart kept %d%%. Next star from %d%%"
+	},
+	"HUDP_STARS_PERFECT": {
+		"ru": "Сердце сохранило %d%% — идеально",
+		"en": "The heart kept %d%%: flawless"
+	},
+	"HUDP_DNA_ROW_CLEAR": {
+		"ru": "Отсек вылечен",
+		"en": "Ward cured"
+	},
+	"HUDP_DNA_ROW_FIRST": {
+		"ru": "Первое прохождение",
+		"en": "First clear"
+	},
+	"HUDP_DNA_ROW_STARS": {
+		"ru": "Новые звёзды × %d",
+		"en": "New stars × %d"
+	},
+	"HUDP_DNA_ROW_GENOME": {
+		"ru": "Геном",
+		"en": "Genome"
+	},
+	"HUDP_DNA_ROW_WAVES": {
+		"ru": "Пройдено волн: %d",
+		"en": "Waves survived: %d"
+	},
+	"HUDP_DNA_TOTAL_CHIP": {
+		"ru": "Всего ДНК: %d",
+		"en": "DNA total: %d"
+	},
+	"HUDP_ACH_EARNED": {
+		"ru": "Новые достижения",
+		"en": "New achievements"
+	},
+	"HUDP_CTRL_BUILD": {
+		"ru": "%s — выбор органа, щелчок — постройка.",
+		"en": "%s — select an organ, click to build."
+	},
+	"HUDP_WAVE_LAST": {
+		"ru": "Последняя волна: осталось врагов %d",
+		"en": "Final wave: %d enemies left"
+	},
+	"HUDP_WAVE_RECORD": {
+		"ru": "Рекорд: %d",
+		"en": "Record: %d"
+	},
+	"HUDP_WAVES_AHEAD": {
+		"ru": "Волн впереди: %d",
+		"en": "Waves ahead: %d"
+	},
+	"HUDP_FIRST_WAVE_IN": {
+		"ru": "Первая волна через %s",
+		"en": "First wave in %s"
+	},
+	"HUDP_SAVED_INLINE": {
+		"ru": "Сохранено",
+		"en": "Saved"
+	},
+	"HUDP_LOAD_SLOT": {
+		"ru": "Загрузить: %s · волна %d · %s",
+		"en": "Load: %s · wave %d · %s"
+	},
+	"HUDP_LOAD_CONFIRM": {
+		"ru": "В слоте другая игра: %s. Загрузить её вместо текущей?",
+		"en": "The slot holds a different game: %s. Load it instead of this one?"
+	},
+	"HUDP_LOAD_YES": {
+		"ru": "Загрузить",
+		"en": "Load"
+	},
+	"HUDP_LOAD_NO": {
+		"ru": "Отмена",
+		"en": "Cancel"
+	},
+	"HUDP_SUB_PERFUSION": {
+		"ru": "выброс %d · нужно %d",
+		"en": "out %d · need %d"
+	},
+	"HUDP_SUB_OXYGEN": {
+		"ru": "приток %d · нужно %d",
+		"en": "in %d · need %d"
+	},
+	"HUDP_SUB_GLUCOSE": {
+		"ru": "чистый доход %s/с",
+		"en": "net %s/s"
+	},
+	"HUDP_PACE": {
+		"ru": "темп",
+		"en": "pace"
+	},
+	"HUDP_INSP_PULSE": {
+		"ru": "Пульс",
+		"en": "Pulse"
+	},
+	"HUDP_INSP_BPM": {
+		"ru": "%d уд/мин",
+		"en": "%d bpm"
+	},
+	"HUDP_INSP_OUTPUT": {
+		"ru": "Выброс / нужно",
+		"en": "Output / needed"
+	},
+	"HUDP_GENE_FLOAT": {
+		"ru": "Мутаген +%d",
+		"en": "Mutagen +%d"
+	},
+	"HUDP_ACH_NEW": {
+		"ru": "НОВОЕ",
+		"en": "NEW"
+	}
+}

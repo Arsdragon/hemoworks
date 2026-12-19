@@ -1,0 +1,78 @@
+{
+	"HUD_INF_TREND": {
+		"ru": "%s ↓ %s%%/с · ~%d с",
+		"en": "%s ↓ %s%%/s · ~%d s"
+	},
+	"HUD_INF_LYMPH": {
+		"ru": "%s рядом чистит: −%s%%/с",
+		"en": "%s nearby cleans it: −%s%%/s"
+	},
+	"HUD_INF_LYMPH_N": {
+		"ru": "%s и ещё %d рядом чистят: −%s%%/с",
+		"en": "%s and %d more nearby clean it: −%s%%/s"
+	},
+	"HUD_INF_LYMPH_IDLE": {
+		"ru": "%s рядом не работает: очистки нет",
+		"en": "%s nearby is idle: no cleaning"
+	},
+	"HUD_INF_NO_LYMPH": {
+		"ru": "Рядом нет лимфоузла: зараза уходит медленно",
+		"en": "No lymph node in range: the infection fades slowly"
+	},
+	"HUD_INF_HEART": {
+		"ru": "Сердце не промыть. Поможет антибиотик (%s)",
+		"en": "The heart can't be flushed. Use the antibiotic (%s)"
+	},
+	"HUD_FLUSH": {
+		"ru": "Промыть · %d глюкозы",
+		"en": "Flush · %d glucose"
+	},
+	"HUD_FLUSH_TIP": {
+		"ru": "Орган выключится на %s с, и зараза из него вымоется. Чем сильнее заражение, тем дороже.",
+		"en": "The organ shuts down for %s s while the infection washes out. The worse the infection, the higher the price."
+	},
+	"HUD_FLUSHING": {
+		"ru": "Промывка",
+		"en": "Flushing"
+	},
+	"HUD_FLUSH_LEFT": {
+		"ru": "%d с",
+		"en": "%d s"
+	},
+	"HUD_REMOVE_BURST": {
+		"ru": "Удалить (лопнет)",
+		"en": "Remove (it bursts)"
+	},
+	"HUD_REMOVE_BURST_TIP": {
+		"ru": "Заражённый орган лопнет: зараза уйдёт в кровь, а земля под ним покроется плесенью. Сначала промойте его.",
+		"en": "An infected organ bursts: its germs spill into the blood and mold covers the ground. Flush it first."
+	},
+	"S_FLUSHING": {
+		"ru": "Промывается",
+		"en": "Being flushed"
+	},
+	"S_BREEDING": {
+		"ru": "Выпускает патогены в кровь",
+		"en": "Releases pathogens into the blood"
+	},
+	"E_NOT_INFECTED": {
+		"ru": "Орган не заражён",
+		"en": "The organ is not infected"
+	},
+	"E_FLUSHING": {
+		"ru": "Уже промывается",
+		"en": "Already being flushed"
+	},
+	"E_NOT_FLUSHABLE": {
+		"ru": "Сердце нельзя промыть",
+		"en": "The heart can't be flushed"
+	},
+	"N_FLUSHED": {
+		"ru": "%s: промывка закончена, заразы нет",
+		"en": "%s: flush done, no infection left"
+	},
+	"N_FLUSHED_LEFT": {
+		"ru": "%s: промывка закончена, осталось %d%% заразы",
+		"en": "%s: flush done, %d%% infection left"
+	}
+}

@@ -1,0 +1,29 @@
+﻿PASS import
+PASS run campaign/normal  Ч REPORT t=20.7 biomass=4182.6 glucose=143.3 (+1.06/-1.30) O2=1.00 toxins=0.0 perf=1.00 out=66.6 demand=14.6 maxstress=0.38 pathogens=0 organs=30
+PASS run endless/normal  Ч REPORT t=20.7 biomass=4196.1 glucose=139.1 (+0.85/-1.30) O2=1.00 toxins=0.0 perf=1.00 out=66.6 demand=14.6 maxstress=0.29 pathogens=0 organs=28
+PASS run sandbox/normal  Ч REPORT t=20.8 biomass=4256.9 glucose=300.0 (+3.19/-1.20) O2=1.00 toxins=0.0 perf=1.00 out=66.6 demand=13.1 maxstress=0.38 pathogens=1 organs=29
+PASS run tutorial/normal  Ч REPORT t=20.0 biomass=516.0 glucose=192.0 (+0.00/-0.40) O2=1.00 toxins=0.0 perf=1.00 out=65.5 demand=0.0 maxstress=0.00 pathogens=0 organs=1
+PASS save/load round trip  Ч SAVELOAD ok=true organs=30/30 vessels=36/36 bytes=84755
+PASS save file write/validate/reject damaged  Ч SAVEFILE write=true valid=true rejects_damaged=true
+PASS locale keys exist
+PASS locale ru+en complete
+PASS data ru/en pairs abilities.json
+PASS data ru/en pairs achievements.json
+PASS data ru/en pairs campaign.json
+PASS data ru/en pairs enemies.json
+PASS data ru/en pairs genome.json
+PASS data ru/en pairs infection.json
+PASS data ru/en pairs lore.json
+PASS data ru/en pairs mutations.json
+PASS data ru/en pairs organs.json
+PASS data ru/en pairs support.json
+PASS data ru/en pairs waves.json
+PASS map seeds playable  Ч MAPCHECK done bad=0 of 100
+PASS menu tour esc_tour
+PASS menu tour genome_tour
+hemoworks support dev server on http://127.0.0.1:53246  db=C:\Users\73B5~1\AppData\Local\Temp\hemoworks_qa_support.sqlite
+FAIL support letter + supporter chat  Ч SUPTEST chat bubbles=1
+PASS tutorial bot  Ч TUTBOT_RESULT ok=39 stuck=[]
+PASS campaign level bot (airlock)  Ч BOT_RESULT victory wave=6 dna=9
+
+QA: 25/26 passed

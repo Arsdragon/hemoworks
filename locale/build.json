@@ -1,0 +1,26 @@
+{
+	"B_COST": {
+		"ru": "Биомасса: %s",
+		"en": "Biomass: %s"
+	},
+	"B_REMOVE": {
+		"ru": "Удалить",
+		"en": "Remove"
+	},
+	"B_UNDO_LATE": {
+		"ru": "Слишком поздно отменять",
+		"en": "Too late to undo"
+	},
+	"B_NO_CONNECTION": {
+		"ru": "Рядом нет сосуда, орган не будет работать",
+		"en": "No vessel nearby, so the organ won't work"
+	},
+	"B_CELLS": {
+		"ru": "Клеток: %s",
+		"en": "Cells: %s"
+	},
+	"B_UPGRADE": {
+		"ru": "улучшение",
+		"en": "upgrade"
+	}
+}

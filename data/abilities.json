@@ -1,0 +1,20 @@
+{
+	"order": ["fever", "antibiotic"],
+	"abilities": {
+		"fever": {
+			"name_ru": "Лихорадка", "name_en": "Fever",
+			"desc_ru": "20 с: защита стреляет на 40% чаще и бьёт на 15% сильнее. Но органы изнашиваются (−1 здоровья/с), а сердце сжигает в 1,5 раза больше глюкозы.",
+			"desc_en": "20 s: defenses fire 40% faster and hit 15% harder. But organs wear out (−1 health/s) and the heart burns 1.5x glucose.",
+			"hotkey": "F", "duration": 20, "cooldown": 90, "glucose_cost": 0,
+			"temp_mods": {"turret_rate": 1.4, "turret_damage": 1.15, "heart_upkeep": 1.5},
+			"organ_wear": 1.0, "color": "#ff9a7a"
+		},
+		"antibiotic": {
+			"name_ru": "Антибиотик", "name_en": "Antibiotic",
+			"desc_ru": "Мгновенно: убивает все патогены в крови, снимает 60% заражения органов и выжигает плесень в ткани (кроме ран).",
+			"desc_en": "Instant: kills every pathogen in the blood, cures 60% of organ infection and burns away tissue mold (except wounds).",
+			"hotkey": "B", "duration": 0, "cooldown": 120, "glucose_cost": 60,
+			"cure_organs": 0.6, "cure_tissue": 0.6, "color": "#9ff0d0"
+		}
+	}
+}

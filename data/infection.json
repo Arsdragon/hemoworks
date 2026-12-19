@@ -1,0 +1,22 @@
+{
+	"base_speed": 3.0,
+	"max_pathogens": 500,
+	"enter_chance": 0.55,
+	"organ_dose": 0.2,
+	"heart_dose": 0.06,
+	"pass_mult": 0.5,
+	"decay": 0.015,
+	"damage_per_s": 5.0,
+	"breed_threshold": 0.5,
+	"breed_interval": 4.0,
+	"burst_threshold": 0.05,
+	"lymph_budget_cap": 4.0,
+	"spill_creep": 0.35,
+	"flush": {
+		"glucose_base": 15,
+		"glucose_per_infection": 35,
+		"duration": 6.0,
+		"cure_rate": 0.2,
+		"min_infection": 0.05
+	}
+}

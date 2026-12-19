@@ -1,0 +1,602 @@
+{
+	"TL_CH1": {
+		"ru": "Глава 1 · Носитель",
+		"en": "Chapter 1 · The Host"
+	},
+	"TL_CH2": {
+		"ru": "Глава 2 · Сосуды и кислород",
+		"en": "Chapter 2 · Vessels and oxygen"
+	},
+	"TL_CH3": {
+		"ru": "Глава 3 · Еда",
+		"en": "Chapter 3 · Food"
+	},
+	"TL_CH4": {
+		"ru": "Глава 4 · Токсины",
+		"en": "Chapter 4 · Toxins"
+	},
+	"TL_CH5": {
+		"ru": "Глава 5 · Оборона",
+		"en": "Chapter 5 · Defense"
+	},
+	"TL_CH6": {
+		"ru": "Глава 6 · Нагрузка",
+		"en": "Chapter 6 · Load"
+	},
+	"TL_CH7": {
+		"ru": "Глава 7 · Зараза в крови",
+		"en": "Chapter 7 · Infection in the blood"
+	},
+	"TL_CH8": {
+		"ru": "Глава 8 · Эволюция",
+		"en": "Chapter 8 · Evolution"
+	},
+	"TL_CH9": {
+		"ru": "Глава 9 · Экзамен",
+		"en": "Chapter 9 · Exam"
+	},
+	"TL_STEP_COUNT": {
+		"ru": "Шаг %d из %d",
+		"en": "Step %d of %d"
+	},
+	"TL_NEXT": {
+		"ru": "Далее",
+		"en": "Next"
+	},
+	"TL_BACK": {
+		"ru": "Назад",
+		"en": "Back"
+	},
+	"TL_SKIP_STEP": {
+		"ru": "Пропустить шаг",
+		"en": "Skip step"
+	},
+	"TL_FINISH": {
+		"ru": "Завершить",
+		"en": "Finish"
+	},
+	"TL_DONE": {
+		"ru": "Готово!",
+		"en": "Done!"
+	},
+	"TL_BUILD_FOR_ME": {
+		"ru": "Построить за меня",
+		"en": "Build it for me"
+	},
+	"TL_WRONG_PLACE": {
+		"ru": "Не туда. Поставьте орган по чертежу.",
+		"en": "Not there. Place the organ on the blueprint."
+	},
+	"TL_EXIT": {
+		"ru": "Выйти из обучения",
+		"en": "Exit tutorial"
+	},
+	"TL_EXIT_CONFIRM": {
+		"ru": "Выйти из обучения? Прогресс урока не сохранится.",
+		"en": "Leave the tutorial? Lesson progress will be lost."
+	},
+	"TL_YES": {
+		"ru": "Да, выйти",
+		"en": "Yes, leave"
+	},
+	"TL_NO": {
+		"ru": "Остаться",
+		"en": "Stay"
+	},
+	"TL_START_CAMPAIGN": {
+		"ru": "Начать кампанию",
+		"en": "Start campaign"
+	},
+	"TL_TO_MENU": {
+		"ru": "В меню",
+		"en": "Main menu"
+	},
+	"HUD_TUTORIAL_MODE": {
+		"ru": "Обучение",
+		"en": "Tutorial"
+	},
+	"TL_S1_TITLE": {
+		"ru": "Вы иммунитет Носителя",
+		"en": "You are the Host's immune system"
+	},
+	"TL_S1_TEXT": {
+		"ru": "Подсвечено сердце Носителя, живого корабля.\nОно гонит кровь. Без сердца Носитель погибнет.\nВ обучении сердце бессмертно: пробуйте смело.",
+		"en": "This is the heart of the Host, a living ship.\nIt pumps the blood. If it dies, the Host dies.\nIn the tutorial it can't die, so experiment."
+	},
+	"TL_S2_TITLE": {
+		"ru": "Осмотритесь",
+		"en": "Look around"
+	},
+	"TL_S2_TEXT": {
+		"ru": "WASD или стрелки двигают камеру.\nКолесо мыши меняет масштаб, а с зажатой\nсредней кнопкой карту можно тащить.",
+		"en": "WASD or the arrow keys move the camera.\nThe mouse wheel zooms, and holding the middle\nbutton drags the map."
+	},
+	"TL_G2": {
+		"ru": "Сдвиньте камеру или измените масштаб",
+		"en": "Move the camera or change the zoom"
+	},
+	"TL_S3_TITLE": {
+		"ru": "Показатели",
+		"en": "Vital signs"
+	},
+	"TL_S3_TEXT": {
+		"ru": "Сверху показатели Носителя: пульс и здоровье\nсердца, перфузия (хватает ли органам крови),\nкислород, токсины, глюкоза и биомасса.\nНаведите курсор на любой: появится подсказка.",
+		"en": "Up top are the Host's vital signs: pulse and heart\nhealth, perfusion (do organs get enough blood),\noxygen, toxins, glucose and biomass.\nHover over any of them for a hint."
+	},
+	"TL_S4_TITLE": {
+		"ru": "Первый сосуд",
+		"en": "Your first vessel"
+	},
+	"TL_S4_TEXT": {
+		"ru": "Сосуды несут кровь от сердца к органам.\nИнструмент «Сосуд» (V) уже выбран. Зажмите\nкнопку мыши у правого края сердца и тяните\nвправо по чертежу.",
+		"en": "Vessels carry blood from the heart to organs.\nThe Vessel tool (V) is already selected. Hold\nthe mouse button at the heart's right edge\nand drag right along the blueprint."
+	},
+	"TL_G4": {
+		"ru": "Проложите сосуд по чертежу",
+		"en": "Draw the vessel along the blueprint"
+	},
+	"TL_S5_TITLE": {
+		"ru": "Кровь пошла",
+		"en": "Blood is flowing"
+	},
+	"TL_S5_TEXT": {
+		"ru": "По сосуду бежит пульс: это идёт кровь.\nСерый сосуд не подключён к сердцу,\nкрови в нём нет.",
+		"en": "A pulse runs along the vessel: that is the blood.\nA gray vessel is not connected to the heart\nand carries no blood."
+	},
+	"TL_G5": {
+		"ru": "Сосуд подключён к сердцу",
+		"en": "The vessel is connected to the heart"
+	},
+	"TL_S6_TITLE": {
+		"ru": "Нужен кислород",
+		"en": "The Host needs oxygen"
+	},
+	"TL_S6_TEXT": {
+		"ru": "Органам нужен кислород, его даёт лёгкое.\nПоставьте лёгкое (1) вплотную к сосуду, как\nна чертеже. Орган получает кровь, только когда\nкасается сосуда.",
+		"en": "Organs need oxygen, and a lung provides it.\nPlace a lung (1) right against the vessel,\nas shown. An organ gets blood only when\nit touches a vessel."
+	},
+	"TL_G6": {
+		"ru": "Поставьте лёгкое по чертежу",
+		"en": "Place the lung on the blueprint"
+	},
+	"TL_S7_TITLE": {
+		"ru": "Лёгкое дышит",
+		"en": "The lung breathes"
+	},
+	"TL_S7_TEXT": {
+		"ru": "Лёгкое получает кровь и насыщает её кислородом.\nНаведите на него курсор: панель «Диагностика»\nсправа покажет здоровье органа, эффективность\nи перфузию.",
+		"en": "The lung gets blood and fills it with oxygen.\nHover over it: the Diagnostics panel on the right\nshows the organ's health, efficiency\nand perfusion."
+	},
+	"TL_G7": {
+		"ru": "Лёгкое подключено, кислород идёт",
+		"en": "The lung is connected and oxygen is flowing"
+	},
+	"TL_S8_TITLE": {
+		"ru": "Сосуд к залежи",
+		"en": "A vessel to the nutrient bed"
+	},
+	"TL_S8_TEXT": {
+		"ru": "Теперь еда. Слева над сердцем золотистое пятно:\nэто питательная залежь. Протяните к ней сосуд\nот левого края сердца, по чертежу.",
+		"en": "Now for food. The golden patch up and to the left\nof the heart is a nutrient bed. Draw a vessel to it\nfrom the heart's left edge, along the blueprint."
+	},
+	"TL_G8": {
+		"ru": "Проложите сосуд к залежи",
+		"en": "Draw a vessel to the nutrient bed"
+	},
+	"TL_S9_TITLE": {
+		"ru": "Кишечник",
+		"en": "The gut"
+	},
+	"TL_S9_TEXT": {
+		"ru": "Поставьте кишечник (2) на залежь в конце сосуда.\nТолько на залежи он даёт глюкозу и биомассу.\nОшиблись? Нажмите X и щёлкните по органу.",
+		"en": "Place a gut (2) on the bed at the end of the vessel.\nOnly on a bed does it make glucose and biomass.\nA mistake? Press X and click the organ to remove it."
+	},
+	"TL_G9": {
+		"ru": "Поставьте кишечник на залежь",
+		"en": "Place the gut on the bed"
+	},
+	"TL_S10_TITLE": {
+		"ru": "Запасы растут",
+		"en": "Supplies are growing"
+	},
+	"TL_S10_TEXT": {
+		"ru": "Кишечник переваривает залежь и даёт глюкозу\nи биомассу. Глюкозой питаются органы,\nза биомассу вы строите. Залежь не бесконечна:\nостаток виден в строке ниже.",
+		"en": "The gut digests the bed into glucose and biomass.\nGlucose feeds your organs, biomass pays\nfor building. The bed is not endless:\nthe line below shows what is left."
+	},
+	"TL_G10": {
+		"ru": "Глюкоза и биомасса растут",
+		"en": "Glucose and biomass are rising"
+	},
+	"TL_S11_TITLE": {
+		"ru": "Токсины копятся",
+		"en": "Toxins are building up"
+	},
+	"TL_S11_TEXT": {
+		"ru": "Органы выделяют токсины, их уже 50%.\nЧем больше токсинов, тем хуже работают органы.\nПоставьте печень (3) у сосуда, как на чертеже:\nона чистит кровь.",
+		"en": "Organs release toxins, and they are at 50% already.\nThe more toxins, the worse your organs work.\nPlace a liver (3) by the vessel, as shown:\nit cleans the blood."
+	},
+	"TL_G11": {
+		"ru": "Поставьте печень по чертежу",
+		"en": "Place the liver on the blueprint"
+	},
+	"TL_S12_TITLE": {
+		"ru": "Печень чистит кровь",
+		"en": "The liver cleans the blood"
+	},
+	"TL_S12_TEXT": {
+		"ru": "Печень подключена, и токсины падают.\nДождитесь, пока их станет меньше 35%.",
+		"en": "The liver is connected and toxins are falling.\nWait until they drop below 35%."
+	},
+	"TL_G12": {
+		"ru": "Токсины ниже 35%",
+		"en": "Toxins below 35%"
+	},
+	"TL_S13_TITLE": {
+		"ru": "Откуда идёт зараза",
+		"en": "Where infection comes from"
+	},
+	"TL_S13_TEXT": {
+		"ru": "Отмечена рана в теле Носителя: через неё\nприходит зараза. К сердцу оттуда ведёт один путь,\nпроход между хрящами.\nТам вы её и встретите.",
+		"en": "The marked spot is a wound in the Host's body:\ninfection comes in through it. Only one path leads\nfrom there to the heart, the gap between\nthe cartilage ridges. You will meet it there."
+	},
+	"TL_S14_TITLE": {
+		"ru": "Сосуд к проходу",
+		"en": "A vessel to the gap"
+	},
+	"TL_S14_TEXT": {
+		"ru": "Защитным органам тоже нужна кровь.\nПродлите первый сосуд вправо до прохода\nмежду хрящами, по чертежу.",
+		"en": "Defensive organs need blood too.\nExtend the first vessel to the right, up to the gap\nbetween the cartilage ridges, along the blueprint."
+	},
+	"TL_G14": {
+		"ru": "Доведите сосуд до прохода",
+		"en": "Bring the vessel to the gap"
+	},
+	"TL_S15_TITLE": {
+		"ru": "Тучная клетка",
+		"en": "Mast cell"
+	},
+	"TL_S15_TEXT": {
+		"ru": "Поставьте тучную клетку (5) у прохода, вплотную\nк сосуду, как на чертеже. Она бьёт гистамином\nвсех врагов вокруг себя.",
+		"en": "Place a mast cell (5) at the gap, right against\nthe vessel, as shown. It hits every enemy\naround it with histamine."
+	},
+	"TL_G15": {
+		"ru": "Поставьте тучную клетку у прохода",
+		"en": "Place the mast cell at the gap"
+	},
+	"TL_S16_TITLE": {
+		"ru": "Первые враги",
+		"en": "First enemies"
+	},
+	"TL_S16_TEXT": {
+		"ru": "Из раны к сердцу ползут три клеща.\nТучная клетка бьёт всех, кто подойдёт близко.\nДождитесь, пока она с ними справится.",
+		"en": "Three mites are crawling from the wound\nto the heart. The mast cell hits anything that\ncomes close. Wait until it deals with them."
+	},
+	"TL_G16": {
+		"ru": "Отбейте всех клещей",
+		"en": "Defeat every mite"
+	},
+	"TL_S17_TITLE": {
+		"ru": "Стена из мембран",
+		"en": "A membrane wall"
+	},
+	"TL_S17_TEXT": {
+		"ru": "Закройте проход стеной из мембран (4):\nтяните мышью по чертежу, как сосуд.\nСтена задержит врагов, пока защита их бьёт.",
+		"en": "Close the gap with a wall of membranes (4):\ndrag along the blueprint, as with a vessel.\nThe wall holds enemies while your defenses\nhit them."
+	},
+	"TL_G17": {
+		"ru": "Закройте проход мембранами",
+		"en": "Close the gap with membranes"
+	},
+	"TL_S18_TITLE": {
+		"ru": "Стена держит",
+		"en": "The wall holds"
+	},
+	"TL_S18_TEXT": {
+		"ru": "Клещи грызут стену, а тучная клетка их бьёт.\nПовреждённые мембраны зарастают сами,\nна это уходит немного глюкозы.",
+		"en": "Mites gnaw at the wall while the mast cell\nhits them. Damaged membranes regrow\non their own for a little glucose."
+	},
+	"TL_G18": {
+		"ru": "Отбейте всех клещей у стены",
+		"en": "Defeat every mite at the wall"
+	},
+	"TL_S19_TITLE": {
+		"ru": "Железа антител",
+		"en": "Antibody gland"
+	},
+	"TL_S19_TEXT": {
+		"ru": "Поставьте железу антител (6) за стеной,\nвплотную к сосуду, как на чертеже.\nОна стреляет далеко и достаёт врагов на подходе.",
+		"en": "Place an antibody gland (6) behind the wall,\nright against the vessel, as shown.\nIt shoots far and hits enemies on their way in."
+	},
+	"TL_G19": {
+		"ru": "Поставьте железу за стеной",
+		"en": "Place the gland behind the wall"
+	},
+	"TL_S20_TITLE": {
+		"ru": "Железа стреляет",
+		"en": "The gland fires"
+	},
+	"TL_S20_TEXT": {
+		"ru": "Железа стреляет антителами, они сами находят\nцель. С клещами идёт бурильщик: он крепче\nи бьёт сильнее. Дождитесь конца боя.",
+		"en": "The gland fires antibodies that find their own\ntarget. A driller comes with the mites: it is\ntougher and hits harder. Wait for the fight to end."
+	},
+	"TL_G20": {
+		"ru": "Отбейте волну",
+		"en": "Repel the wave"
+	},
+	"TL_S20A_TITLE": {
+		"ru": "Стволовая клетка",
+		"en": "Stem cell"
+	},
+	"TL_S20A_TEXT": {
+		"ru": "После боя тучная клетка и железа ранены.\nСами органы не заживают. Поставьте стволовую\nклетку (9) рядом с ними, как на чертеже.",
+		"en": "After the fight the mast cell and the gland\nare hurt. Organs do not heal on their own. Place\na stem cell (9) next to them, as shown."
+	},
+	"TL_G20A": {
+		"ru": "Поставьте стволовую клетку у защиты",
+		"en": "Place the stem cell by the defenses"
+	},
+	"TL_S20B_TITLE": {
+		"ru": "Органы заживают",
+		"en": "Organs are healing"
+	},
+	"TL_S20B_TEXT": {
+		"ru": "Стволовая клетка чинит органы и сосуды вокруг\nсебя и тратит на это немного глюкозы.\nМембраны зарастают сами, остальным нужна она.",
+		"en": "The stem cell mends organs and vessels around it\nand spends a little glucose on it.\nMembranes regrow on their own; the rest need it."
+	},
+	"TL_G20B": {
+		"ru": "Тучная клетка и железа снова здоровы",
+		"en": "The mast cell and the gland are healthy again"
+	},
+	"TL_S21_TITLE": {
+		"ru": "Второе лёгкое",
+		"en": "A second lung"
+	},
+	"TL_S21_TEXT": {
+		"ru": "Чем больше органов, тем больше нужно кислорода.\nПоставьте второе лёгкое (1) вплотную к сосуду,\nкак на чертеже.",
+		"en": "More organs need more oxygen.\nPlace a second lung (1) right against the vessel,\nas shown."
+	},
+	"TL_G21": {
+		"ru": "Поставьте второе лёгкое",
+		"en": "Place the second lung"
+	},
+	"TL_S22_TITLE": {
+		"ru": "Нервный узел",
+		"en": "Nerve node"
+	},
+	"TL_S22_TEXT": {
+		"ru": "Нервный узел (8) ускоряет органы рядом на 25%.\nПоставьте его у защиты, как на чертеже:\nтучная клетка и железа будут бить чаще.",
+		"en": "A nerve node (8) speeds nearby organs up by 25%.\nPlace it by the defenses, as shown: the mast cell\nand the gland will strike more often."
+	},
+	"TL_G22": {
+		"ru": "Поставьте нервный узел у защиты",
+		"en": "Place the nerve node by the defenses"
+	},
+	"TL_S23_TITLE": {
+		"ru": "Перегрузка",
+		"en": "Overload"
+	},
+	"TL_S23_TEXT": {
+		"ru": "На первом сосуде стало много органов.\nПульс сейчас поднят до 140, и сосуд у сердца\nсветится оранжевым: крови идёт больше, чем он\nдержит. Такой сосуд со временем лопнет.",
+		"en": "The first vessel now feeds many organs.\nThe pulse has been raised to 140, and the vessel\nby the heart glows orange: more blood flows than\nit can hold. A vessel like this bursts in time."
+	},
+	"TL_G23": {
+		"ru": "Видна перегрузка: сосуд оранжевый",
+		"en": "The overload shows: the vessel glows orange"
+	},
+	"TL_S24_TITLE": {
+		"ru": "Артерия",
+		"en": "Artery"
+	},
+	"TL_S24_TEXT": {
+		"ru": "Артерия (R) держит 32 единицы крови, а сосуд\nтолько 12. Протяните артерию поверх сосуда\nот сердца, по чертежу.",
+		"en": "An artery (R) holds 32 units of blood, a vessel\nonly 12. Draw the artery over the vessel\nfrom the heart, along the blueprint."
+	},
+	"TL_G24": {
+		"ru": "Проведите артерию поверх сосуда",
+		"en": "Draw the artery over the vessel"
+	},
+	"TL_S25_TITLE": {
+		"ru": "Сбавьте пульс",
+		"en": "Slow the pulse"
+	},
+	"TL_S25_TEXT": {
+		"ru": "Пульс всё ещё 140, но артерия справляется:\nперегрузки нет. Частый пульс гонит больше крови,\nно сердце тратит на него больше глюкозы.\nВерните пульс к 80 ползунком «темп» наверху.",
+		"en": "The pulse is still 140, but the artery copes:\nno overload. A fast pulse moves more blood,\nbut the heart burns more glucose for it. Bring\nthe pulse back to 80 with the pace slider up top."
+	},
+	"TL_G25": {
+		"ru": "Верните пульс к 80",
+		"en": "Bring the pulse back to 80"
+	},
+	"TL_S26_TITLE": {
+		"ru": "Новая ветка",
+		"en": "A new branch"
+	},
+	"TL_S26_TEXT": {
+		"ru": "Под артерией лежит вторая залежь.\nПротяните к ней сосуд вниз от артерии,\nпо чертежу. Получится отдельная ветка.",
+		"en": "A second nutrient bed lies below the artery.\nDraw a vessel down to it from the artery,\nalong the blueprint. This makes a separate branch."
+	},
+	"TL_G26": {
+		"ru": "Проведите ветку ко второй залежи",
+		"en": "Draw a branch to the second bed"
+	},
+	"TL_S27_TITLE": {
+		"ru": "Второй кишечник",
+		"en": "A second gut"
+	},
+	"TL_S27_TEXT": {
+		"ru": "Поставьте второй кишечник (2) на вторую залежь,\nкак на чертеже. Глюкозы и биомассы станет\nвдвое больше.",
+		"en": "Place a second gut (2) on the second bed,\nas shown. You will get twice the glucose\nand biomass."
+	},
+	"TL_G27": {
+		"ru": "Поставьте второй кишечник",
+		"en": "Place the second gut"
+	},
+	"TL_S28_TITLE": {
+		"ru": "Клапан",
+		"en": "Valve"
+	},
+	"TL_S28_TEXT": {
+		"ru": "Поставьте клапан (C) на ветку, как на чертеже.\nЩелчок по клапану закрывает его: дальше\nне пройдут ни кровь, ни зараза.\nПока оставьте его открытым.",
+		"en": "Place a valve (C) on the branch, as shown.\nA click shuts it: neither blood nor infection\ngets past. Leave it open for now."
+	},
+	"TL_G28": {
+		"ru": "Поставьте клапан на ветку",
+		"en": "Place the valve on the branch"
+	},
+	"TL_S29_TITLE": {
+		"ru": "Фаги в крови",
+		"en": "Phages in the blood"
+	},
+	"TL_S29_TEXT": {
+		"ru": "Фаги никого не грызут. Они ныряют в сосуд,\nи кровь несёт заразу дальше, к органам.\nСмотрите: заражается второй кишечник.",
+		"en": "Phages do not bite. They dive into a vessel,\nand the blood carries the infection on to organs.\nWatch: the second gut is getting infected."
+	},
+	"TL_G29": {
+		"ru": "Зараза попала в кровь",
+		"en": "Infection is in the blood"
+	},
+	"TL_S30_TITLE": {
+		"ru": "Закройте клапан!",
+		"en": "Close the valve!"
+	},
+	"TL_S30_TEXT": {
+		"ru": "Щёлкните по клапану: он перекроет ветку.\nБез крови заражённый кишечник встанет,\nзато перестанет выпускать патогены в кровь.",
+		"en": "Click the valve to shut the branch.\nWithout blood the infected gut stops working,\nbut it also stops releasing pathogens\ninto the blood."
+	},
+	"TL_G30": {
+		"ru": "Клапан закрыт",
+		"en": "Valve closed"
+	},
+	"TL_S31_TITLE": {
+		"ru": "Лимфоузел",
+		"en": "Lymph node"
+	},
+	"TL_S31_TEXT": {
+		"ru": "Поставьте лимфоузел (7) у ветки над клапаном,\nкак на чертеже. Там у него есть кровь, даже когда\nклапан закрыт. Он ловит патогены в сосудах рядом\nи понемногу лечит органы вокруг себя.",
+		"en": "Place a lymph node (7) by the branch above\nthe valve, as shown. It has blood there even while\nthe valve is shut. It catches pathogens in nearby\nvessels and slowly cures the organs around it."
+	},
+	"TL_G31": {
+		"ru": "Поставьте лимфоузел над клапаном",
+		"en": "Place the lymph node above the valve"
+	},
+	"TL_S32_TITLE": {
+		"ru": "Откройте клапан",
+		"en": "Open the valve"
+	},
+	"TL_S32_TEXT": {
+		"ru": "Лимфоузел уже лечит кишечник: процент\nв строке ниже падает. Щёлкните по клапану ещё\nраз. Кровь вернётся к кишечнику, а лимфоузел\nпереловит патогены, если они появятся.",
+		"en": "The lymph node is already curing the gut:\nthe percent in the line below is falling. Click\nthe valve again. Blood returns to the gut, and\nthe lymph node catches any pathogens that show up."
+	},
+	"TL_G32": {
+		"ru": "Клапан открыт, кровь чистая",
+		"en": "Valve open, blood clean"
+	},
+	"TL_S32A_TITLE": {
+		"ru": "Антибиотик",
+		"en": "Antibiotic"
+	},
+	"TL_S32A_TEXT": {
+		"ru": "Фаги успели заразить оба кишечника. Лимфоузел\nлечит только органы рядом с собой, до первого\nкишечника он не достаёт. Нажмите B: антибиотик\nубьёт патогены в крови и снимет 60% заражения\nс каждого органа. Один орган можно вылечить\nи так: щёлкните по нему и нажмите «Промыть».",
+		"en": "The phages got into both guts. A lymph node\ncures only the organs near it, and the first gut\nis out of its reach. Press B: the antibiotic kills\nevery pathogen in the blood and removes 60%\ninfection from each organ. One organ can also\nbe cured by hand: click it and press \"Flush\"."
+	},
+	"TL_G32A": {
+		"ru": "Примените антибиотик (B)",
+		"en": "Use the antibiotic (B)"
+	},
+	"TL_S33_TITLE": {
+		"ru": "Первая мутация",
+		"en": "Your first mutation"
+	},
+	"TL_S33_TEXT": {
+		"ru": "В начале каждой волны Носитель получает мутаген.\nСейчас у вас два. Откройте Эволюцию (E)\nи выберите мутацию: у каждой есть плюс и минус,\nтак что читайте описание.",
+		"en": "The Host gains 1 mutagen as each wave begins.\nYou have two now. Open Evolution (E)\nand choose a mutation: each one has an upside\nand a downside, so read the description."
+	},
+	"TL_G33": {
+		"ru": "Выберите одну мутацию",
+		"en": "Choose one mutation"
+	},
+	"TL_S34A_TITLE": {
+		"ru": "Лихорадка",
+		"en": "Fever"
+	},
+	"TL_S34A_TEXT": {
+		"ru": "Пошла последняя волна. Нажмите F: лихорадка\nна 20 секунд заставит защиту стрелять чаще\nи бить сильнее. За это органы понемногу теряют\nздоровье, а сердце тратит больше глюкозы.",
+		"en": "The last wave is on its way. Press F: for 20 seconds\nthe fever makes your defenses fire faster and hit\nharder. In return organs slowly lose health\nand the heart burns more glucose."
+	},
+	"TL_G34A": {
+		"ru": "Включите лихорадку (F)",
+		"en": "Turn on the fever (F)"
+	},
+	"TL_S34_TITLE": {
+		"ru": "Экзамен",
+		"en": "Final exam"
+	},
+	"TL_S34_TEXT": {
+		"ru": "На вас идёт волна: клещи, бурильщики и фаги.\nОтбейте её и дождитесь, пока кровь очистится.",
+		"en": "A wave is coming at you: mites, drillers\nand phages. Fight it off and wait until\nthe blood is clean."
+	},
+	"TL_G34": {
+		"ru": "Отбейте волну и дождитесь чистой крови",
+		"en": "Repel the wave and wait for clean blood"
+	},
+	"TL_S35_TITLE": {
+		"ru": "Обучение пройдено",
+		"en": "Tutorial complete"
+	},
+	"TL_S35_TEXT": {
+		"ru": "Всё на месте: два кишечника, артерия, стена\nс защитой, лимфоузел и клапан.\n\nДальше кампания: 7 отсеков Носителя.\nЗа победы дают ДНК, в Геноме она открывает\nновые клетки и усиления. Любой орган можно\nулучшить: щёлкните по нему и нажмите «Улучшить».",
+		"en": "Everything is in place: two guts, an artery,\na defended wall, a lymph node and a valve.\n\nNext comes the campaign: 7 wards of the Host.\nVictories earn DNA, and in the Genome it unlocks\nnew cells and upgrades. Any organ can be upgraded:\nclick it and press \"Upgrade\"."
+	},
+	"TL_LIVE_TRUNK": {
+		"ru": "Клеток сосуда с кровью: %s из %s",
+		"en": "Vessel cells with blood: %s of %s"
+	},
+	"TL_LIVE_LUNG": {
+		"ru": "Кислород: +%s/с · расход %s/с",
+		"en": "Oxygen: +%s/s · demand %s/s"
+	},
+	"TL_LIVE_GUT": {
+		"ru": "Глюкоза +%s/с · Биомасса +%s/с · В залежи осталось %s",
+		"en": "Glucose +%s/s · Biomass +%s/s · %s left in the bed"
+	},
+	"TL_LIVE_TOXINS": {
+		"ru": "Токсины: %s%% (%s/с)",
+		"en": "Toxins: %s%% (%s/s)"
+	},
+	"TL_LIVE_ENEMIES": {
+		"ru": "Врагов: %s",
+		"en": "Enemies: %s"
+	},
+	"TL_LIVE_WALL": {
+		"ru": "Врагов: %s · Здоровье стены: %s%%",
+		"en": "Enemies: %s · Wall health: %s%%"
+	},
+	"TL_LIVE_LOAD": {
+		"ru": "Пульс: %s · Нагрузка на сосуд у сердца: %s%%",
+		"en": "Pulse: %s · Load on the vessel by the heart: %s%%"
+	},
+	"TL_LIVE_BLOOD": {
+		"ru": "Патогенов в крови: %s · Кишечник заражён на %s%%",
+		"en": "Pathogens in blood: %s · Gut infection: %s%%"
+	},
+	"TL_LIVE_EXAM": {
+		"ru": "Врагов: %s · Патогенов: %s",
+		"en": "Enemies: %s · Pathogens: %s"
+	},
+	"TL_LIVE_REPAIR": {
+		"ru": "Здоровье: тучная клетка %s%% · железа %s%%",
+		"en": "Health: mast cell %s%% · gland %s%%"
+	},
+	"TL_LIVE_ANTIBIOTIC": {
+		"ru": "Заражение: первый кишечник %s%% · второй %s%%",
+		"en": "Infection: first gut %s%% · second gut %s%%"
+	},
+	"TL_S33B_TITLE": {
+		"ru": "Что ждёт в кампании",
+		"en": "What's ahead"
+	},
+	"TL_S33B_TEXT": {
+		"ru": "Споровые мешки прорастают в тылу и плодят\nклещей. Достаньте их железой антител.\nF1 открывает справку.",
+		"en": "Spore sacs sprout behind your lines and breed\nmites. Reach them with an antibody gland.\nF1 opens the controls."
+	}
+}

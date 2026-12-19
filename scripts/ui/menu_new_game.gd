@@ -1,0 +1,394 @@
+class_name MenuNewGame
+extends PanelContainer
+## "New game" dialog (owner: agent "menu"). Step 1: pick a mode (the Host map, endless or sandbox;
+## the tutorial has its own key in the main menu). Step 2, only for endless and sandbox (the modes
+## that use them): difficulty and an optional seed, then Start.
+## Emits start_requested(mode, seed), campaign_requested, and `closed` on × / Esc.
+
+signal start_requested(mode: String, seed_value: int)
+signal campaign_requested
+signal closed
+
+const MODES := [
+	{"id": "campaign", "name": "MENU_CAMPAIGN", "desc": "MENU_CAMPAIGN_DESC"},
+	{"id": "endless", "name": "MENU_ENDLESS", "desc": "MENU_ENDLESS_DESC"},
+	{"id": "sandbox", "name": "MENU_SANDBOX", "desc": "MENU_SANDBOX_DESC"},
+]
+const DIFFICULTIES := [
+	{"id": "easy", "name": "MENU_DIFF_EASY", "desc": "MENU_DIFF_EASY_DESC"},
+	{"id": "normal", "name": "MENU_DIFF_NORMAL", "desc": "MENU_DIFF_NORMAL_DESC"},
+	{"id": "hard", "name": "MENU_DIFF_HARD", "desc": "MENU_DIFF_HARD_DESC"},
+]
+
+var _title: Label
+var _seed_label: Label
+var _seed_edit: LineEdit
+var _dice_btn: Button
+var _first: Button
+var _diff_label: Label
+var _diff_group := ButtonGroup.new()
+
+var _step_modes: VBoxContainer
+var _step_setup: VBoxContainer
+var _setup_title: Label
+var _setup_desc: Label
+var _start_btn: Button
+var _back_btn: Button
+var _mode := ""
+
+var _mode_buttons: Array[Button] = []
+var _mode_name_keys: Array[String] = []
+var _mode_descs: Array[Label] = []
+var _mode_desc_keys: Array[String] = []
+var _diff_buttons: Array[Button] = []
+var _diff_name_keys: Array[String] = []
+var _diff_descs: Array[Label] = []
+var _diff_desc_keys: Array[String] = []
+
+
+func _ready() -> void:
+	theme = UITheme.get_theme()
+	custom_minimum_size = Vector2(580, 0)
+	_build()
+	if not Loc.language_changed.is_connected(_rebuild_texts):
+		Loc.language_changed.connect(_rebuild_texts)
+
+
+func _build() -> void:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 28)
+	margin.add_theme_constant_override("margin_right", 28)
+	margin.add_theme_constant_override("margin_top", 22)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	add_child(margin)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	margin.add_child(col)
+
+	# header: the shared window title and the one close key
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	col.add_child(head)
+	_title = UITheme.window_title("")
+	head.add_child(_title)
+	head.add_child(UITheme.close_key(_on_close))
+
+	col.add_child(_spacer(6))
+
+	# --- step 1: the modes
+	_step_modes = VBoxContainer.new()
+	_step_modes.add_theme_constant_override("separation", 10)
+	col.add_child(_step_modes)
+	for m in MODES:
+		var mode_id: String = str(m.get("id"))
+		_add_mode(_step_modes, mode_id, str(m.get("name")), str(m.get("desc")))
+
+	# --- step 2: difficulty and seed for endless / sandbox
+	_step_setup = VBoxContainer.new()
+	_step_setup.add_theme_constant_override("separation", 10)
+	_step_setup.visible = false
+	col.add_child(_step_setup)
+
+	_setup_title = Label.new()
+	_setup_title.add_theme_font_override("font", UITheme.font(700))
+	_setup_title.add_theme_font_size_override("font_size", 22)
+	_setup_title.add_theme_color_override("font_color", UITheme.TEXT)
+	_step_setup.add_child(_setup_title)
+	_setup_desc = Label.new()
+	_setup_desc.add_theme_font_size_override("font_size", 14)
+	_setup_desc.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+	_setup_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_step_setup.add_child(_setup_desc)
+	_step_setup.add_child(_spacer(4))
+
+	_add_difficulty(_step_setup)
+	_step_setup.add_child(_spacer(6))
+
+	var seed_row := HBoxContainer.new()
+	seed_row.add_theme_constant_override("separation", 10)
+	_step_setup.add_child(seed_row)
+	_seed_label = Label.new()
+	_seed_label.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+	seed_row.add_child(_seed_label)
+	_seed_edit = LineEdit.new()
+	_seed_edit.max_length = 9
+	_seed_edit.focus_mode = Control.FOCUS_ALL
+	_seed_edit.custom_minimum_size = Vector2(320, 38)
+	_seed_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seed_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_seed_edit.text_changed.connect(_on_seed_changed)
+	_seed_edit.text_submitted.connect(func(_t: String) -> void: _on_start())
+	seed_row.add_child(_seed_edit)
+	_dice_btn = Button.new()
+	_dice_btn.icon = _dice_icon()
+	_dice_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dice_btn.custom_minimum_size = Vector2(44, 38)
+	_dice_btn.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
+	_dice_btn.pressed.connect(_on_dice)
+	UITheme.animate_key(_dice_btn)
+	seed_row.add_child(_dice_btn)
+
+	_step_setup.add_child(_spacer(10))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	_step_setup.add_child(actions)
+	_back_btn = Button.new()
+	_back_btn.custom_minimum_size = Vector2(150, 46)
+	_back_btn.add_theme_font_size_override("font_size", 18)
+	_back_btn.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
+	_back_btn.pressed.connect(_on_back)
+	UITheme.animate_key(_back_btn)
+	actions.add_child(_back_btn)
+	var fill := Control.new()
+	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(fill)
+	_start_btn = Button.new()
+	_start_btn.custom_minimum_size = Vector2(220, 46)
+	_start_btn.add_theme_font_override("font", UITheme.font(800))
+	_start_btn.add_theme_font_size_override("font_size", 20)
+	_start_btn.add_theme_stylebox_override("normal", UITheme.key_box(Color(0.30, 0.08, 0.14, 0.96), UITheme.PINK, 1, 8, 0.35))
+	_start_btn.add_theme_stylebox_override("hover", UITheme.key_box(Color(0.42, 0.11, 0.19, 1.0), Color(1.0, 0.62, 0.72), 1, 8, 0.8))
+	_start_btn.add_theme_stylebox_override("pressed", UITheme.key_box(Color(0.52, 0.14, 0.22, 1.0), Color.WHITE, 2, 8))
+	_start_btn.add_theme_stylebox_override("focus", UITheme.key_box(Color(0, 0, 0, 0), Color(1.0, 0.78, 0.84), 2, 8))
+	_start_btn.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
+	_start_btn.pressed.connect(_on_start)
+	UITheme.animate_key(_start_btn, 0.9, true)
+	actions.add_child(_start_btn)
+
+	_rebuild_texts()
+
+
+func _add_difficulty(parent: Control) -> void:
+	_diff_label = Label.new()
+	_diff_label.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+	parent.add_child(_diff_label)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	for i in DIFFICULTIES.size():
+		var d: Dictionary = DIFFICULTIES[i]
+		var id: String = str(d.get("id"))
+		var name_key: String = str(d.get("name"))
+		var desc_key: String = str(d.get("desc"))
+		var cell := VBoxContainer.new()
+		cell.custom_minimum_size = Vector2(166.0, 0.0)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 2)
+		row.add_child(cell)
+
+		var b := Button.new()
+		b.text = Loc.t(name_key)
+		b.toggle_mode = true
+		b.button_group = _diff_group
+		b.custom_minimum_size = Vector2(0.0, 38.0)
+		b.add_theme_font_override("font", UITheme.font(700))
+		b.add_theme_font_size_override("font_size", 16)
+		b.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
+		b.pressed.connect(_on_difficulty.bind(id))
+		UITheme.animate_key(b)
+		cell.add_child(b)
+		_diff_buttons.append(b)
+		_diff_name_keys.append(name_key)
+
+		var desc := Label.new()
+		desc.text = Loc.t(desc_key)
+		desc.add_theme_font_size_override("font_size", 12)
+		desc.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(0.0, 30.0)
+		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(desc)
+		_diff_descs.append(desc)
+		_diff_desc_keys.append(desc_key)
+
+	_refresh_difficulty()
+
+
+func _refresh_difficulty() -> void:
+	var current: String = str(Game.settings.get("difficulty", "normal"))
+	var known := false
+	for d in DIFFICULTIES:
+		if str(d.get("id")) == current:
+			known = true
+			break
+	if not known:
+		current = "normal"
+	for i in DIFFICULTIES.size():
+		var id: String = str(DIFFICULTIES[i].get("id"))
+		_diff_buttons[i].set_pressed_no_signal(id == current)
+
+
+func _on_difficulty(id: String) -> void:
+	Audio.play_sfx("click")
+	Game.set_setting("difficulty", id)
+	_refresh_difficulty()
+
+
+func _add_mode(parent: Control, mode_id: String, name_key: String, desc_key: String) -> void:
+	var b := Button.new()
+	b.text = Loc.t(name_key)
+	b.custom_minimum_size = Vector2(480, 52)
+	b.add_theme_font_override("font", UITheme.font(700))
+	b.add_theme_font_size_override("font_size", 21)
+	b.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
+	b.pressed.connect(_on_mode.bind(mode_id))
+	UITheme.animate_key(b)
+	parent.add_child(b)
+	_mode_buttons.append(b)
+	_mode_name_keys.append(name_key)
+	if _first == null:
+		_first = b
+
+	var ind := HBoxContainer.new()
+	ind.add_child(_spacer(14))
+	parent.add_child(ind)
+
+	var d := Label.new()
+	d.text = Loc.t(desc_key)
+	d.add_theme_font_size_override("font_size", 14)
+	d.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+	ind.add_child(d)
+	_mode_descs.append(d)
+	_mode_desc_keys.append(desc_key)
+
+
+func _on_mode(mode_id: String) -> void:
+	if mode_id == "campaign":
+		campaign_requested.emit()   # no click: the Host map window plays its own panel_open
+		return
+	Audio.play_sfx("click")
+	_show_setup(mode_id)
+
+
+## Step 2 for endless / sandbox.
+func _show_setup(mode_id: String) -> void:
+	_mode = mode_id
+	_step_modes.visible = false
+	_step_setup.visible = true
+	_rebuild_texts()
+	UIMotion.refresh(_step_setup)
+	if _start_btn != null:
+		_start_btn.grab_focus()
+
+
+func _show_modes() -> void:
+	_mode = ""
+	_step_setup.visible = false
+	_step_modes.visible = true
+	UIMotion.refresh(_step_modes)
+	focus_first()
+
+
+func _on_start() -> void:
+	if _mode == "":
+		return
+	Audio.play_sfx("click")
+	var txt: String = _seed_edit.text.strip_edges()
+	var seed_value := 0
+	if txt.is_valid_int():
+		seed_value = int(txt)
+	start_requested.emit(_mode, seed_value)
+
+
+## The seed is a whole number: anything else typed into it is dropped as it is typed.
+func _on_seed_changed(t: String) -> void:
+	var clean := ""
+	for ch in t:
+		if ch >= "0" and ch <= "9":
+			clean += ch
+	if clean != t:
+		var caret := _seed_edit.caret_column
+		_seed_edit.text = clean
+		_seed_edit.caret_column = mini(caret, clean.length())
+
+
+func _on_dice() -> void:
+	Audio.play_sfx("click")
+	_seed_edit.text = str(randi_range(1, 999999999))
+	_seed_edit.caret_column = _seed_edit.text.length()
+
+
+func _on_back() -> void:
+	Audio.play_sfx("click")
+	_show_modes()
+
+
+## No sound here: the main menu closes the window with UIMotion.close (panel_close, × and Esc alike).
+func _on_close() -> void:
+	closed.emit()
+
+
+## Esc on step 2 goes back to the modes; on step 1 the menu closes the window.
+func _unhandled_input(event: InputEvent) -> void:
+	if not _step_setup.visible or not is_visible_in_tree():
+		return
+	if event is InputEventKey:
+		var k := event as InputEventKey
+		if k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_on_back()
+
+
+func focus_first() -> void:
+	if _first != null:
+		_first.grab_focus()
+
+
+func _rebuild_texts() -> void:
+	if _title == null:
+		return
+	_title.text = Loc.t("MENU_NEW_GAME")
+	_seed_label.text = Loc.t("MENU_SEED")
+	_seed_edit.placeholder_text = Loc.t("MENU_SEED_HINT")
+	_seed_edit.tooltip_text = Loc.t("UIP_NG_SEED_TIP")
+	_dice_btn.tooltip_text = Loc.t("UIP_NG_DICE")
+	_back_btn.text = Loc.t("UIP_NG_BACK")
+	_start_btn.text = Loc.t("UIP_NG_START")
+	_diff_label.text = Loc.t("MENU_DIFFICULTY")
+	for i in _diff_buttons.size():
+		_diff_buttons[i].text = Loc.t(_diff_name_keys[i])
+		_diff_descs[i].text = Loc.t(_diff_desc_keys[i])
+	for i in _mode_buttons.size():
+		_mode_buttons[i].text = Loc.t(_mode_name_keys[i])
+		_mode_descs[i].text = Loc.t(_mode_desc_keys[i])
+	if _mode != "":
+		for m in MODES:
+			if str(m.get("id")) == _mode:
+				_setup_title.text = Loc.t(str(m.get("name")))
+				_setup_desc.text = Loc.t(str(m.get("desc")))
+
+
+static var _dice_tex: Texture2D
+
+## A small drawn die (five pips) for the random-seed key. Cached.
+static func _dice_icon() -> Texture2D:
+	if _dice_tex != null:
+		return _dice_tex
+	var n := 22
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var face := Color(UITheme.ACCENT, 0.9)
+	var pips: Array[Vector2] = [Vector2(6.5, 6.5), Vector2(15.5, 6.5), Vector2(11, 11), Vector2(6.5, 15.5), Vector2(15.5, 15.5)]
+	for y in n:
+		for x in n:
+			var p := Vector2(float(x) + 0.5, float(y) + 0.5)
+			# rounded square outline (radius 4) of the die
+			var q := Vector2(clampf(p.x, 5.0, 17.0), clampf(p.y, 5.0, 17.0))
+			var d: float = p.distance_to(q) - 4.0
+			var col := Color(0, 0, 0, 0)
+			col = col.blend(Color(face, face.a * clampf(1.2 - absf(d + 0.2), 0.0, 1.0)))
+			for c in pips:
+				var pd: float = p.distance_to(c) - 1.7
+				col = col.blend(Color(face, face.a * clampf(0.5 - pd, 0.0, 1.0)))
+			img.set_pixel(x, y, col)
+	_dice_tex = ImageTexture.create_from_image(img)
+	return _dice_tex
+
+
+func _spacer(w: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(w, w)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c

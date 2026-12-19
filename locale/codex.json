@@ -1,0 +1,390 @@
+{
+	"MENU_CODEX": {
+		"ru": "Энциклопедия",
+		"en": "Codex"
+	},
+	"CX_TITLE": {
+		"ru": "Энциклопедия Носителя",
+		"en": "Host Codex"
+	},
+	"CX_CLOSE": {
+		"ru": "Закрыть (Esc)",
+		"en": "Close (Esc)"
+	},
+	"CX_HINT": {
+		"ru": "Tab — вкладки и список · ← → — вкладки · ↑ ↓ — выбор · PgUp / PgDn — быстрее · Esc — закрыть",
+		"en": "Tab — tabs and list · ← → — tabs · ↑ ↓ — select · PgUp / PgDn — faster · Esc — close"
+	},
+	"CX_TAB_ORGANS": {
+		"ru": "Органы",
+		"en": "Organs"
+	},
+	"CX_TAB_ENEMIES": {
+		"ru": "Враги",
+		"en": "Enemies"
+	},
+	"CX_TAB_MUTATIONS": {
+		"ru": "Мутации",
+		"en": "Mutations"
+	},
+	"CX_TAB_MECHANICS": {
+		"ru": "Механики",
+		"en": "Mechanics"
+	},
+	"CX_SECTION_ORGANS": {
+		"ru": "Сердце и органы",
+		"en": "Heart and organs"
+	},
+	"CX_SECTION_VESSELS": {
+		"ru": "Сосуды",
+		"en": "Vessels"
+	},
+	"CX_KIND_ORGAN": {
+		"ru": "Орган",
+		"en": "Organ"
+	},
+	"CX_KIND_VESSEL": {
+		"ru": "Сосуд",
+		"en": "Vessel"
+	},
+	"CX_KIND_ENEMY": {
+		"ru": "Заражение",
+		"en": "Infection"
+	},
+	"CX_KIND_ARTICLE": {
+		"ru": "Статья",
+		"en": "Article"
+	},
+	"CX_EMPTY": {
+		"ru": "Нет данных",
+		"en": "No data"
+	},
+	"CX_BEHAV_TITLE": {
+		"ru": "Особенность",
+		"en": "Behavior"
+	},
+	"CX_EFFECTS_TITLE": {
+		"ru": "Эффекты",
+		"en": "Effects"
+	},
+	"CX_MUT_SUB": {
+		"ru": "Ветка: %s · ступень %d",
+		"en": "Branch: %s · tier %d"
+	},
+	"CX_MUT_COST": {
+		"ru": "Стоимость в мутагенах: %d",
+		"en": "Mutagen cost: %d"
+	},
+	"CX_MUT_REQUIRES": {
+		"ru": "Сначала: %s",
+		"en": "Requires: %s"
+	},
+	"CX_MUT_REQUIRES_NONE": {
+		"ru": "Ничего не требуется",
+		"en": "Nothing required"
+	},
+	"CX_HOTKEY_CHIP": {
+		"ru": "Клавиша %s",
+		"en": "Hotkey %s"
+	},
+	"CX_UNIT_PER_S": {
+		"ru": "/с",
+		"en": "/s"
+	},
+	"CX_UNIT_CELLS": {
+		"ru": "кл.",
+		"en": "cells"
+	},
+	"CX_UNIT_SEC": {
+		"ru": "с",
+		"en": "s"
+	},
+	"CX_UNIT_PX_S": {
+		"ru": "пикс/с",
+		"en": "px/s"
+	},
+	"CX_UNIT_BLOOD": {
+		"ru": "ед.",
+		"en": "units"
+	},
+	"CX_STAT_COST": {
+		"ru": "Стоимость",
+		"en": "Cost"
+	},
+	"CX_STAT_SIZE": {
+		"ru": "Размер",
+		"en": "Size"
+	},
+	"CX_STAT_HP": {
+		"ru": "Здоровье",
+		"en": "Health"
+	},
+	"CX_STAT_FLOW": {
+		"ru": "Потребность в кровотоке",
+		"en": "Blood flow demand"
+	},
+	"CX_STAT_FLOW_OUT": {
+		"ru": "Выброс крови",
+		"en": "Blood output"
+	},
+	"CX_STAT_CAPACITY": {
+		"ru": "Вместимость",
+		"en": "Capacity"
+	},
+	"CX_STAT_O2_USE": {
+		"ru": "Расход кислорода",
+		"en": "Oxygen use"
+	},
+	"CX_STAT_O2_OUT": {
+		"ru": "Выработка кислорода",
+		"en": "Oxygen output"
+	},
+	"CX_STAT_GLUCOSE_USE": {
+		"ru": "Расход глюкозы",
+		"en": "Glucose use"
+	},
+	"CX_STAT_GLUCOSE_OUT": {
+		"ru": "Выработка глюкозы",
+		"en": "Glucose output"
+	},
+	"CX_STAT_BIOMASS_OUT": {
+		"ru": "Выработка биомассы",
+		"en": "Biomass output"
+	},
+	"CX_STAT_TOXIN_OUT": {
+		"ru": "Выделение токсинов",
+		"en": "Toxin output"
+	},
+	"CX_STAT_TOXIN_FILTER": {
+		"ru": "Фильтрация токсинов",
+		"en": "Toxin filtering"
+	},
+	"CX_STAT_RANGE": {
+		"ru": "Радиус атаки",
+		"en": "Attack range"
+	},
+	"CX_STAT_DAMAGE": {
+		"ru": "Урон",
+		"en": "Damage"
+	},
+	"CX_STAT_COOLDOWN": {
+		"ru": "Перезарядка",
+		"en": "Cooldown"
+	},
+	"CX_STAT_PULSE_DAMAGE": {
+		"ru": "Урон пульса",
+		"en": "Pulse damage"
+	},
+	"CX_STAT_PULSE_RANGE": {
+		"ru": "Радиус пульса",
+		"en": "Pulse range"
+	},
+	"CX_STAT_FALLOFF": {
+		"ru": "Затухание давления",
+		"en": "Pressure falloff"
+	},
+	"CX_STAT_RADIUS": {
+		"ru": "Радиус действия",
+		"en": "Effect radius"
+	},
+	"CX_STAT_BOOST": {
+		"ru": "Ускорение органов",
+		"en": "Organ speed boost"
+	},
+	"CX_STAT_REPAIR_RADIUS": {
+		"ru": "Радиус ремонта",
+		"en": "Repair radius"
+	},
+	"CX_STAT_REPAIR_RATE": {
+		"ru": "Скорость ремонта",
+		"en": "Repair rate"
+	},
+	"CX_STAT_FILTER_RADIUS": {
+		"ru": "Радиус фильтрации",
+		"en": "Filter radius"
+	},
+	"CX_STAT_CLEANSE_RADIUS": {
+		"ru": "Радиус очищения",
+		"en": "Cleansing radius"
+	},
+	"CX_STAT_KILL_RATE": {
+		"ru": "Уничтожение патогенов",
+		"en": "Pathogen kill rate"
+	},
+	"CX_STAT_HEAL": {
+		"ru": "Лечение",
+		"en": "Healing"
+	},
+	"CX_STAT_REGEN": {
+		"ru": "Регенерация",
+		"en": "Regeneration"
+	},
+	"CX_STAT_DRAIN": {
+		"ru": "Расход запаса",
+		"en": "Nutrient drain"
+	},
+	"CX_STAT_SHOT_GLUCOSE": {
+		"ru": "Глюкоза на выстрел",
+		"en": "Glucose per shot"
+	},
+	"CX_STAT_PROJECTILE_SPEED": {
+		"ru": "Скорость снаряда",
+		"en": "Projectile speed"
+	},
+	"CX_STAT_GLUCOSE_PER_HP": {
+		"ru": "Глюкоза на 1 ед. здоровья",
+		"en": "Glucose per health point"
+	},
+	"CX_STAT_HOTKEY": {
+		"ru": "Горячая клавиша",
+		"en": "Hotkey"
+	},
+	"CX_STAT_SPEED": {
+		"ru": "Скорость",
+		"en": "Speed"
+	},
+	"CX_STAT_ATTACK_RATE": {
+		"ru": "Частота атак",
+		"en": "Attack rate"
+	},
+	"CX_STAT_BIOMASS_DROP": {
+		"ru": "Биомасса за убийство",
+		"en": "Biomass per kill"
+	},
+	"CX_BEHAV_WALKER": {
+		"ru": "Идёт к сердцу и прогрызает всё, что стоит на пути.",
+		"en": "Walks toward the heart and chews through anything in its way."
+	},
+	"CX_BEHAV_DRILLER": {
+		"ru": "Ломает сосуды, по которым ползёт, и оставляет за собой плесень.",
+		"en": "Breaks the vessels it crawls over and leaves mold behind."
+	},
+	"CX_BEHAV_PHAGE": {
+		"ru": "Ищет ближайший сосуд и впрыгивает в кровь: ваши сосуды становятся его дорогой.",
+		"en": "Seeks the nearest vessel and jumps into the blood: your vessels become its highway."
+	},
+	"CX_BEHAV_BOSS": {
+		"ru": "Огромный осадный организм: медленно ползёт к сердцу и постоянно рождает клещей.",
+		"en": "A huge siege organism: crawls slowly toward the heart and keeps birthing mites."
+	},
+	"CX_BEHAV_SAC": {
+		"ru": "Неподвижный нарост глубоко в ткани, который постоянно высыпает клещей.",
+		"en": "A stationary growth deep in the tissue that keeps pouring out mites."
+	},
+	"CX_ART_VESSELS_TITLE": {
+		"ru": "Сосуды и давление",
+		"en": "Vessels and pressure"
+	},
+	"CX_ART_VESSELS": {
+		"ru": "По сосудам кровь идёт от сердца к каждому органу. Чем ближе орган к сердцу, тем выше давление и тем лучше он работает. На длинном пути давление падает, и дальним органам поможет насосный узел. Прокладывайте путь заранее: орган без связи с сердцем не работает.",
+		"en": "Vessels carry blood from the heart to every organ. The closer an organ is to the heart, the higher its pressure and the better it works. Pressure drops over long routes, so a pump node helps distant organs. Plan routes early: an organ with no link to the heart does not work."
+	},
+	"CX_ART_PRESSURE_TITLE": {
+		"ru": "Перегрузка и артерии",
+		"en": "Overload and arteries"
+	},
+	"CX_ART_PRESSURE": {
+		"ru": "Если по сосуду течёт больше крови, чем он вмещает, он светится оранжевым и начинает трещать. Артерия вмещает почти втрое больше обычного сосуда и спокойнее переносит нагрузку. Лишние ветки и тупики тоже нагружают сеть, их лучше убрать. Клапан перекрывает опасный участок, пока вы чините линию.",
+		"en": "When more blood flows through a vessel than it can hold, it glows orange and starts to crack. An artery carries almost three times as much as a plain vessel and takes the load calmly. Dead ends and spare branches also weigh on the network, so clear them out. A valve seals off a dangerous stretch while you repair the line."
+	},
+	"CX_ART_OXYGEN_TITLE": {
+		"ru": "Кислород",
+		"en": "Oxygen"
+	},
+	"CX_ART_OXYGEN": {
+		"ru": "Кислород нужен органам, чтобы дышать. Лёгкие насыщают кровь, а каждый работающий орган понемногу его тратит. Если кислорода поступает меньше, чем нужно, органы задыхаются и работают хуже. Одного лёгкого хватает на пять-семь органов.",
+		"en": "Organs need oxygen to work. Lungs saturate the blood, and every working organ uses a little. When supply falls below demand, organs suffocate and slow down. One lung covers five to seven organs."
+	},
+	"CX_ART_GLUCOSE_TITLE": {
+		"ru": "Глюкоза и биомасса",
+		"en": "Glucose and biomass"
+	},
+	"CX_ART_GLUCOSE": {
+		"ru": "Глюкоза даёт органам энергию, а из биомассы Носитель строит новые органы. Кишечник на питательных залежах даёт и то и другое, сердце добавляет немного биомассы. Глюкоза тратится постоянно, так что следите за доходом и расходом. Без глюкозы постройки слабеют и защита замолкает.",
+		"en": "Glucose powers the organs, and biomass is what the Host builds with. A gut on amber nutrient beds produces both, and the heart adds a little biomass. Glucose is spent all the time, so keep an eye on income and upkeep. Without glucose, structures weaken and the defenses go quiet."
+	},
+	"CX_ART_TOXINS_TITLE": {
+		"ru": "Токсины",
+		"en": "Toxins"
+	},
+	"CX_ART_TOXINS": {
+		"ru": "Токсины остаются после обмена веществ. Их выделяет почти каждый орган, особенно в бою и во время лихорадки. Чем выше шкала токсинов, тем хуже работают органы и тем быстрее они теряют здоровье. Печень фильтрует кровь, и одна-две печени лишними не бывают.",
+		"en": "Toxins are the waste of metabolism. Almost every organ vents them, especially in battle and during a fever. As the toxin meter rises, organs lose efficiency and health. A liver filters the blood, and one or two livers are never wasted."
+	},
+	"CX_ART_INFECTION_TITLE": {
+		"ru": "Заражение крови",
+		"en": "Blood infection"
+	},
+	"CX_ART_INFECTION": {
+		"ru": "Фаги, крошечные вирусы, ищут ближайший сосуд и ныряют в кровь. Кровь несёт их от сердца дальше по веткам, и по пути они заражают органы. Заражённый орган работает хуже и теряет здоровье, а выше 50% сам выпускает патогены в кровь. Вылечить орган можно тремя способами. Лимфоузел вычищает заразу из органов в своём радиусе. Щёлкните по органу и нажмите «Промыть»: за глюкозу он выключится на несколько секунд, и зараза вымоется. Антибиотик (B) снимает 60% заражения со всех органов сразу и убивает патогены в крови. Закрытый клапан перекрывает заразе путь, а выключенный орган её не принимает.",
+		"en": "Phages are tiny viruses that seek the nearest vessel and dive into the blood. The blood carries them away from the heart along your branches, and they infect organs on the way. An infected organ works worse and loses health, and above 50% it releases pathogens into the blood itself. There are three ways to cure it. A lymph node cleans the infection out of organs in its radius. Click an organ and press Flush: for some glucose it shuts down for a few seconds while the infection washes out. The antibiotic (B) removes 60% of the infection from every organ at once and kills the pathogens in the blood. A closed valve blocks their path, and a switched-off organ does not take them in."
+	},
+	"CX_ART_MOULD_TITLE": {
+		"ru": "Плесень ткани",
+		"en": "Tissue mold"
+	},
+	"CX_ART_MOULD": {
+		"ru": "Плесень заражает саму ткань, а не кровь. Она ползёт от ран на краях карты и по следам бурильщиков. Заражённая ткань портит соседние органы и мешает строить. Антибиотик выжигает плесень сразу, лимфоузлы чистят её понемногу.",
+		"en": "Mold infects the tissue itself, not the blood. It creeps out from the wounds on the map rim and along driller trails. Infected tissue damages nearby organs and blocks construction. The antibiotic burns mold away at once, while lymph nodes clean it little by little."
+	},
+	"CX_ART_ABILITIES_TITLE": {
+		"ru": "Способности",
+		"en": "Abilities"
+	},
+	"CX_ART_ABILITIES": {
+		"ru": "Лихорадка на двадцать секунд разгоняет защиту: стрельба становится чаще и сильнее. Но органы изнашиваются, а сердце сжигает больше глюкозы, поэтому включайте её в нужный момент. Антибиотик мгновенно вычищает заразу из крови и ткани, но стоит глюкозы и долго перезаряжается. Обе кнопки висят слева под панелью волн и работают по горячим клавишам F и B.",
+		"en": "A fever supercharges your defenses for twenty seconds: shots come faster and hit harder. But organs wear down and the heart burns more glucose, so time it well. The antibiotic instantly clears infection from blood and tissue, yet costs glucose and recharges slowly. Both buttons sit on the left under the wave panel and respond to F and B."
+	},
+	"CX_ART_GENES_TITLE": {
+		"ru": "Мутации и мутаген",
+		"en": "Mutations and mutagen"
+	},
+	"CX_ART_GENES": {
+		"ru": "В начале каждой волны Носитель получает мутаген. Мутаген тратится на мутации в четырёх ветках: кровообращение, иммунитет, метаболизм и ткань. У каждой мутации есть плюс и минус, так что набор мутаций определяет ваш стиль игры. Сильные мутации открываются после предыдущих в своей ветке. Всё дерево открывается клавишей E.",
+		"en": "At the start of every wave the Host gains 1 mutagen. Mutagen buys mutations in four branches: circulation, immunity, metabolism and tissue. Each mutation has an upside and a cost, so the set you pick shapes how you play. Stronger mutations unlock after the earlier ones in their branch. Press E to see the whole tree."
+	},
+	"CX_STAT_HEART_RANGE": {
+		"ru": "Зона полного давления",
+		"en": "Full-pressure range"
+	},
+	"CX_ART_DISEASES_TITLE": {
+		"ru": "Болезни отсеков",
+		"en": "Ward diseases"
+	},
+	"CX_ART_DISEASES": {
+		"ru": "Каждый отсек Носителя болен по-своему, и у каждой болезни своё правило. При простуде у ран копится слизь, и враги в ней вязнут. При бактериемии патогены сами появляются в крови. Лёгкие курильщика покрыты сажей, а кашель оглушает врагов, но рвёт сосуды. При диабете лишний сахар разъедает стенки сосудов. Бляшки атеросклероза сужают сосуды, пока их не переложить, а тромбы перекрывают их совсем. Опухоль растёт и ворует глюкозу. При аутоиммунном бунте один из защитников бьёт своих, и его нужно выключить. Что делает болезнь и когда ударит снова, всегда написано на панели слева вверху.",
+		"en": "Every ward of the Host is sick in its own way, and every disease has its own rule. A cold gathers mucus at the wounds, and enemies get stuck in it. With bacteremia, pathogens appear in the blood on their own. Smoker's lungs are coated in soot, and coughing fits stun enemies but tear vessels. With diabetes, excess sugar corrodes the vessel walls. Atherosclerosis plaque narrows vessels until you rebuild them, and clots block them completely. A tumor grows and steals glucose. In an autoimmune revolt one of your defenders turns on its neighbors, and you have to switch it off. The top-left panel always shows what the disease is doing and when it strikes next."
+	},
+	"CX_ART_SYNERGY_TITLE": {
+		"ru": "Синергия соседей",
+		"en": "Neighbor synergy"
+	},
+	"CX_ART_SYNERGY": {
+		"ru": "Некоторые органы работают лучше, если стоят вплотную к нужному соседу: лёгкое у сердца, печень у кишечника, железа антител и селезёнка у лимфоузла, тучная клетка и макрофаг за мембраной, NK-клетка у нервного узла. При постройке призрак органа подскажет «Синергия +N%», а связанные органы соединяет золотая нить.",
+		"en": "Some organs work better when they touch the right neighbor: a lung by the heart, a liver by a gut, an antibody gland and a spleen by a lymph node, a mast cell and a macrophage behind a membrane, an NK cell by a nerve node. While building, the ghost shows \"Synergy +N%\", and linked organs are joined by a golden thread."
+	},
+	"CX_ART_UPGRADES_TITLE": {
+		"ru": "Уровни органов",
+		"en": "Organ levels"
+	},
+	"CX_ART_UPGRADES": {
+		"ru": "Любой орган можно улучшить прямо в бою: щёлкните по нему и нажмите «Улучшить». Каждый уровень даёт +30% к работе и +25% к здоровью, а сам орган немного подрастает. Второй уровень доступен сразу, третий открывает ген «Зрелость клеток». Орган третьего уровня окружает золотое сияние.",
+		"en": "Any organ can be upgraded mid-battle: click it and press \"Upgrade\". Each level adds 30% output and 25% health, and the organ grows a little. Level II is available right away; level III needs the Cell Maturity gene and gives the organ a golden glow."
+	},
+	"CX_ART_GENOME_TITLE": {
+		"ru": "ДНК и Геном",
+		"en": "DNA and the Genome"
+	},
+	"CX_ART_GENOME": {
+		"ru": "ДНК дают за отсеки кампании: больше всего за первое прохождение отсека и новые звёзды, немного даже за поражение. «Хроническая лихорадка» тоже приносит ДНК за пережитые волны. В Геноме ДНК открывает новые клетки (макрофаг, комплемент, селезёнку, NK-клетку) и постоянные усиления: крепкое сердце, широкие сосуды, быструю реакцию защиты и другие. Изученные гены остаются навсегда.",
+		"en": "Campaign wards pay DNA: the most for clearing a ward for the first time and for new stars, a little even for a defeat. Chronic Fever also pays DNA for the waves you survive. In the Genome, DNA unlocks new cells (macrophage, complement, spleen, NK cell) and permanent upgrades: a strong heart, wide vessels, faster defenses and more. Learned genes stay forever."
+	},
+	"CX_ART_ELITES_TITLE": {
+		"ru": "Элитные враги",
+		"en": "Elite enemies"
+	},
+	"CX_ART_ELITES": {
+		"ru": "С третьей волны часть врагов приходит особенными, и чем дальше, тем их больше. У бронированных (стальные пластины) на 80% больше здоровья, они получают на 30% меньше урона, но ползут медленнее. Быстрые (голубые штрихи) бегут на 60% быстрее. Делящиеся (зелёные почки) при смерти распадаются на двух клещей. Регенерирующие (розовый пульс) лечатся на ходу, их надо добивать быстро. За любого элитного врага дают в полтора раза больше биомассы.",
+		"en": "From wave 3 on, some enemies arrive as elites, and more of them later. Armored ones (steel plates) have 80% more health and take 30% less damage, but move slower. Swift ones (cyan streaks) run 60% faster. Splitters (green buds) burst into two mites when they die. Regenerating ones (pink pulse) heal on the move, so finish them quickly. Every elite drops 1.5x biomass."
+	}
+}

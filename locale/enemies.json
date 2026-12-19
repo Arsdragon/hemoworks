@@ -1,0 +1,18 @@
+{
+	"WAVE_START": {
+		"ru": "Волна %s! Зараза лезет через раны на краю Носителя.",
+		"en": "Wave %s! The infection is breaking in through the wounds on the Host's rim."
+	},
+	"WAVE_COUNTDOWN": {
+		"ru": "Волна через %s с",
+		"en": "Wave in %s s"
+	},
+	"SAC_SPROUTING": {
+		"ru": "Где-то в ткани прорастает споровый мешок! Он плодит клещей у вас в тылу. Достаньте его железой антител.",
+		"en": "A spore sac is sprouting somewhere in the tissue! It breeds mites behind your lines. Reach it with an antibody gland."
+	},
+	"SAC_DESTROYED": {
+		"ru": "Споровый мешок уничтожен",
+		"en": "Spore sac destroyed"
+	}
+}
