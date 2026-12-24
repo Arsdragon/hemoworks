@@ -526,12 +526,13 @@ func _draw() -> void:
 			var wob: float = 0.5 if reduced else pulse
 			var halo := Color(BREACH_VIOLET, (0.10 + 0.08 * pulse) * (1.3 if hot else 1.0))
 			draw_circle(p, (15.0 + 6.0 * wob) * grow, halo)
-			if hot:
-				draw_circle(p, 8.0 * grow, Color(0.18, 0.08, 0.3, 0.7))
+			var size := Vector2.ONE * (39.0 * grow)
+			draw_texture_rect(preload("res://assets/sprites/atlas/breach.png"), Rect2(p - size * 0.5, size), false,
+				Color(Color.WHITE, 1.0 if hot else 0.87))
 			var ring := Color(BREACH_LILAC, 0.32 + 0.25 * pulse)
 			draw_arc(p, (12.0 + 3.0 * wob) * grow, 0.0, TAU, 28, ring, 2.0, true)
 			if label != "":
-				_draw_label(p + Vector2(0, -26), label, pulse)
+				_draw_label(p + Vector2(0, -31), label, pulse)
 	for item in _pending:
 		var g: Dictionary = item
 		var warn_t: float = float(g.get("warn_t", 0.0))

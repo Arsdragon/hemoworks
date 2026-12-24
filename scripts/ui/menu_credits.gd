@@ -8,11 +8,11 @@ signal closed
 ## [heading key, [line keys]]
 const SECTIONS := [
 	["UIP_CR_CREATOR_H", ["UIP_CR_CREATOR"]],
-	["UIP_CR_ART_H", ["UIP_CR_ART"]],
+	["UIP_CR_ART_H", ["ARK_CRED_ART"]],
 	["UIP_CR_MUSIC_H", ["UIP_CR_MUSIC_1", "UIP_CR_MUSIC_2", "UIP_CR_MUSIC_3"]],
 	["UIP_CR_SFX_H", ["UIP_CR_SFX"]],
 	["UIP_CR_ENGINE_H", ["UIP_CR_ENGINE"]],
-	["UIP_CR_FONT_H", ["UIP_CR_FONT"]],
+	["UIP_CR_FONT_H", ["ARK_CRED_FONT"]],
 ]
 
 var _title: Label
@@ -23,8 +23,8 @@ var _rows: Array[Control] = []
 
 
 func _ready() -> void:
-	theme = UITheme.get_theme()
-	custom_minimum_size = Vector2(640, 0)
+	theme = ArkArt.theme()
+	custom_minimum_size = Vector2(784, 0)
 	_build()
 	if not Loc.language_changed.is_connected(_rebuild_texts):
 		Loc.language_changed.connect(_rebuild_texts)
@@ -95,7 +95,7 @@ func _text(key: String, size: int, color: Color, weight: int) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_override("font", UITheme.font(weight))
+	l.add_theme_font_override("font", ArkArt.font(weight))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	_texts.append(l)

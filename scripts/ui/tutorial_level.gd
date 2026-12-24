@@ -13,7 +13,7 @@ extends CanvasLayer
 ## while the step runs), focus_info (an info card that moves the camera to its focus cell).
 
 const CARD_LEFT := 24.0
-const CARD_RIGHT := 408.0
+const CARD_RIGHT := 456.0
 const CARD_TOP := -506.0
 const CARD_BOTTOM := -118.0
 const EDGE_MARGIN := 30.0
@@ -57,6 +57,13 @@ var _plan_layer: CanvasLayer     # holds _plan_overlay: above the map, under the
 var _plan_overlay: Control       # marks on the map: blueprint, cell rings, organ boxes
 var _canvas: Control             # the overlay the draw helpers paint on right now
 var _card: PanelContainer
+const LESSON_ART := {
+	"TL_CH1": "host", "TL_CH2": "lung", "TL_CH3": "gut", "TL_CH4": "liver",
+	"TL_CH5": "mast_cell", "TL_CH6": "artery", "TL_CH7": "pathogen",
+	"TL_CH8": "mutagen", "TL_CH9": "heart_seal",
+}
+var _emblem: TextureRect
+var _progress: ProgressBar
 var _chapter_label: Label
 var _counter_label: Label
 var _title_label: Label
@@ -383,30 +390,38 @@ func _build_ui() -> void:
 	_card.offset_right = CARD_RIGHT
 	_card.offset_bottom = CARD_BOTTOM
 	_card.custom_minimum_size = Vector2(350.0, 0.0)
-	_card.theme = UITheme.get_theme()
+	_card.theme = ArkArt.theme()
 	_card.add_theme_stylebox_override("panel", UITheme.sbox(UITheme.BG, 16, UITheme.BORDER, 1, 14))
 	add_child(_card)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 5)
+	content.add_theme_constant_override("separation", 7)
 	_card.add_child(content)
 
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	content.add_child(top)
+	_emblem = ArkArt.glyph("host", 40)
+	top.add_child(_emblem)
 	_chapter_label = _make_label(13, UITheme.ACCENT)
 	_chapter_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_chapter_label)
 	_counter_label = _make_label(13, UITheme.ACCENT)
 	_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top.add_child(_counter_label)
+	_progress = ProgressBar.new()
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress.custom_minimum_size.y = 4.0
+	_progress.show_percentage = false
+	_progress.add_theme_stylebox_override("fill", UITheme.box(ArkArt.AQUA, 2, Color.TRANSPARENT, 0, 0))
+	content.add_child(_progress)
 
-	_title_label = _make_label(19, UITheme.TEXT)
-	_title_label.add_theme_font_override("font", UITheme.font(700))
+	_title_label = _make_label(22, UITheme.TEXT)
+	_title_label.add_theme_font_override("font", ArkArt.font(700))
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_title_label)
 
-	_body_label = _make_label(14, UITheme.TEXT_DIM)
+	_body_label = _make_label(16, Color("#c9dcec"))
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_body_label)
 
@@ -418,7 +433,7 @@ func _build_ui() -> void:
 	_live_label.visible = false
 	content.add_child(_live_label)
 	_done_label = _make_label(14, UITheme.GOOD)
-	_done_label.add_theme_font_override("font", UITheme.font(700))
+	_done_label.add_theme_font_override("font", ArkArt.font(700))
 	_done_label.visible = false
 	content.add_child(_done_label)
 
@@ -436,6 +451,7 @@ func _build_ui() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(spacer)
 	_next_button = _make_button("TL_NEXT", 92.0)
+	ArkArt.primary(_next_button, 16)
 	_next_button.pressed.connect(_on_next_pressed)
 	actions.add_child(_next_button)
 
@@ -702,7 +718,11 @@ func _refresh_text() -> void:
 	if _chapter_label == null or _steps.is_empty():
 		return
 	var data: Dictionary = _steps[_step]
-	_chapter_label.text = Loc.t(str(data.get("chapter", "")))
+	var chapter := str(data.get("chapter", ""))
+	_emblem.texture = ArkArt.icon(str(LESSON_ART.get(chapter, "symbiont")))
+	_progress.max_value = _steps.size()
+	_progress.value = _step + 1
+	_chapter_label.text = Loc.t(chapter)
 	_counter_label.text = Loc.t("TL_STEP_COUNT", [_step + 1, _steps.size()])
 	_title_label.text = Loc.t(str(data.get("title", "")))
 	_body_label.text = Loc.t(str(data.get("text", "")))
@@ -1624,7 +1644,7 @@ func _draw_badge(target: Rect2, beside: bool, hotkey: String, tf: Transform2D) -
 	_badge_box.set_border_width_all(2 if hs >= 10.0 else 1)
 	_canvas.draw_style_box(_badge_box, rect)
 	if _badge_font == null:
-		_badge_font = UITheme.font(700)
+		_badge_font = ArkArt.font(700)
 	if _badge_font == null:
 		_badge_font = ThemeDB.fallback_font
 	if _badge_font == null:

@@ -46,7 +46,7 @@ func _build() -> void:
 	_root = Control.new()
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	_root.theme = UITheme.get_theme()
+	_root.theme = ArkArt.theme()
 	_root.gui_input.connect(_on_input)
 	add_child(_root)
 	var bg := ColorRect.new()
@@ -68,9 +68,9 @@ func _build() -> void:
 	# darken the left side for the text: dense under the whole text column, gone by 3/4 of the width
 	var shade := TextureRect.new()
 	var gr := Gradient.new()
-	gr.set_color(0, Color(0.03, 0.02, 0.06, 0.85))
+	gr.set_color(0, Color(0.016, 0.026, 0.09, 0.96))
 	gr.set_color(1, Color(0.03, 0.02, 0.06, 0.0))
-	gr.add_point(0.5, Color(0.03, 0.02, 0.06, 0.65))
+	gr.add_point(0.5, Color(0.018, 0.024, 0.084, 0.66))
 	gr.add_point(0.75, Color(0.03, 0.02, 0.06, 0.0))
 	var gt := GradientTexture2D.new()
 	gt.gradient = gr
@@ -87,10 +87,11 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.anchor_top = 0.5
 	col.anchor_bottom = 0.5
-	col.offset_left = 90.0
-	col.offset_right = 760.0
-	col.offset_top = -250.0
-	col.offset_bottom = 300.0
+	col.offset_left = 78.0
+	col.offset_right = 722.0
+	col.offset_top = -300.0
+	col.offset_bottom = 280.0
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 14)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(col)
@@ -100,8 +101,9 @@ func _build() -> void:
 	kicker.uppercase = true   # TextServer casing (String.to_upper misses Cyrillic)
 	col.add_child(kicker)
 	_items.append([kicker, 0.10])
-	var title := _label(Loc.field(lv, "name"), 64, Color(1.0, 0.93, 0.96))
-	title.add_theme_font_override("font", UITheme.font(800))
+	var title := _label(Loc.field(lv, "name"), 68, Color("#fff1e3"))
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_override("font", ArkArt.font(790))
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 	title.add_theme_constant_override("shadow_offset_y", 4)
 	col.add_child(title)
@@ -131,14 +133,23 @@ func _build() -> void:
 		_items.append([log_box, 0.70])
 		var lb := VBoxContainer.new()
 		lb.add_theme_constant_override("separation", 6)
-		log_box.add_child(lb)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		log_box.add_child(row)
+		row.add_child(ArkArt.glyph("symbiont", 55))
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(lb)
 		lb.add_child(_label(Loc.field(log_entry, "title"), 15, UITheme.ACCENT))
 		_log_text = _label(Loc.field(log_entry, "text"), 17, Color(0.86, 0.94, 0.96))
 		_log_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		# typed out without re-wrapping: the box keeps its full height, nothing below it jumps
 		_log_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 		lb.add_child(_log_text)
-	_hint = _label("WI_START", 16, Color(1, 1, 1, 0.92))
+	_hint = _label("WI_START", 17, ArkArt.BRIGHT)
+	_hint.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_hint.add_theme_stylebox_override("normal", UITheme.key_box(ArkArt.INK, ArkArt.AQUA, 1, 12))
 	col.add_child(_hint)
 	for n in _fade_nodes:
 		n.modulate.a = 0.0

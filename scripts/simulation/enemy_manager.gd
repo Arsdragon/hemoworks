@@ -37,7 +37,8 @@ const HIT_FLASH := 0.08
 const KNOCK_MAX := 4.0                    # px, cap of the hit recoil
 const KNOCK_RISE := 0.035                 # s, how fast the sprite leans into a recoil
 const KNOCK_FADE := 18.0                  # px/s, how fast a recoil lets go
-const MIN_DRAW_SIZE := 22.0
+const MIN_DRAW_SIZE := 25.0
+const MITE_ART := {"armored": "mite_armor", "swift": "mite_fast", "splitter": "mite_split", "regen": "mite_regen"}
 const LILAC := Color(0.82, 0.72, 1.0)
 const SHADOW_COL := Color(0.17, 0.10, 0.29)
 const HP_BG := Color(0.10, 0.06, 0.16, 0.78)
@@ -64,6 +65,7 @@ class Enemy extends RefCounted:
 	var spikes := 7
 	var drop := 0.0
 	var sprite: Texture2D = null
+	var variant_art := ""
 	var inject := 0
 	var vessel_damage := 0.0
 	var creep := 0.0
@@ -139,6 +141,7 @@ var _tuning := {
 
 func setup(s) -> void:
 	sim = s
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_gc["on"] = OS.get_cmdline_user_args().has("--groundcheck")   # TEMP-E2
 	_rng.randomize()
 	_load_tuning()
@@ -1404,6 +1407,13 @@ func _spleen_bounty(pos: Vector2, fx_pos: Vector2) -> void:
 			return
 
 func _draw_enemy(e, now: float, reduced: bool) -> void:
+	# A saved elite can be restored after spawn. Resolve its matching silhouette
+	# only when the variant changes, keeping all species recognisable.
+	if e.def_id == "spore_mite" and e.elite != e.variant_art:
+		e.variant_art = e.elite
+		var visual := str(MITE_ART.get(e.elite, "spore_mite"))
+		e.sprite = ArkArt.icon(visual)
+		e.flash_tex = _flash_tex_for(visual, e.sprite)
 	var size: float = _draw_size(e)
 	var real_pos: Vector2 = e.pos
 	# emerge: the unit grows out of the wound (ease-out-back) and fades in; alpha only when reduced
@@ -1500,7 +1510,8 @@ func _draw_size(e) -> float:
 			factor = 2.7
 		"boss":
 			factor = 4.6
-	return maxf(MIN_DRAW_SIZE, float(e.radius) * factor)
+	var diameter: float = maxf(MIN_DRAW_SIZE, float(e.radius) * factor)
+	return diameter * (1.28 if e.elite != "" else 1.06)
 
 
 func _draw_spikes(e, now: float, wob: float, reduced: bool, flash_k: float) -> void:
@@ -1573,7 +1584,7 @@ func _flash_tex_for(enemy_id: String, src: Texture2D) -> Texture2D:
 ## A readable halo for elites: steel plates, cyan speed streaks, green buds or a pink pulse.
 func _draw_elite_aura(e, size: float, now: float) -> void:
 	var col: Color = ELITE_COLORS.get(e.elite, Color.WHITE)
-	var r: float = size * 0.66
+	var r: float = size * 0.57
 	match e.elite:
 		"armored":
 			for k in 6:

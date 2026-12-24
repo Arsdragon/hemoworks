@@ -43,6 +43,10 @@ func setup(s) -> void:
 	sim = s
 	cfg = s.level.get("condition", {})
 	id = str(cfg.get("id", ""))
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var flow := preload("res://scripts/view/microcirculation.gd").new()
+	add_child(flow)
+	flow.setup(s, id == "diabetes")
 	_rng.seed = int(s.seed_value) * 31 + 7
 	if id == "":
 		return
@@ -603,10 +607,18 @@ func from_save(d) -> void:
 
 # ------------------------------------------------------------------ drawing (under the organs)
 
+func _detail_sprite(kind: String, center: Vector2, diameter: float, opacity: float = 1.0) -> void:
+	var tex := ArkArt.icon(kind)
+	if tex == null:
+		return
+	var extent := Vector2.ONE * diameter
+	draw_texture_rect(tex, Rect2(center - extent * 0.5, extent), false, Color(Color.WHITE, opacity))
+
+
 func _draw() -> void:
 	if sim == null or id == "":
 		return
-	var now := Time.get_ticks_msec() / 1000.0
+	var now: float = 0.0 if UIMotion.reduced() else sim.time
 	match id:
 		"smoker":
 			_draw_soot()
@@ -642,7 +654,8 @@ func _draw_soot() -> void:
 		for k in 9:
 			var off := Vector2(rng.randf_range(-0.55, 0.55), rng.randf_range(-0.55, 0.55)) * r
 			draw_circle(c + off, r * rng.randf_range(0.25, 0.5), Color(0.2, 0.15, 0.17, 0.08))
-		for k in 40:
+		_detail_sprite("soot", c, r * 1.94, 0.60)
+		for k in 24:
 			var a := rng.randf() * TAU
 			var d := sqrt(rng.randf()) * r * 0.95
 			draw_circle(c + Vector2(cos(a), sin(a)) * d, rng.randf_range(1.0, 2.6), Color(0.16, 0.12, 0.13, 0.35))
@@ -655,7 +668,7 @@ func _draw_mucus(now: float) -> void:
 		var a: float = clampf(life / 6.0, 0.0, 1.0) * clampf((MUCUS_LIFE - life) / 1.5, 0.0, 1.0)
 		var wob: float = 1.0 + 0.04 * sin(now * 1.7 + c.x * 0.01)
 		draw_circle(c, r * wob, Color(0.82, 0.93, 0.55, 0.22 * a))
-		draw_circle(c + Vector2(r * 0.12, r * 0.1), r * 0.7 * wob, Color(0.86, 0.96, 0.62, 0.18 * a))
+		_detail_sprite("mucus", c, 2.14 * r, a * 0.72)
 		draw_arc(c, r * wob, 0.0, TAU, 32, Color(0.7, 0.85, 0.45, 0.4 * a), 2.0, true)
 		draw_circle(c + Vector2(-r * 0.35, -r * 0.4), r * 0.16, Color(1, 1, 0.95, 0.5 * a))
 
@@ -665,10 +678,7 @@ func _draw_plaque() -> void:
 		var p: Vector2 = Grid.cell_center(g.cell_of(int(i)))
 		var h: int = int(i) * 2654435761 % 1000
 		var o1 := Vector2(float(h % 7) - 3.0, float(h % 5) - 2.0)
-		draw_circle(p + o1, 6.5, Color(0.72, 0.58, 0.32, 0.55))
-		draw_circle(p + o1, 5.0, Color(1.0, 0.9, 0.62, 0.95))
-		draw_circle(p - o1 * 0.8 + Vector2(3, 2), 3.6, Color(1.0, 0.93, 0.7, 0.95))
-		draw_circle(p + o1 + Vector2(-1.5, -1.5), 1.6, Color(1, 1, 0.92, 0.9))
+		_detail_sprite("plaque", p + o1, 21.0)
 
 func _draw_clouds(now: float) -> void:
 	for c in clouds:
@@ -683,7 +693,10 @@ func _draw_clouds(now: float) -> void:
 			var a: float = rng.randf() * TAU + now * rng.randf_range(-0.3, 0.3)
 			var d: float = sqrt(rng.randf()) * r * 0.95
 			var p := ctr + Vector2(cos(a), sin(a)) * d
-			draw_circle(p, rng.randf_range(1.2, 2.4), Color(1.0, 0.85, 0.3, 0.55))
+			if k % 3 == 0:
+				_detail_sprite("pollen", p, 13.0, 0.92)
+			else:
+				draw_circle(p, 1.8, Color(1.0, 0.85, 0.3, 0.55))
 
 func _draw_clots(now: float) -> void:
 	var g: Grid = sim.grid
@@ -691,7 +704,5 @@ func _draw_clots(now: float) -> void:
 		var p: Vector2 = Grid.cell_center(g.cell_of(int(i)))
 		var life: float = float(clots[i])
 		var k: float = clampf(life / 6.0, 0.0, 1.0)   # fades as it dissolves
-		draw_circle(p, 9.0, Color(0.35, 0.05, 0.12, 0.85 * k))
-		draw_circle(p + Vector2(-2, -2), 6.0, Color(0.6, 0.12, 0.22, 0.9 * k))
-		draw_circle(p + Vector2(-3, -3), 2.0, Color(1.0, 0.7, 0.75, 0.7 * k))
+		_detail_sprite("clot", p, 25.0, k)
 		draw_arc(p, 11.0 + sin(now * 3.0) * 1.0, 0.0, TAU, 20, Color(1.0, 0.3, 0.4, 0.35 * k), 1.5, true)

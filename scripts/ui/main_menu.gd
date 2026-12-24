@@ -6,7 +6,7 @@ extends Control
 const AUTOSAVE_PATH := "user://autosave.json"
 const BG_SHADER := preload("res://shaders/menu_bg.gdshader")
 const BEAT_BPM := 70.0
-const REDUCED_MOTION_SCALE := 0.2
+const REDUCED_MOTION_SCALE := 0.0
 
 var _bg: ColorRect
 var _bg_mat: ShaderMaterial
@@ -49,7 +49,7 @@ func _ready() -> void:
 		return
 	if _menushot != "":
 		_debug_shot.call_deferred(_menushot, _menupanel)
-	theme = UITheme.get_theme()
+	theme = ArkArt.theme()
 	_build_ui()
 	Audio.play_music("music_menu")
 	if not Loc.language_changed.is_connected(_rebuild_texts):
@@ -83,14 +83,14 @@ func _process(delta: float) -> void:
 			if is_instance_valid(b) and b.is_visible_in_tree():
 				b.queue_redraw()
 	if _art_mat != null:
-		_art_mat.set_shader_parameter("t", Time.get_ticks_msec() / 1000.0)
+		_art_mat.set_shader_parameter("t", _time_s)
 		if _art != null:
 			_art_mat.set_shader_parameter("rect_size", _art.size)
 	if _bg_mat == null:
 		return
 	var motion: float = REDUCED_MOTION_SCALE if bool(Game.settings.get("reduced_motion", false)) else 1.0
 	_time_s += delta * motion
-	_beat_clock += delta * BEAT_BPM / 60.0
+	_beat_clock += delta * BEAT_BPM / 60.0 * motion
 	_bg_mat.set_shader_parameter("time_s", _time_s)
 	_bg_mat.set_shader_parameter("beat_clock", _beat_clock)
 	_bg_mat.set_shader_parameter("viewport_size", get_viewport_rect().size)
@@ -108,33 +108,19 @@ func _build_ui() -> void:
 	_bg.material = _bg_mat
 	add_child(_bg)
 
-	# --- key art on the right, dissolving into the plum backdrop (a different painting each time)
-	var art_path := _pick_menu_art()
+	# Keep the title composition clear behind the navigation column.
+	var art_path := "res://assets/branding/keyart_graded.png"
 	if art_path != "":
 		var art := TextureRect.new()
 		art.texture = load(art_path)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.anchor_left = 0.27
+		art.anchor_left = 0.0
 		art.anchor_right = 1.0
 		art.anchor_bottom = 1.0
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var fade := ShaderMaterial.new()
-		fade.shader = Shader.new()
-		# `reveal` fades the painting in on entry (the shader ignores modulate, so it is a uniform)
-		fade.shader.code = """shader_type canvas_item;
-uniform float t = 0.0;
-uniform float reveal = 1.0;
-uniform vec2 rect_size = vec2(1120.0, 900.0);
-varying vec2 lp;
-void vertex() {
-	lp = VERTEX / rect_size;
-}
-void fragment() {
-	vec4 c = texture(TEXTURE, UV + vec2(sin(t * 0.07) * 0.006, cos(t * 0.05) * 0.004));
-	float a = pow(smoothstep(0.0, 0.26, lp.x), 1.3) * smoothstep(0.0, 0.12, lp.y) * smoothstep(1.0, 0.85, lp.y);
-	COLOR = vec4(c.rgb * (0.92 + 0.08 * sin(t * 1.15)), c.a * a * 0.92 * reveal);
-}"""
+		fade.shader = preload("res://shaders/ark_title.gdshader")
 		art.material = fade
 		_art_mat = fade
 		_art = art
@@ -144,19 +130,21 @@ void fragment() {
 	# 10 keys) still fits the 900 px screen; anchored to the bottom so it can never run off it.
 	_main_col = VBoxContainer.new()
 	_main_col.anchor_bottom = 1.0
-	_main_col.offset_left = 72
-	_main_col.offset_top = 52
-	_main_col.offset_right = 532
-	_main_col.offset_bottom = -20
-	_main_col.add_theme_constant_override("separation", 8)
+	_main_col.offset_left = 76
+	_main_col.offset_top = 30
+	_main_col.offset_right = 494
+	_main_col.offset_bottom = -32
+	_main_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	_main_col.add_theme_constant_override("separation", 9)
 	add_child(_main_col)
 
 	if ResourceLoader.exists("res://assets/branding/logo.png"):
 		var logo := TextureRect.new()
 		logo.texture = load("res://assets/branding/logo.png")
 		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		logo.custom_minimum_size = Vector2(440, 108)
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		logo.custom_minimum_size = Vector2(418, 130)
 		logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_main_col.add_child(logo)
@@ -165,7 +153,7 @@ void fragment() {
 	title.text = "HEMOWORKS"
 	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.add_theme_font_override("font", UITheme.font(800))
+	title.add_theme_font_override("font", ArkArt.font(800))
 	title.add_theme_font_size_override("font_size", 84)
 	title.add_theme_color_override("font_color", UITheme.TEXT)
 	title.add_theme_color_override("font_outline_color", Color(UITheme.PINK, 0.28))
@@ -178,8 +166,11 @@ void fragment() {
 	_subtitle = Label.new()
 	_subtitle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_subtitle.add_theme_font_size_override("font_size", 20)
-	_subtitle.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+	_subtitle.custom_minimum_size.x = 356
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.add_theme_font_override("font", ArkArt.font(550))
+	_subtitle.add_theme_font_size_override("font_size", 21)
+	_subtitle.add_theme_color_override("font_color", Color("#c9e3f2"))
 	_main_col.add_child(_subtitle)
 
 	var best := int(Game.settings.get("best_endless_wave", 0))
@@ -191,7 +182,7 @@ void fragment() {
 		_record.add_theme_color_override("font_color", UITheme.AMBER)
 		_record.text = Loc.t("MENU_RECORD", [best])
 		_main_col.add_child(_record)
-	_main_col.add_child(_spacer(20))
+	_main_col.add_child(_spacer(12))
 
 	# Continue only for a run that can really be resumed (not one that already ended), and it says
 	# what it resumes. It comes first; returning players get New game next, newcomers the tutorial.
@@ -214,7 +205,8 @@ void fragment() {
 	_add_button("MENU_SUPPORT")
 	_add_button("MENU_SETTINGS")
 	_add_button("MENU_CREDITS")
-	_add_button("MENU_QUIT")
+	if not OS.has_feature("web"):
+		_add_button("MENU_QUIT")
 
 	# --- version label, bottom-right
 	_version_label = Label.new()
@@ -237,7 +229,7 @@ void fragment() {
 
 	_dim = ColorRect.new()
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_dim.color = Color(0.05, 0.03, 0.10, 0.6)
+	_dim.color = Color(0.012, 0.024, 0.08, 0.79)
 	_overlay.add_child(_dim)
 
 	_center = CenterContainer.new()
@@ -254,64 +246,38 @@ void fragment() {
 	_rebuild_texts()
 
 
-## Menu paintings: the dedicated ones in assets/branding/menu/ plus a few shared ones. A random one
-## each time the menu opens, never the same as last time.
-const MENU_ART := [
-	"res://assets/branding/keyart_graded.png",
-	"res://assets/branding/splash_victory.png",
-	"res://assets/branding/wards/airlock.png",
-	"res://assets/branding/wards/allergy.png",
-	"res://assets/branding/wards/autoimmune.png",
-	"res://assets/branding/wards/lymph_lagoon.png",
-	"res://assets/branding/wards/thrombosis.png",
-	"res://assets/branding/wards/ark_heart.png",
-]
-
-func _pick_menu_art() -> String:
-	var pool: Array = []
-	var d := DirAccess.open("res://assets/branding/menu")
-	if d != null:
-		for f in d.get_files():
-			var fname := f.trim_suffix(".import").trim_suffix(".remap")
-			var path := "res://assets/branding/menu/" + fname
-			if fname.ends_with(".png") and not pool.has(path) and ResourceLoader.exists(path):
-				pool.append(path)
-	for p in MENU_ART:
-		if ResourceLoader.exists(p):
-			pool.append(p)
-	if pool.is_empty():
-		return ""
-	var last := str(Game.settings.get("last_menu_art", ""))
-	if pool.size() > 1:
-		pool.erase(last)
-	var pick: String = pool.pick_random()
-	if OS.get_cmdline_user_args().is_empty():
-		Game.set_setting("last_menu_art", pick)
-	return pick
-
-
 const CELL_TINT := Color(1.0, 0.42, 0.56)        # UITheme.PINK: a resting cell
-const CELL_TINT_HOT := Color(1.0, 0.62, 0.72)    # hovered: a warmer, lighter membrane
+const CELL_TINT_HOT := ArkArt.AQUA
 
 func _add_button(key: String) -> void:
 	var b := Button.new()
 	b.text = Loc.t(key)
-	b.custom_minimum_size = Vector2(300, 44)
+	b.custom_minimum_size = Vector2(356, 50)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.add_theme_font_override("font", UITheme.font(700))
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_override("font", ArkArt.font(625))
+	b.add_theme_font_size_override("font_size", 23)
 	var seed_v: int = key.hash() % 89
 	# one living cell per key for normal and hover: hover blends its glow and tint (no hard swap);
 	# focus is only an extra teal rim around the same cell
 	var cell := UITheme.organic_box(CELL_TINT, 10, 22.0, 0.0, seed_v) as OrganicBox
-	cell.organelles = 2
+	cell.menu_key = true
+	cell.content_margin_left = 56
+	cell.content_margin_top = 5
+	cell.content_margin_bottom = 5
 	b.add_theme_stylebox_override("normal", cell)
 	b.add_theme_stylebox_override("hover", cell)
 	var pressed := UITheme.organic_box(UITheme.ACCENT, 10, 22.0, 1.0, seed_v) as OrganicBox
-	pressed.organelles = 2
+	pressed.menu_key = true
+	pressed.content_margin_left = 56
+	pressed.content_margin_top = 5
+	pressed.content_margin_bottom = 5
 	b.add_theme_stylebox_override("pressed", pressed)
 	var ring := UITheme.organic_box(UITheme.ACCENT, 10, 22.0, 0.7, seed_v) as OrganicBox
 	ring.outline_only = true
+	ring.content_margin_left = 56
+	ring.content_margin_top = 5
+	ring.content_margin_bottom = 5
 	b.add_theme_stylebox_override("focus", ring)
 	_cells[b] = {"box": cell, "hover": false, "focus": false, "tw": null}
 	b.mouse_entered.connect(func() -> void:
@@ -348,7 +314,7 @@ func _set_cell_state(b: Button, what: String, on: bool) -> void:
 	var st: Dictionary = _cells[b]
 	st[what] = on
 	var cell: OrganicBox = st["box"]
-	var target: float = 1.0 if bool(st["hover"]) else (0.45 if bool(st["focus"]) else 0.0)
+	var target: float = 1.0 if bool(st["hover"]) else (0.92 if bool(st["focus"]) else 0.0)
 	var old_tw: Tween = st["tw"]
 	if old_tw != null and old_tw.is_valid():
 		old_tw.kill()
@@ -711,6 +677,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_settings_changed() -> void:
+	if _art_mat != null:
+		_art_mat.set_shader_parameter("high_contrast", 1.0 if bool(Game.settings.get("high_contrast", false)) else 0.0)
 	if _bg_mat != null:
 		_bg_mat.set_shader_parameter("high_contrast", 1.0 if bool(Game.settings.get("high_contrast", false)) else 0.0)
 	if _tutorial_hint != null:
@@ -810,8 +778,13 @@ func _debug_shot(path: String, panel: String) -> void:
 				ng._on_mode("endless")
 		"achievements":
 			_open_achievements()
-		"codex":
+		"codex", "atlas", "atlas_full":
 			_open_codex()
+			if panel != "codex":
+				await get_tree().process_frame
+				var archive := _center.get_child(0) as CodexPanel
+				if archive != null:
+					archive.open_atlas(0 if panel == "atlas" else 3, 0, panel == "atlas_full")
 		"campaign":
 			_open_campaign_map()
 		"genome":

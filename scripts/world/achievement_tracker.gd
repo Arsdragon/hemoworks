@@ -1,6 +1,6 @@
 extends Node
 ## Achievement tracker (owner: agent "achievements").
-## Watches the simulation for the 12 local achievements. Debug/bot runs (any user args)
+## Watches the simulation for the local achievements. Debug/bot runs (any user args)
 ## still track in memory but never touch user://achievements.json.
 ## Unlocks show a soft toast on a CanvasLayer above the evolution button.
 
@@ -8,9 +8,10 @@ const DATA_PATH := "res://data/achievements.json"
 const SAVE_PATH := "user://achievements.json"
 const CHECK_INTERVAL_MS := 500   # at most two full checks per real second
 
-## The toast medal: a gold StarArt medal with the achievement's own glyph stamped in. `pop` scales
+## The toast medal: the same illustration as the trophy case. `pop` scales
 ## it for the landing; `burst_age` >= 0 draws the sparkle burst around it.
 class AchGlyph extends Control:
+	var award_id := ""
 	var icon: String = "star"
 	var pop := 1.0
 	var alpha := 1.0
@@ -19,13 +20,14 @@ class AchGlyph extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	func _draw() -> void:
 		var c: Vector2 = size * 0.5
 		var r: float = minf(size.x, size.y) * 0.44
 		if r <= 0.0 or alpha <= 0.0:
 			return
-		StarArt.draw_ach_medal(self, c, r * pop, icon, alpha, true)
+		ArkArt.draw_medal(self, award_id, c, r * pop * 1.15, icon, alpha)
 		if burst_age >= 0.0:
 			StarArt.draw_burst(self, c, r, _parts, burst_age, 0.8, 2.1)
 
@@ -471,6 +473,7 @@ func _process(delta: float) -> void:
 			return
 		var next: Dictionary = _toast_queue.pop_front()
 		_toast_id = str(next.get("id", ""))
+		_toast_icon.award_id = str(next.get("id", ""))
 		_toast_icon.icon = str(next.get("icon", "star"))
 		_toast_label.text = str(next.get("name", ""))
 		_toast_holder.visible = true

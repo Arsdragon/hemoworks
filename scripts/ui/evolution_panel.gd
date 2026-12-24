@@ -2,39 +2,10 @@ extends CanvasLayer
 ## Evolution: mutation tree panel (owner: agent "evolution").
 ## 4 branches x 3 tiers of sidegrade mutations bought with genes (1 gene per wave).
 ## Public API: setup(sim), toggle(), open(), close(), var is_open.
-## Bottom-right pill button with a code-drawn DNA glyph and a pulsing gene badge;
+## Select a mutation on its horizontal track and review its trade-off before purchase.
 ## E or the button opens a centered tree panel, Esc closes it. While open the sim pauses.
 
 
-## DNA helix glyph for the corner button, drawn procedurally.
-class DnaGlyph extends Control:
-	var strand_a: Color = UITheme.ACCENT
-	var strand_b: Color = UITheme.PINK
-	var rung: Color = Color(0.98, 0.94, 0.95, 0.4)
-
-	func _draw() -> void:
-		var w: float = size.x
-		var h: float = size.y
-		if w <= 2.0 or h <= 2.0:
-			return
-		var n := 28
-		var pa := PackedVector2Array()
-		var pb := PackedVector2Array()
-		for i in n:
-			var t: float = float(i) / float(n - 1)
-			var s: float = sin(t * TAU * 1.5)
-			pa.append(Vector2(w * 0.5 + s * w * 0.4, t * h))
-			pb.append(Vector2(w * 0.5 - s * w * 0.4, t * h))
-		draw_polyline(pa, strand_a, 2.0, true)
-		draw_polyline(pb, strand_b, 2.0, true)
-		for r in 3:
-			var t2: float = (float(r) + 0.5) / 3.0
-			var s2: float = sin(t2 * TAU * 1.5)
-			var y: float = t2 * h
-			draw_line(Vector2(w * 0.5 + s2 * w * 0.4, y), Vector2(w * 0.5 - s2 * w * 0.4, y), rung, 1.5, true)
-
-
-## Transparent control that lets the panel draw tier connector lines behind the cards.
 class Connectors extends Control:
 	var redraw_cb: Callable
 
@@ -44,8 +15,8 @@ class Connectors extends Control:
 
 
 const DATA_PATH := "res://data/mutations.json"
-const CARD_W := 236.0
-const CARD_H := 138.0
+const CARD_W := 198.0
+const CARD_H := 140.0
 ## Mod keys where a multiplier ABOVE 1.0 helps the player (all others are costs when up).
 const GOOD_WHEN_UP := [
 	"vessel_capacity", "vessel_hp", "heart_output", "heart_range",
@@ -63,7 +34,8 @@ var _branch_color := {}            # branch id -> Color
 
 var _root: Control
 var _btn: Button
-var _dna: DnaGlyph
+var _detail: VBoxContainer
+var _selected := "elastic_vessels"
 var _badge: PanelContainer
 var _badge_label: Label
 var _dim: ColorRect
@@ -73,7 +45,7 @@ var _genes_label: Label
 var _status: Label
 var _lines: Connectors
 var _grid: GridContainer
-var _cards := {}                   # mutation id -> {"card", "cost", "req", "color"}
+var _cards := {}                   # mutation id -> card, cost, colour and highlight state
 
 var _prev_paused := false
 var _clock := 0.0
@@ -104,7 +76,7 @@ func _process(delta: float) -> void:
 		_btn.queue_redraw()   # its membrane breathes
 	if _btn != null:
 		# not over the pause / result card or the support window: those are modal
-		_btn.visible = not bool(sim.ended) and not _hud_blocking()
+		_btn.visible = not is_open and not bool(sim.ended) and not _hud_blocking()
 	_refresh_badge()
 	if is_open and _lines != null:
 		_lines.queue_redraw()
@@ -233,7 +205,7 @@ func _build() -> void:
 	_root.name = "Root"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.theme = UITheme.get_theme()
+	_root.theme = ArkArt.theme()
 	add_child(_root)
 	_build_window()
 	_build_button()
@@ -251,8 +223,8 @@ func _build_button() -> void:
 	_btn.anchor_top = 1.0
 	_btn.anchor_right = 1.0
 	_btn.anchor_bottom = 1.0
-	_btn.offset_left = -210.0
-	_btn.offset_top = -66.0
+	_btn.offset_left = -239.0
+	_btn.offset_top = -79.0
 	_btn.offset_right = -16.0
 	_btn.offset_bottom = -16.0
 	_btn.focus_mode = Control.FOCUS_NONE
@@ -273,15 +245,12 @@ func _build_button() -> void:
 	hb.offset_right = -12.0
 	_btn.add_child(hb)
 
-	_dna = DnaGlyph.new()
-	_dna.custom_minimum_size = Vector2(20, 30)
-	_dna.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_child(_dna)
+	hb.add_child(ArkArt.glyph("dna", 38))
 
 	var lbl := Label.new()
 	lbl.text = Loc.t("EVO_BUTTON")
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.add_theme_font_override("font", UITheme.font(700))
+	lbl.add_theme_font_override("font", ArkArt.font(700))
 	lbl.add_theme_font_size_override("font_size", 17)
 	hb.add_child(lbl)
 
@@ -300,7 +269,7 @@ func _build_button() -> void:
 	_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_badge_label.add_theme_font_override("font", UITheme.font(800))
+	_badge_label.add_theme_font_override("font", ArkArt.font(800))
 	_badge_label.add_theme_font_size_override("font_size", 14)
 	_badge_label.add_theme_color_override("font_color", Color(0.16, 0.07, 0.13))
 	_badge.add_child(_badge_label)
@@ -308,7 +277,7 @@ func _build_button() -> void:
 
 func _build_window() -> void:
 	_dim = ColorRect.new()
-	_dim.color = Color(0.04, 0.02, 0.08, 0.55)
+	_dim.color = Color(0.018, 0.026, 0.088, 0.72)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_dim.visible = false
@@ -336,11 +305,12 @@ func _build_window() -> void:
 	vb.add_child(hb)
 
 	# the shared window title (expands) | genes | the one close key
-	hb.add_child(UITheme.window_title(Loc.t("EVO_TITLE")))
+	hb.add_child(UITheme.window_title(Loc.t("EVO_TITLE"), 34))
+	hb.add_child(ArkArt.glyph("mutagen", 39))
 
 	_genes_label = Label.new()
 	_genes_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_genes_label.add_theme_font_override("font", UITheme.font(700))
+	_genes_label.add_theme_font_override("font", ArkArt.font(700))
 	_genes_label.add_theme_font_size_override("font_size", 19)
 	_genes_label.add_theme_color_override("font_color", UITheme.AMBER)
 	hb.add_child(_genes_label)
@@ -353,11 +323,14 @@ func _build_window() -> void:
 	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(sep)
 
-	# tree area: connector lines behind a 4-column grid of cards
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 21)
+	vb.add_child(body)
+	# Horizontal tracks with links behind the nodes.
 	var area := PanelContainer.new()
 	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	area.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	vb.add_child(area)
+	body.add_child(area)
 
 	_lines = Connectors.new()
 	_lines.redraw_cb = _draw_connectors
@@ -365,13 +338,20 @@ func _build_window() -> void:
 	area.add_child(_lines)
 
 	_grid = GridContainer.new()
-	_grid.columns = maxi(1, _branches.size())
-	_grid.add_theme_constant_override("h_separation", 14)
-	_grid.add_theme_constant_override("v_separation", 10)
+	_grid.columns = 4
+	_grid.add_theme_constant_override("h_separation", 25)
+	_grid.add_theme_constant_override("v_separation", 18)
 	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	area.add_child(_grid)
 	_build_tree()
 
+	var detail_panel := PanelContainer.new()
+	detail_panel.custom_minimum_size = Vector2(425, 0)
+	detail_panel.add_theme_stylebox_override("panel", UITheme.card_box(Color(ArkArt.AQUA, 0.58), 18, 14))
+	body.add_child(detail_panel)
+	_detail = VBoxContainer.new()
+	_detail.add_theme_constant_override("separation", 12)
+	detail_panel.add_child(_detail)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.custom_minimum_size = Vector2(0, 20)
@@ -380,116 +360,70 @@ func _build_window() -> void:
 	vb.add_child(_status)
 
 	var hint := Label.new()
-	hint.text = Loc.t("EVO_HINT")
+	hint.text = Loc.t("EVO_HINT") + "    ·    " + Loc.t("ARK_EVOLUTION_KEYS")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 	hint.add_theme_font_size_override("font_size", 14)
 	vb.add_child(hint)
 
 
+
 func _build_tree() -> void:
-	# row 0: branch headers
-	for b in _branches:
-		var bd: Dictionary = b
-		var bid: String = str(bd.get("id", ""))
+	# Each branch occupies one horizontal track. Its nodes keep their data order.
+	for raw in _branches:
+		var branch: Dictionary = raw
+		var bid := str(branch.get("id", ""))
 		var bc: Color = _branch_color.get(bid, UITheme.ACCENT)
-		var head := Label.new()
-		head.text = Loc.field(bd, "name")
-		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		head.custom_minimum_size = Vector2(CARD_W, 0)
-		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		head.add_theme_font_override("font", UITheme.font(800))
-		head.add_theme_font_size_override("font_size", 18)
-		head.add_theme_color_override("font_color", bc)
-		_grid.add_child(head)
-	# rows 1..3: one card per branch per tier
-	for tier in 3:
-		for b2 in _branches:
-			var bd2: Dictionary = b2
-			var bid2: String = str(bd2.get("id", ""))
-			var ids: Array = _by_branch.get(bid2, [])
-			var mid := ""
-			for cand in ids:
-				if int(_mut(str(cand)).get("tier", 0)) == tier + 1:
-					mid = str(cand)
-					break
-			if mid == "":
-				var filler := Control.new()
-				filler.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				_grid.add_child(filler)
-			else:
-				_grid.add_child(_make_card(mid))
+		var label := Label.new()
+		label.text = Loc.field(branch, "name")
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.custom_minimum_size = Vector2(184, 56)
+		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.add_theme_font_override("font", ArkArt.font(700))
+		label.add_theme_font_size_override("font_size", 18)
+		label.add_theme_color_override("font_color", bc)
+		label.add_theme_stylebox_override("normal", UITheme.kbox(Color(bc, 0.09), 13, Color(bc, 0.52), 1, 5))
+		_grid.add_child(label)
+		var ids: Array = _by_branch.get(bid, [])
+		for tier in 3:
+			if tier >= ids.size():
+				_grid.add_child(Control.new())
+				continue
+			_grid.add_child(_make_card(str(ids[tier])))
 
 
 func _make_card(id: String) -> Button:
 	var d: Dictionary = _mut(id)
-	var bid: String = str(d.get("branch", ""))
+	var bid := str(d.get("branch", ""))
 	var bc: Color = _branch_color.get(bid, UITheme.ACCENT)
-
 	var card := Button.new()
 	card.custom_minimum_size = Vector2(CARD_W, CARD_H)
 	card.focus_mode = Control.FOCUS_NONE
 	card.tooltip_text = Loc.field(d, "desc")
-
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var vb := VBoxContainer.new()
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 4)
-	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vb.offset_left = 10.0
-	vb.offset_top = 8.0
-	vb.offset_right = -10.0
-	vb.offset_bottom = -8.0
+	vb.add_theme_constant_override("separation", 3)
 	card.add_child(vb)
-
-	var name_l := Label.new()
-	name_l.text = Loc.field(d, "name")
-	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vb.offset_left = 6.0
+	vb.offset_right = -6.0
+	vb.add_child(ArkArt.glyph(str(ArkArt.MUTATIONS.get(id, "dna")), 62))
+	var name_l := _caption(Loc.field(d, "name"), 16, bc.lightened(0.45), 650)
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_l.add_theme_font_override("font", UITheme.font(700))
-	name_l.add_theme_font_size_override("font_size", 15)
-	name_l.add_theme_color_override("font_color", bc.lightened(0.25))
 	vb.add_child(name_l)
-
-	var cost_l := Label.new()
-	cost_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cost_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cost_l.add_theme_font_override("font", UITheme.font(700))
-	cost_l.add_theme_font_size_override("font_size", 13)
+	var cost_l := _caption("", 14, UITheme.AMBER, 650)
 	vb.add_child(cost_l)
-
-	var eff_box := VBoxContainer.new()
-	eff_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	eff_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	eff_box.add_theme_constant_override("separation", 2)
-	vb.add_child(eff_box)
-	var eff: Dictionary = d.get("effects", {})
-	for k in eff:
-		var key: String = str(k)
-		var m: float = float(eff[k])
-		var el := Label.new()
-		el.text = Loc.t("MK_" + key.to_upper()) + "  " + _pct(m)
-		el.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		el.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		el.add_theme_font_size_override("font_size", 13)
-		el.add_theme_color_override("font_color", _effect_color(key, m))
-		eff_box.add_child(el)
-
-	var req_l := Label.new()
-	req_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	req_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	req_l.add_theme_font_size_override("font_size", 12)
-	req_l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
-	vb.add_child(req_l)
-
-	card.pressed.connect(_on_card_pressed.bind(id))
+	card.pressed.connect(_select_mutation.bind(id))
 	# one box per card for every state: its colours and halo are set (and tweened) in _paint_card
 	var box := UITheme.sbox(Color(UITheme.BG_LIGHT, 0.85), 12, bc, 2, 6)
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		card.add_theme_stylebox_override(st, box)
 	card.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_cards[id] = {"card": card, "cost": cost_l, "req": req_l, "color": bc, "box": box,
+	_cards[id] = {"card": card, "cost": cost_l, "color": bc, "box": box,
 		"state": "available", "hv": 0.0, "flash": 0.0}
 	card.mouse_entered.connect(_on_card_hover.bind(id, true))
 	card.mouse_exited.connect(_on_card_hover.bind(id, false))
@@ -540,6 +474,11 @@ func _paint_card(id: String) -> void:
 			box.border_color = bc.lerp(bc.lightened(0.25), hv)
 			box.border_w = 2.0
 			halo = 0.7 * hv
+	if id == _selected:
+		box.bg_color = ArkArt.INK.lerp(bc, 0.22)
+		box.border_color = bc.lightened(0.44)
+		box.border_w = 2.5
+		halo = 1.0
 	box.accent = Color(box.border_color, clampf(box.border_color.a * 2.2 + 0.15, 0.35, 0.95))
 	box.halo = halo + float(e["flash"])
 	var card: Button = e["card"]
@@ -587,43 +526,139 @@ func _refresh() -> void:
 	for id in _cards:
 		var sid: String = str(id)
 		var entry: Dictionary = _cards[sid]
-		var card: Button = entry["card"]
 		var cost_l: Label = entry["cost"]
-		var req_l: Label = entry["req"]
 		var d: Dictionary = _mut(sid)
 		var cost: int = int(d.get("cost", 1))
 		var owned: bool = sim.mutations.has(sid)
 		var req_ok := true
-		var req_name := ""
 		for r in d.get("requires", []):
 			if not sim.mutations.has(str(r)):
 				req_ok = false
-				req_name = Loc.field(_mut(str(r)), "name")
 				break
 		if owned:
 			_apply_card_style(sid, "owned")
-			card.disabled = true
 			cost_l.text = Loc.t("EVO_OWNED")
 			cost_l.add_theme_color_override("font_color", UITheme.GOOD)
-			req_l.text = ""
 		elif not req_ok:
 			_apply_card_style(sid, "locked")
-			card.disabled = true
 			cost_l.text = Loc.t("EVO_COST", [cost])
 			cost_l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
-			req_l.text = Loc.t("EVO_REQUIRES", [req_name])
 		else:
 			var afford: bool = int(sim.genes) >= cost
 			_apply_card_style(sid, "available")
-			card.disabled = false
 			cost_l.text = Loc.t("EVO_COST", [cost])
 			var col: Color = UITheme.AMBER if afford else UITheme.BAD
 			cost_l.add_theme_color_override("font_color", col)
-			req_l.text = ""
+	_refresh_detail()
 	if _genes_label != null:
 		_genes_label.text = Loc.t("EVO_GENES", [int(sim.genes)])
 	if _lines != null:
 		_lines.queue_redraw()
+
+
+func _caption(contents: String, fs: int, color: Color, weight: int = 500) -> Label:
+	var caption := Label.new()
+	caption.text = contents
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_override("font", ArkArt.font(weight))
+	caption.add_theme_font_size_override("font_size", fs)
+	caption.add_theme_color_override("font_color", color)
+	return caption
+
+
+func _select_mutation(id: String) -> void:
+	if not is_open or not _cards.has(id):
+		return
+	_selected = id
+	_status.text = ""
+	Audio.play_sfx("hover")
+	for mid in _cards:
+		_paint_card(str(mid))
+	_refresh_detail()
+	UIMotion.refresh(_detail)
+
+
+func _refresh_detail() -> void:
+	if _detail == null or _cards.is_empty():
+		return
+	if not _cards.has(_selected):
+		_selected = str(_cards.keys()[0])
+	for child in _detail.get_children():
+		_detail.remove_child(child)
+		child.queue_free()
+	var data: Dictionary = _mut(_selected)
+	var ink: Color = _cards[_selected]["color"]
+	var tex := ArkArt.icon(str(ArkArt.MUTATIONS.get(_selected, "dna")))
+	var display := ArkArt.Specimen.new(tex, ink, 191)
+	_detail.add_child(display)
+	var heading := _caption(Loc.field(data, "name"), 25, ArkArt.BRIGHT, 750)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail.add_child(heading)
+	var desc := _caption(Loc.field(data, "desc"), 16, UITheme.TEXT_DIM)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail.add_child(desc)
+	var sep := ColorRect.new()
+	sep.color = Color(ink, 0.5)
+	sep.custom_minimum_size.y = 1
+	_detail.add_child(sep)
+	var effects: Dictionary = data.get("effects", {})
+	for effect in effects:
+		var multiplier := float(effects[effect])
+		var txt := _pct(multiplier) + "  " + Loc.t("MK_" + str(effect).to_upper())
+		var metric := _caption(txt, 18, _effect_color(str(effect), multiplier), 700)
+		metric.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_detail.add_child(metric)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_detail.add_child(spacer)
+	var reason: String = sim.can_mutate(_selected)
+	if reason != "" and reason != "E_OWNED":
+		var explain := Loc.t(reason)
+		if reason == "E_REQUIRES":
+			for req in data.get("requires", []):
+				if not sim.mutations.has(req):
+					explain = Loc.t("EVO_REQUIRES", [Loc.field(_mut(str(req)), "name")])
+					break
+		var req_l := _caption(explain, 15, UITheme.WARN, 600)
+		req_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_detail.add_child(req_l)
+	var apply := Button.new()
+	apply.focus_mode = Control.FOCUS_NONE
+	apply.disabled = reason != ""
+	apply.custom_minimum_size.y = 60
+	apply.text = Loc.t("EVO_OWNED") if reason == "E_OWNED" else Loc.t("ARK_APPLY", [int(data.get("cost", 1))])
+	if reason != "E_OWNED":
+		apply.icon = ArkArt.icon("mutagen")
+		apply.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		apply.add_theme_constant_override("icon_max_width", 37)
+	apply.pressed.connect(_on_card_pressed.bind(_selected))
+	ArkArt.primary(apply, 22)
+	_detail.add_child(apply)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_open or _cards.is_empty() or not event is InputEventKey:
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+	if key.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		if sim.can_mutate(_selected) == "":
+			_on_card_pressed(_selected)
+		else:
+			_reject_card(_selected)
+	elif key.keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		var ids := _cards.keys()
+		var index := ids.find(_selected)
+		var x := index % 3
+		var y := floori(index / 3.0)
+		x = posmod(x + int(key.keycode == KEY_RIGHT) - int(key.keycode == KEY_LEFT), 3)
+		y = posmod(y + int(key.keycode == KEY_DOWN) - int(key.keycode == KEY_UP), _branches.size())
+		_select_mutation(str(ids[mini(y * 3 + x, ids.size() - 1)]))
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _refresh_badge() -> void:
@@ -690,8 +725,8 @@ func _draw_connectors(canvas: Control) -> void:
 			var cb: Control = _cards[pb]["card"]
 			if ca == null or cb == null or ca.size.y <= 0.0:
 				continue
-			var p1: Vector2 = inv * (ca.global_position + Vector2(ca.size.x * 0.5, ca.size.y + 1.0))
-			var p2: Vector2 = inv * (cb.global_position + Vector2(cb.size.x * 0.5, -1.0))
+			var p1: Vector2 = inv * (ca.global_position + Vector2(ca.size.x + 1.0, ca.size.y * 0.5))
+			var p2: Vector2 = inv * (cb.global_position + Vector2(-1.0, cb.size.y * 0.5))
 			var parent_owned: bool = sim.mutations.has(pa)
 			var child_owned: bool = sim.mutations.has(pb)
 			var col := Color(bc, 0.2)
@@ -734,7 +769,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_card_pressed(id: String) -> void:
-	if sim == null:
+	if sim == null or not is_open or _selected != id:
 		return
 	var err: String = sim.can_mutate(id)
 	if err != "":

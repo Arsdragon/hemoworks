@@ -1,36 +1,34 @@
 class_name AchievementsPanel
 extends PanelContainer
 ## Achievements browser (owner: agent "achievements").
-## Earned achievements are gold medals with their own stamped glyph, newest first; locked ones are
-## sunken sockets with a small padlock. Cards earned since the gallery was last opened pulse once
+## Earned medals use a full-color illustration, locked medals a muted one with a padlock.
+## Cards earned since the gallery was last opened pulse once
 ## and carry a "NEW" chip. The header shows the progress as a gold bar.
 
 signal closed
 
 const DATA_PATH := "res://data/achievements.json"
 const SAVE_PATH := "user://achievements.json"
-const CARD_H := 96.0          # every card the same height, so the list scrolls in whole rows
+const CARD_H := 114.0          # every card the same height, so the list scrolls in whole rows
 const CARD_SEP := 12
-const ROWS_VISIBLE := 4
+const ROWS_VISIBLE := 5
 
 
-## The medal of one card (StarArt): gold with the glyph when earned, a socket and a lock when not.
 class AchIcon extends Control:
+	var award_id := ""
 	var icon_kind: String = "star"
 	var unlocked := false
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	func _draw() -> void:
 		if size.x <= 1.0 or size.y <= 1.0:
 			return
 		var c: Vector2 = size * 0.5
-		var r: float = minf(size.x, size.y) * 0.42
-		if unlocked:
-			StarArt.draw_ach_medal(self, c, r, icon_kind, 1.0, true)
-		else:
-			StarArt.draw_ach_locked(self, c, r, icon_kind, 1.0)
+		var r: float = minf(size.x, size.y) * 0.51
+		ArkArt.draw_medal(self, award_id, c, r, icon_kind, 1.0, unlocked)
 
 
 ## The header progress: a thin gold bar with a sparkle riding its end.
@@ -83,7 +81,7 @@ var _cards_built_once := false
 
 func _ready() -> void:
 	theme = UITheme.get_theme()
-	custom_minimum_size = Vector2(860, 0)
+	custom_minimum_size = Vector2(1150, 0)
 	_seen_at = int(Game.settings.get("ach_seen_at", 0))
 	_load_data()
 	_build()
@@ -160,7 +158,7 @@ func _build() -> void:
 	vb.add_child(header)
 
 	_title = Label.new()
-	_title.add_theme_font_override("font", UITheme.font(800))
+	_title.add_theme_font_override("font", ArkArt.font(800))
 	_title.add_theme_font_size_override("font_size", 28)
 	_title.add_theme_color_override("font_color", UITheme.ACCENT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -173,7 +171,7 @@ func _build() -> void:
 	header.add_child(_bar)
 
 	_progress = Label.new()
-	_progress.add_theme_font_override("font", UITheme.font(700))
+	_progress.add_theme_font_override("font", ArkArt.font(700))
 	_progress.add_theme_font_size_override("font_size", 20)
 	_progress.add_theme_color_override("font_color", UITheme.AMBER)
 	_progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -258,7 +256,7 @@ func _make_card(id: String, def: Dictionary) -> PanelContainer:
 		box.accent = UITheme.AMBER
 		box.top_line = 1.5
 	else:
-		box = UITheme.sbox(Color(0.035, 0.04, 0.06, 0.8), 12, Color(UITheme.BORDER, 0.18), 1, 10)
+		box = UITheme.sbox(Color("#0b192f"), 12, Color(UITheme.BORDER, 0.18), 1, 10)
 		box.brackets = false
 		box.glare = false
 	card.add_theme_stylebox_override("panel", box)
@@ -268,9 +266,10 @@ func _make_card(id: String, def: Dictionary) -> PanelContainer:
 	card.add_child(hb)
 
 	var icon := AchIcon.new()
+	icon.award_id = id
 	icon.icon_kind = StarArt.ach_icon(id, str(def.get("icon", "star")))
 	icon.unlocked = unlocked
-	icon.custom_minimum_size = Vector2(56, 56)
+	icon.custom_minimum_size = Vector2(86, 86)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(icon)
 
@@ -287,15 +286,15 @@ func _make_card(id: String, def: Dictionary) -> PanelContainer:
 	name_l.text = Loc.field(def, "name")
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_l.add_theme_font_override("font", UITheme.font(700))
-	name_l.add_theme_font_size_override("font_size", 16)
-	name_l.add_theme_color_override("font_color", UITheme.TEXT if unlocked else Color(UITheme.TEXT_DIM, 0.85))
+	name_l.add_theme_font_override("font", ArkArt.font(700))
+	name_l.add_theme_font_size_override("font_size", 19)
+	name_l.add_theme_color_override("font_color", UITheme.TEXT if unlocked else Color("#cee2fb"))
 	name_row.add_child(name_l)
 	if fresh:
 		var chip := Label.new()
 		chip.text = Loc.t("HUDP_ACH_NEW")
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		chip.add_theme_font_override("font", UITheme.font(800))
+		chip.add_theme_font_override("font", ArkArt.font(800))
 		chip.add_theme_font_size_override("font_size", 11)
 		chip.add_theme_color_override("font_color", Color(0.12, 0.06, 0.01))
 		var cb := UITheme.kbox(UITheme.AMBER, 8, UITheme.AMBER.lightened(0.3), 1, 2)
@@ -307,18 +306,18 @@ func _make_card(id: String, def: Dictionary) -> PanelContainer:
 	var desc_l := Label.new()
 	desc_l.text = Loc.field(def, "desc")
 	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_l.add_theme_font_size_override("font_size", 13)
-	desc_l.add_theme_color_override("font_color", UITheme.TEXT_DIM if unlocked else Color(UITheme.TEXT_DIM, 0.7))
+	desc_l.add_theme_font_size_override("font_size", 15)
+	desc_l.add_theme_color_override("font_color", UITheme.TEXT_DIM if unlocked else Color("#a3b9d4"))
 	vb.add_child(desc_l)
 
 	var state_l := Label.new()
-	state_l.add_theme_font_size_override("font_size", 12)
+	state_l.add_theme_font_size_override("font_size", 13)
 	if unlocked:
 		state_l.text = Loc.t("ACH_UNLOCKED_ON", [_format_date(ts)])
 		state_l.add_theme_color_override("font_color", Color(UITheme.AMBER, 0.9))
 	else:
 		state_l.text = Loc.t("ACH_LOCKED")
-		state_l.add_theme_color_override("font_color", Color(UITheme.TEXT_DIM, 0.6))
+		state_l.add_theme_color_override("font_color", Color("#8299ba"))
 	vb.add_child(state_l)
 
 	if fresh:

@@ -1,0 +1,575 @@
+[
+	{
+		"name_ru": "Путешествие Носителя",
+		"name_en": "Voyage of the Host",
+		"icon": "host",
+		"plates": [
+			{
+				"path": "res://assets/branding/menu/menu_01.png",
+				"name_ru": "Девятьсот лет в пути",
+				"name_en": "Nine Centuries in Transit"
+			},
+			{
+				"path": "res://assets/branding/menu/menu_02.png",
+				"name_ru": "Первый удар",
+				"name_en": "First Beat"
+			},
+			{
+				"path": "res://assets/art/atlas/003.webp",
+				"name_ru": "Носитель в трёх ракурсах",
+				"name_en": "The Host from Three Angles"
+			},
+			{
+				"path": "res://assets/art/atlas/004.webp",
+				"name_ru": "Симбионт",
+				"name_en": "The Symbiont"
+			},
+			{
+				"path": "res://assets/art/atlas/005.webp",
+				"name_ru": "Как плывёт ковчег",
+				"name_en": "The Rhythm of the Fins"
+			},
+			{
+				"path": "res://assets/art/atlas/006.webp",
+				"name_ru": "Роща на хребте",
+				"name_en": "A Grove on Its Back"
+			},
+			{
+				"path": "res://assets/art/atlas/007.webp",
+				"name_ru": "Под оболочкой",
+				"name_en": "Beneath the Shell"
+			},
+			{
+				"path": "res://assets/art/atlas/008.webp",
+				"name_ru": "За ударом сердца",
+				"name_en": "Beyond the Pulse"
+			},
+			{
+				"path": "res://assets/art/atlas/009.webp",
+				"name_ru": "Первый контакт",
+				"name_en": "First Contact"
+			},
+			{
+				"path": "res://assets/art/atlas/039.webp",
+				"name_ru": "Один на орбите · панорама",
+				"name_en": "Alone in Orbit"
+			}
+		]
+	},
+	{
+		"name_ru": "Жизнь на борту",
+		"name_en": "Life on Board",
+		"icon": "symbiont",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/027.webp",
+				"name_ru": "Старый шлюз",
+				"name_en": "The Old Airlock"
+			},
+			{
+				"path": "res://assets/branding/menu/menu_03.png",
+				"name_ru": "Оранжерея экипажа",
+				"name_en": "The Greenhouse"
+			},
+			{
+				"path": "res://assets/art/atlas/029.webp",
+				"name_ru": "Дежурное кресло",
+				"name_en": "On Watch"
+			},
+			{
+				"path": "res://assets/art/atlas/030.webp",
+				"name_ru": "Варочный зал",
+				"name_en": "The Reactor Hall"
+			},
+			{
+				"path": "res://assets/art/atlas/031.webp",
+				"name_ru": "За южным клапаном",
+				"name_en": "Beyond the Southern Valve"
+			},
+			{
+				"path": "res://assets/art/atlas/032.webp",
+				"name_ru": "Взгляд из панциря",
+				"name_en": "Through a Mite’s Eyes"
+			},
+			{
+				"path": "res://assets/art/atlas/033.webp",
+				"name_ru": "Планета по ошибке",
+				"name_en": "A Planet by Mistake"
+			},
+			{
+				"path": "res://assets/branding/menu/menu_04.png",
+				"name_ru": "Колыбель Матери",
+				"name_en": "The Mother’s Nursery"
+			},
+			{
+				"path": "res://assets/art/atlas/035.webp",
+				"name_ru": "Последний такт",
+				"name_en": "Final Movement"
+			},
+			{
+				"path": "res://assets/branding/menu/menu_06.png",
+				"name_ru": "Первая волна океана",
+				"name_en": "The First Tide"
+			}
+		]
+	},
+	{
+		"name_ru": "Отсеки кампании",
+		"name_en": "Campaign Wards",
+		"icon": "breach",
+		"plates": [
+			{
+				"path": "res://assets/branding/wards/airlock.png",
+				"name_ru": "Простуда",
+				"name_en": "Common Cold"
+			},
+			{
+				"path": "res://assets/branding/wards/lymph_lagoon.png",
+				"name_ru": "Бактериемия",
+				"name_en": "Bacteremia"
+			},
+			{
+				"path": "res://assets/branding/wards/chem_works.png",
+				"name_ru": "Отравление",
+				"name_en": "Poisoning"
+			},
+			{
+				"path": "res://assets/branding/wards/thin_air.png",
+				"name_ru": "Лёгкие курильщика",
+				"name_en": "Smoker's Lungs"
+			},
+			{
+				"path": "res://assets/branding/wards/phage_nest.png",
+				"name_ru": "Диабет",
+				"name_en": "Diabetes"
+			},
+			{
+				"path": "res://assets/branding/wards/drill_core.png",
+				"name_ru": "Атеросклероз",
+				"name_en": "Atherosclerosis"
+			},
+			{
+				"path": "res://assets/branding/wards/ark_heart.png",
+				"name_ru": "Аритмия",
+				"name_en": "Arrhythmia"
+			},
+			{
+				"path": "res://assets/branding/wards/allergy.png",
+				"name_ru": "Аллергия",
+				"name_en": "Allergy"
+			},
+			{
+				"path": "res://assets/branding/wards/thrombosis.png",
+				"name_ru": "Тромбоз",
+				"name_en": "Thrombosis"
+			},
+			{
+				"path": "res://assets/branding/wards/tumor.png",
+				"name_ru": "Опухоль",
+				"name_en": "Tumor"
+			},
+			{
+				"path": "res://assets/branding/wards/autoimmune.png",
+				"name_ru": "Аутоиммунный бунт",
+				"name_en": "Autoimmune Revolt"
+			}
+		]
+	},
+	{
+		"name_ru": "Сердце и органы",
+		"name_en": "Heart and Organs",
+		"icon": "heart",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/043.webp",
+				"name_ru": "Сердце · варианты свечения",
+				"name_en": "Heart · Pulse Variants"
+			},
+			{
+				"path": "res://assets/art/atlas/044.webp",
+				"name_ru": "Лёгкое · развитие",
+				"name_en": "Lung"
+			},
+			{
+				"path": "res://assets/art/atlas/045.webp",
+				"name_ru": "Кишечник · развитие",
+				"name_en": "Gut"
+			},
+			{
+				"path": "res://assets/art/atlas/046.webp",
+				"name_ru": "Печень · развитие",
+				"name_en": "Liver"
+			},
+			{
+				"path": "res://assets/art/atlas/047.webp",
+				"name_ru": "Мембрана · развитие",
+				"name_en": "Membrane"
+			},
+			{
+				"path": "res://assets/art/atlas/048.webp",
+				"name_ru": "Тучная клетка · развитие",
+				"name_en": "Mast Cell"
+			},
+			{
+				"path": "res://assets/art/atlas/049.webp",
+				"name_ru": "Железа антител · развитие",
+				"name_en": "Antibody Gland"
+			},
+			{
+				"path": "res://assets/art/atlas/050.webp",
+				"name_ru": "Лимфоузел · развитие",
+				"name_en": "Lymph Node"
+			},
+			{
+				"path": "res://assets/art/atlas/051.webp",
+				"name_ru": "Нервный узел · развитие",
+				"name_en": "Nerve Node"
+			},
+			{
+				"path": "res://assets/art/atlas/052.webp",
+				"name_ru": "Стволовая клетка · развитие",
+				"name_en": "Stem Cell"
+			},
+			{
+				"path": "res://assets/art/atlas/053.webp",
+				"name_ru": "Насосный узел · развитие",
+				"name_en": "Pump"
+			},
+			{
+				"path": "res://assets/art/atlas/054.webp",
+				"name_ru": "Макрофаг · развитие",
+				"name_en": "Macrophage"
+			},
+			{
+				"path": "res://assets/art/atlas/055.webp",
+				"name_ru": "Комплемент · развитие",
+				"name_en": "Complement"
+			},
+			{
+				"path": "res://assets/art/atlas/056.webp",
+				"name_ru": "Селезёнка · развитие",
+				"name_en": "Spleen"
+			},
+			{
+				"path": "res://assets/art/atlas/057.webp",
+				"name_ru": "NK-клетка · развитие",
+				"name_en": "NK Cell"
+			}
+		]
+	},
+	{
+		"name_ru": "Противники",
+		"name_en": "Threats",
+		"icon": "spore_mite",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/058.webp",
+				"name_ru": "Споровый клещ",
+				"name_en": "Spore Mite"
+			},
+			{
+				"path": "res://assets/art/atlas/059.webp",
+				"name_ru": "Бурильщик",
+				"name_en": "Driller"
+			},
+			{
+				"path": "res://assets/art/atlas/060.webp",
+				"name_ru": "Фаг",
+				"name_en": "Phage"
+			},
+			{
+				"path": "res://assets/art/atlas/061.webp",
+				"name_ru": "Споровая Мать",
+				"name_en": "Spore Mother"
+			},
+			{
+				"path": "res://assets/art/atlas/062.webp",
+				"name_ru": "Споровый мешок",
+				"name_en": "Spore Sac"
+			},
+			{
+				"path": "res://assets/art/atlas/063.webp",
+				"name_ru": "Опухоль",
+				"name_en": "Tumour"
+			},
+			{
+				"path": "res://assets/art/atlas/146.webp",
+				"name_ru": "Броня",
+				"name_en": "Armour"
+			},
+			{
+				"path": "res://assets/art/atlas/147.webp",
+				"name_ru": "Скорость",
+				"name_en": "Swift"
+			},
+			{
+				"path": "res://assets/art/atlas/148.webp",
+				"name_ru": "Деление",
+				"name_en": "Splitter"
+			},
+			{
+				"path": "res://assets/art/atlas/149.webp",
+				"name_ru": "Регенерация",
+				"name_en": "Regeneration"
+			}
+		]
+	},
+	{
+		"name_ru": "Кровообращение",
+		"name_en": "Circulation",
+		"icon": "rbc",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/075.webp",
+				"name_ru": "Сосуд",
+				"name_en": "Vessel"
+			},
+			{
+				"path": "res://assets/art/atlas/076.webp",
+				"name_ru": "Артерия",
+				"name_en": "Artery"
+			},
+			{
+				"path": "res://assets/art/atlas/077.webp",
+				"name_ru": "Клапан",
+				"name_en": "Valve"
+			},
+			{
+				"path": "res://assets/art/atlas/078.webp",
+				"name_ru": "Разрыв линии",
+				"name_en": "Rupture"
+			},
+			{
+				"path": "res://assets/art/atlas/079.webp",
+				"name_ru": "Второе сердце",
+				"name_en": "Second Heart"
+			},
+			{
+				"path": "res://assets/art/atlas/080.webp",
+				"name_ru": "Корни и соединения",
+				"name_en": "Connections"
+			},
+			{
+				"path": "res://assets/art/atlas/081.webp",
+				"name_ru": "Патоген в кровотоке",
+				"name_en": "Pathogen in the Bloodstream"
+			},
+			{
+				"path": "res://assets/art/atlas/082.webp",
+				"name_ru": "Промывание органа",
+				"name_en": "Flushing an Organ"
+			}
+		]
+	},
+	{
+		"name_ru": "Ткани и поражения",
+		"name_en": "Tissue and Disease",
+		"icon": "pollen",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/083.webp",
+				"name_ru": "Лёгочный риф",
+				"name_en": "Pulmonary Reef"
+			},
+			{
+				"path": "res://assets/art/atlas/084.webp",
+				"name_ru": "Мятная лагуна",
+				"name_en": "Mint Lagoon"
+			},
+			{
+				"path": "res://assets/art/atlas/085.webp",
+				"name_ru": "Персиковые дюны",
+				"name_en": "Peach Dunes"
+			},
+			{
+				"path": "res://assets/art/atlas/086.webp",
+				"name_ru": "Ткань под сажей",
+				"name_en": "Soot Deposits"
+			},
+			{
+				"path": "res://assets/art/atlas/087.webp",
+				"name_ru": "Сахарная ткань",
+				"name_en": "Sugared Tissue"
+			},
+			{
+				"path": "res://assets/art/atlas/088.webp",
+				"name_ru": "Край живой ткани",
+				"name_en": "The Living Edge"
+			},
+			{
+				"path": "res://assets/art/atlas/154.webp",
+				"name_ru": "Слизь и пыльца",
+				"name_en": "Mucus and Pollen"
+			},
+			{
+				"path": "res://assets/art/atlas/155.webp",
+				"name_ru": "Бляшка и тромб",
+				"name_en": "Plaques and Clots"
+			},
+			{
+				"path": "res://assets/art/atlas/156.webp",
+				"name_ru": "Как расползается плесень",
+				"name_en": "Advancing Mould"
+			},
+			{
+				"path": "res://assets/art/atlas/157.webp",
+				"name_ru": "Янтарные залежи",
+				"name_en": "Amber Deposits"
+			},
+			{
+				"path": "res://assets/art/atlas/158.webp",
+				"name_ru": "Токсичный выброс",
+				"name_en": "Toxic Discharge"
+			},
+			{
+				"path": "res://assets/art/atlas/159.webp",
+				"name_ru": "Сажа и сахар",
+				"name_en": "Soot and Sugar"
+			}
+		]
+	},
+	{
+		"name_ru": "Защитные реакции",
+		"name_en": "Immune Response",
+		"icon": "antibody",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/098.webp",
+				"name_ru": "Гистаминовая волна",
+				"name_en": "Histamine Wave"
+			},
+			{
+				"path": "res://assets/art/atlas/099.webp",
+				"name_ru": "Погоня за фагом",
+				"name_en": "Chasing a Phage"
+			},
+			{
+				"path": "res://assets/art/atlas/100.webp",
+				"name_ru": "Разряд гранзимов",
+				"name_en": "Granzyme Burst"
+			},
+			{
+				"path": "res://assets/art/atlas/101.webp",
+				"name_ru": "Лихорадка",
+				"name_en": "Fever"
+			},
+			{
+				"path": "res://assets/art/atlas/102.webp",
+				"name_ru": "Антибиотик",
+				"name_en": "Antibiotic"
+			},
+			{
+				"path": "res://assets/art/atlas/103.webp",
+				"name_ru": "Поглощение",
+				"name_en": "Engulfment"
+			},
+			{
+				"path": "res://assets/art/atlas/104.webp",
+				"name_ru": "Облако комплемента",
+				"name_en": "Complement Cloud"
+			},
+			{
+				"path": "res://assets/art/atlas/160.webp",
+				"name_ru": "Живая заплатка",
+				"name_en": "A Living Patch"
+			},
+			{
+				"path": "res://assets/art/atlas/161.webp",
+				"name_ru": "Цепь импульсов",
+				"name_en": "Relay of Impulses"
+			},
+			{
+				"path": "res://assets/art/atlas/162.webp",
+				"name_ru": "Ловчая сеть",
+				"name_en": "The Catching Net"
+			},
+			{
+				"path": "res://assets/art/atlas/163.webp",
+				"name_ru": "Вторая жизнь",
+				"name_en": "A Second Life"
+			},
+			{
+				"path": "res://assets/art/atlas/164.webp",
+				"name_ru": "Сомкнуть брешь",
+				"name_en": "Seal the Breach"
+			},
+			{
+				"path": "res://assets/art/atlas/165.webp",
+				"name_ru": "Потеря органа",
+				"name_en": "Losing an Organ"
+			},
+			{
+				"path": "res://assets/art/atlas/166.webp",
+				"name_ru": "Рождение железы",
+				"name_en": "Birth of a Gland"
+			},
+			{
+				"path": "res://assets/art/atlas/167.webp",
+				"name_ru": "Смена цели",
+				"name_en": "A New Target"
+			}
+		]
+	},
+	{
+		"name_ru": "Журнал симбионта",
+		"name_en": "Symbiont Log",
+		"icon": "dna",
+		"plates": [
+			{
+				"path": "res://assets/art/wave_01.webp",
+				"name_ru": "У самого сердца",
+				"name_en": "Close to the Heart"
+			},
+			{
+				"path": "res://assets/art/wave_04.webp",
+				"name_ru": "Ныряльщики",
+				"name_en": "The Divers"
+			},
+			{
+				"path": "res://assets/art/wave_06.webp",
+				"name_ru": "Сон Носителя",
+				"name_en": "The Host’s Dream"
+			},
+			{
+				"path": "res://assets/art/wave_08.webp",
+				"name_ru": "Под корнями",
+				"name_en": "Beneath the Roots"
+			},
+			{
+				"path": "res://assets/art/wave_10.webp",
+				"name_ru": "Не дай ей дойти до сердца",
+				"name_en": "Keep Her Away from the Heart"
+			},
+			{
+				"path": "res://assets/art/wave_12.webp",
+				"name_ru": "Южная ветка",
+				"name_en": "The Southern Branch"
+			},
+			{
+				"path": "res://assets/art/wave_15.webp",
+				"name_ru": "Чужой мир",
+				"name_en": "An Alien World"
+			},
+			{
+				"path": "res://assets/art/wave_18.webp",
+				"name_ru": "«Мы долетим?»",
+				"name_en": "Will We Make It?"
+			},
+			{
+				"path": "res://assets/art/wave_20.webp",
+				"name_ru": "Она вернулась",
+				"name_en": "She Has Returned"
+			},
+			{
+				"path": "res://assets/branding/splash_victory.png",
+				"name_ru": "Тишина после боя",
+				"name_en": "Quiet After Battle"
+			},
+			{
+				"path": "res://assets/branding/splash_defeat.png",
+				"name_ru": "Прости себя за клапаны",
+				"name_en": "Forgive Yourself for the Valves"
+			}
+		]
+	}
+]

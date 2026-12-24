@@ -8,43 +8,15 @@ extends PanelContainer
 
 signal closed
 
-const ORGAN_DIR := "res://assets/sprites/organs/"
+const SPECIMENS := {
+	"strong_heart": "heart", "wide_vessels": "artery", "reserves": "biomass",
+	"mighty_pulse": "pump", "legacy": "heart_seal", "sharp_granules": "mast_cell",
+	"thick_tissue": "membrane", "fast_reflex": "nerve_node", "keen_sense": "antibody",
+	"maturity": "stem_cell", "sweet_blood": "glucose", "recycling": "liver",
+	"lymph_flow": "lymph_node", "early_evolution": "mutagen", "quick_fever": "fever",
+}
 
-
-## Small DNA helix drawn in code (DNA counter).
-class DnaGlyph extends Control:
-	var tint: Color = UITheme.ACCENT
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		if size.x <= 2.0 or size.y <= 2.0:
-			return
-		var c: Vector2 = size * 0.5
-		var r: float = minf(size.x, size.y) * 0.40
-		var pa := PackedVector2Array()
-		var pb := PackedVector2Array()
-		var n := 16
-		for i in n:
-			var t: float = float(i) / float(n - 1)
-			var s: float = sin(t * TAU * 1.3)
-			var y: float = c.y - r + t * r * 2.0
-			pa.append(Vector2(c.x + s * r * 0.55, y))
-			pb.append(Vector2(c.x - s * r * 0.55, y))
-		draw_polyline(pa, tint, 2.0, true)
-		draw_polyline(pb, tint.lightened(0.2), 2.0, true)
-		for k in 3:
-			var t2: float = (float(k) + 0.5) / 3.0
-			var s2: float = sin(t2 * TAU * 1.3)
-			var y2: float = c.y - r + t2 * r * 2.0
-			draw_line(Vector2(c.x + s2 * r * 0.55, y2), Vector2(c.x - s2 * r * 0.55, y2),
-				Color(tint, 0.55), 1.4, true)
-
-
-## The tree: branch columns, requirement links and round gene nodes.
 class GenomeTree extends Control:
-	const ORGAN_DIR := "res://assets/sprites/organs/"
 	const BRANCH_GLYPHS := {
 		"heart": "heart",
 		"defense": "shield",
@@ -63,18 +35,18 @@ class GenomeTree extends Control:
 	var link_fill: Dictionary = {}
 
 	var _font: Font = null
-	var _tex_cache: Dictionary = {}
 	## "name|width" -> Vector2(font size, name block height)
 	var _fit_cache: Dictionary = {}
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		clip_contents = true
-		_font = UITheme.font(700)
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_font = ArkArt.font(700)
 		resized.connect(queue_redraw)
 
 	func _process(delta: float) -> void:
-		var motion: float = 0.30 if bool(Game.settings.get("reduced_motion", false)) else 1.0
+		var motion: float = 0.0 if bool(Game.settings.get("reduced_motion", false)) else 1.0
 		phase = fmod(phase + delta * motion, 100.0)
 		if not flash.is_empty():
 			for k in flash.keys():
@@ -92,7 +64,7 @@ class GenomeTree extends Control:
 		return size.x / float(_cols())
 
 	func _node_r() -> float:
-		return clampf(_col_width() * 0.13, 20.0, 27.0)
+		return clampf(_col_width() * 0.136, 21.0, 34.0)
 
 	## Genes of the same branch and tier share a row: x = index in that row, y = row size.
 	func _slot(id: String) -> Vector2i:
@@ -139,19 +111,6 @@ class GenomeTree extends Control:
 	func _branch_glyph(bid: String) -> String:
 		return str(BRANCH_GLYPHS.get(bid, "cell"))
 
-	func _organ_texture(organ_id: String) -> Texture2D:
-		if _tex_cache.has(organ_id):
-			var cached = _tex_cache[organ_id]
-			return cached as Texture2D
-		var path := ORGAN_DIR + organ_id + ".png"
-		var tex: Texture2D = null
-		if ResourceLoader.exists(path):
-			var res = load(path)
-			if res is Texture2D:
-				tex = res as Texture2D
-		_tex_cache[organ_id] = tex
-		return tex
-
 	func _draw() -> void:
 		if size.x < 60.0 or size.y < 60.0:
 			return
@@ -168,14 +127,13 @@ class GenomeTree extends Control:
 			var bid := str(bd.get("id", ""))
 			var col: Color = _branch_color(bid)
 			var cx: float = col_w * (float(i) + 0.5)
-			draw_circle(Vector2(col_w * float(i) + 14.0, 26.0), 4.0, col)
-			draw_string(_font, Vector2(col_w * float(i) + 24.0, 31.0), Loc.field(bd, "name"),
-				HORIZONTAL_ALIGNMENT_LEFT, col_w - 26.0, 13, Color(col, 0.95))
+			draw_string(_font, Vector2(cx - col_w * 0.5 + 9.0, 28.0), Loc.field(bd, "name"),
+				HORIZONTAL_ALIGNMENT_CENTER, col_w - 18.0, 18, col)
 			var band := Rect2(col_w * float(i) + 6.0, 42.0, col_w - 12.0, size.y - 54.0)
-			var bs := UITheme.screen_box(Color(col, 0.05), Color(col, 0.16), 0, 0.0, 10.0)
+			var bs := UITheme.screen_box(Color(col, 0.085), Color(col, 0.58), 0, 0.0, 13.0)
 			bs.solid = false   # a faint tint over the window, not a card
 			bs.glare = false
-			bs.brackets = false
+			bs.brackets = true
 			bs.top_line = 2.0
 			bs.accent = Color(col, 0.7)
 			draw_style_box(bs, band)
@@ -300,7 +258,7 @@ class GenomeTree extends Control:
 				draw_polyline(pts, Color(col, 0.50 + 0.18 * breath), 2.0, true)
 			_:
 				draw_polyline(pts, Color(0.36, 0.33, 0.46, 0.30), 3.6, true)
-				draw_polyline(pts, Color(0.62, 0.58, 0.72, 0.20), 1.2, true)
+				draw_polyline(pts, Color(col, 0.50), 1.55, true)
 
 	## One blood pulse: a short stretch of the vessel around fraction `t`, brightest in the middle
 	## and fading to nothing at both ends. It grows out of the parent's root and sinks into the child.
@@ -413,12 +371,12 @@ class GenomeTree extends Control:
 		var unlock := str(nd.get("unlock", ""))
 		var glyph_alpha: float = 1.0
 		if locked:
-			glyph_alpha = 0.42
+			glyph_alpha = 0.67
 		elif no_dna:
 			glyph_alpha = 0.80
-		var tex: Texture2D = _organ_texture(unlock) if unlock != "" else null
+		var tex: Texture2D = ArkArt.icon(str(SPECIMENS.get(id, unlock)))
 		if tex != null:
-			var side: float = r * 1.30
+			var side: float = r * 1.57
 			draw_texture_rect(tex, Rect2(c - Vector2.ONE * side * 0.5, Vector2.ONE * side),
 				false, Color(1.0, 1.0, 1.0, glyph_alpha))
 		else:
@@ -444,13 +402,13 @@ class GenomeTree extends Control:
 		if owned:
 			cost_col = Color(UITheme.GOOD, 0.85)
 		elif locked:
-			cost_col = Color(UITheme.TEXT_DIM, 0.55)
+			cost_col = Color(UITheme.TEXT_DIM, 0.77)
 		elif no_dna:
 			cost_col = UITheme.BAD
 		var slot_w: float = _slot_width(id)
 		var name_col: Color = Color(UITheme.TEXT, 0.95)
 		if locked:
-			name_col = Color(UITheme.TEXT_DIM, 0.62)
+			name_col = Color(UITheme.TEXT_DIM, 0.84)
 		var label := Loc.field(nd, "name")
 		# the caption does not move when the disc swells on hover, and it is never cut
 		var ly: float = _caption_top(id)
@@ -686,7 +644,7 @@ class GeneIcon extends GenomeTree:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_font = UITheme.font(700)
+		_font = ArkArt.font(700)
 
 	func _process(_delta: float) -> void:
 		pass
@@ -719,6 +677,7 @@ class GeneIcon extends GenomeTree:
 var _tree: GenomeTree
 var _detail_box: VBoxContainer
 var _detail_scroll: ScrollContainer
+var _action: VBoxContainer
 var _title: Label
 var _dna_label: Label
 var _hint: Label
@@ -761,8 +720,8 @@ func _build() -> void:
 		MonitorBox.animate(self)
 	var vp: Vector2 = get_viewport_rect().size
 	custom_minimum_size = Vector2(
-		clampf(vp.x * 0.755, 900.0, 1200.0),
-		clampf(vp.y * 0.845, 560.0, 760.0))
+		clampf(vp.x * 0.907, 1040.0, 1480.0),
+		clampf(vp.y * 0.912, 720.0, 875.0))
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 22)
@@ -811,7 +770,9 @@ func _build_header() -> HBoxContainer:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 
-	_title = UITheme.window_title("")
+	_title = UITheme.window_title("", 34)
+	_title.add_theme_font_override("font", ArkArt.font(740))
+	_title.add_theme_color_override("font_color", ArkArt.BRIGHT)
 	header.add_child(_title)
 
 	var chip := PanelContainer.new()
@@ -823,15 +784,11 @@ func _build_header() -> HBoxContainer:
 	chip_row.add_theme_constant_override("separation", 6)
 	chip.add_child(chip_row)
 
-	var glyph := DnaGlyph.new()
-	glyph.tint = UITheme.AMBER
-	glyph.custom_minimum_size = Vector2(20, 24)
-	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	chip_row.add_child(glyph)
+	chip_row.add_child(ArkArt.glyph("dna", 32))
 
 	_dna_label = Label.new()
 	_dna_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_dna_label.add_theme_font_override("font", UITheme.font(700))
+	_dna_label.add_theme_font_override("font", ArkArt.font(700))
 	_dna_label.add_theme_font_size_override("font_size", 17)
 	_dna_label.add_theme_color_override("font_color", UITheme.AMBER)
 	chip_row.add_child(_dna_label)
@@ -845,7 +802,7 @@ func _build_header() -> HBoxContainer:
 
 func _build_detail() -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(356, 0)
+	card.custom_minimum_size = Vector2(398, 0)
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# opaque: nothing of the window shows through the gene's description
 	card.add_theme_stylebox_override("panel", UITheme.card_box(Color(UITheme.BORDER, 0.5), 0, 14.0))
@@ -857,17 +814,21 @@ func _build_detail() -> PanelContainer:
 	card_margin.add_theme_constant_override("margin_bottom", 14)
 	card.add_child(card_margin)
 
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	card_margin.add_child(column)
 	_detail_scroll = ScrollContainer.new()
 	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card_margin.add_child(_detail_scroll)
+	column.add_child(_detail_scroll)
 
 	_detail_box = VBoxContainer.new()
 	_detail_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# fills the card's height, so the Learn key can sit at its bottom
 	_detail_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_box.add_theme_constant_override("separation", 10)
 	_detail_scroll.add_child(_detail_box)
+	_action = VBoxContainer.new()
+	column.add_child(_action)
 	return card
 
 
@@ -909,9 +870,10 @@ func _on_node_hovered(_node_id: String) -> void:
 func _rebuild_detail() -> void:
 	if _detail_box == null:
 		return
-	for c in _detail_box.get_children():
-		_detail_box.remove_child(c)
-		c.queue_free()
+	for group: VBoxContainer in [_detail_box, _action]:
+		for c in group.get_children():
+			group.remove_child(c)
+			c.queue_free()
 	if _detail_scroll != null:
 		_detail_scroll.scroll_vertical = 0
 
@@ -930,54 +892,42 @@ func _rebuild_detail() -> void:
 	var state: String = Meta.can_buy(node_id)
 	var owned: bool = state == "G_OWNED"
 
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 12)
-	_detail_box.add_child(head)
-
 	var unlock := str(nd.get("unlock", ""))
-	var tex: Texture2D = _organ_texture(unlock) if unlock != "" else null
-	if tex != null:
-		var icon := TextureRect.new()
-		icon.texture = tex
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(66, 66)
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		head.add_child(icon)
-	else:
-		# no organ to show: the gene's own icon, large
-		var gi := GeneIcon.new()
-		gi.gene_id = node_id
-		gi.custom_minimum_size = Vector2(80, 80)
-		gi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		head.add_child(gi)
-
 	var head_col := VBoxContainer.new()
-	head_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head_col.add_theme_constant_override("separation", 3)
-	head.add_child(head_col)
+	_detail_box.add_child(head_col)
 
 	var name_l := Label.new()
 	name_l.text = Loc.field(nd, "name")
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_l.add_theme_font_override("font", UITheme.font(800))
-	name_l.add_theme_font_size_override("font_size", 23)
+	name_l.add_theme_font_override("font", ArkArt.font(800))
+	name_l.add_theme_font_size_override("font_size", 27)
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.add_theme_color_override("font_color", UITheme.TEXT)
 	head_col.add_child(name_l)
 
 	var branch_l := Label.new()
 	branch_l.text = _branch_name(bid)
 	branch_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	branch_l.add_theme_font_size_override("font_size", 13)
+	branch_l.add_theme_font_size_override("font_size", 16)
+	branch_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	branch_l.add_theme_color_override("font_color", Color(col, 0.95))
 	head_col.add_child(branch_l)
+	var tex: Texture2D = ArkArt.icon(str(SPECIMENS.get(node_id, unlock)))
+	if tex != null:
+		_detail_box.add_child(ArkArt.Specimen.new(tex, col, 221))
+	else:
+		var gi := GeneIcon.new()
+		gi.gene_id = node_id
+		gi.custom_minimum_size.y = 178.0
+		_detail_box.add_child(gi)
+	_detail_box.add_child(_divider())
 
 	var desc := Label.new()
 	desc.text = Loc.field(nd, "desc")
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.add_theme_font_size_override("font_size", 14)
+	desc.add_theme_font_size_override("font_size", 18)
+	desc.add_theme_font_override("font", ArkArt.font(600))
 	desc.add_theme_color_override("font_color", UITheme.TEXT)
 	_detail_box.add_child(desc)
 
@@ -1053,24 +1003,17 @@ func _rebuild_detail() -> void:
 		state_l.add_theme_color_override("font_color", state_col)
 		_detail_box.add_child(state_l)
 
-	# the Learn key sits at the bottom of the card
-	var push := Control.new()
-	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_detail_box.add_child(push)
-	_detail_box.add_child(_divider())
-
 	var buy := Button.new()
 	buy.text = Loc.t("GN_OWNED") if owned else Loc.t("GN_BUY", [cost])
-	buy.custom_minimum_size = Vector2(0, 48)
+	buy.custom_minimum_size = Vector2(0, 59)
 	buy.disabled = state != ""
 	buy.focus_mode = Control.FOCUS_NONE
-	buy.add_theme_font_override("font", UITheme.font(800))
+	buy.add_theme_font_override("font", ArkArt.font(800))
 	buy.add_theme_font_size_override("font_size", 18)
 	buy.mouse_entered.connect(_hover_sfx)
 	buy.pressed.connect(_on_buy.bind(node_id))
-	_style_primary(buy)
-	_detail_box.add_child(buy)
+	ArkArt.primary(buy, 22)
+	_action.add_child(buy)
 	# the new card fades in instead of snapping (alpha only: it lives in a container)
 	UIMotion.refresh(_detail_box)
 
@@ -1091,7 +1034,7 @@ func _add_row(key: String, value: String, value_color: Color) -> void:
 	v.text = value
 	v.custom_minimum_size = Vector2(80, 0)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.add_theme_font_override("font", UITheme.font(700))
+	v.add_theme_font_override("font", ArkArt.font(700))
 	v.add_theme_font_size_override("font_size", 14)
 	v.add_theme_color_override("font_color", value_color)
 	row.add_child(v)
@@ -1119,16 +1062,6 @@ func _branch_color(bid: String) -> Color:
 		if str(bd.get("id", "")) == bid:
 			return Defs.color(bd, "color", UITheme.ACCENT)
 	return UITheme.ACCENT
-
-
-func _organ_texture(organ_id: String) -> Texture2D:
-	var path := ORGAN_DIR + organ_id + ".png"
-	if not ResourceLoader.exists(path):
-		return null
-	var res = load(path)
-	if res is Texture2D:
-		return res as Texture2D
-	return null
 
 
 # ------------------------------------------------------------------ actions
@@ -1278,20 +1211,3 @@ func _style_button(b: Button, accent: Color) -> void:
 	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(UITheme.TEXT_DIM, 0.55))
 	UITheme.animate_key(b)
-
-
-func _style_primary(b: Button) -> void:
-	b.add_theme_stylebox_override("normal", UITheme.kbox(UITheme.ACCENT.darkened(0.58), 14,
-		Color(UITheme.ACCENT, 0.85), 2, 10))
-	b.add_theme_stylebox_override("hover", UITheme.kbox(UITheme.ACCENT.darkened(0.46), 14,
-		UITheme.ACCENT, 2, 10))
-	b.add_theme_stylebox_override("pressed", UITheme.kbox(UITheme.ACCENT.darkened(0.66), 14,
-		Color.WHITE, 2, 10))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_stylebox_override("disabled", UITheme.kbox(Color(0.16, 0.13, 0.21, 0.6), 14,
-		Color(UITheme.BORDER, 0.22), 1, 10))
-	b.add_theme_color_override("font_color", Color(0.92, 1.0, 0.98))
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", Color.WHITE)
-	b.add_theme_color_override("font_disabled_color", Color(UITheme.TEXT_DIM, 0.55))
-	UITheme.animate_key(b, 0.9, true)

@@ -9,11 +9,15 @@ class ECG:
 	var _samples := PackedFloat32Array()
 	var _sample_clock := 0.0
 	var _beat_age := 10.0
+	var initial_bpm := 80.0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_samples.resize(72)
-		_samples.fill(0.0)
+		# Seed the history from the current pacemaker. Subsequent samples use sim.beat.
+		var period := 60.0 / maxf(1.0, initial_bpm)
+		for i in _samples.size():
+			_samples[i] = _trace(fposmod(float(i + 1 - _samples.size()) / 30.0, period))
 
 	func beat() -> void:
 		_beat_age = 0.0
@@ -32,18 +36,20 @@ class ECG:
 			return
 		for i in range(_samples.size() - 1):
 			_samples[i] = _samples[i + 1]
-		var v := 0.025 * sin(_beat_age * 13.0)
-		if _beat_age < 0.045:
-			v = 0.16
-		elif _beat_age < 0.085:
-			v = -0.28
-		elif _beat_age < 0.125:
-			v = 1.0
-		elif _beat_age < 0.175:
-			v = -0.48
-		elif _beat_age < 0.24:
-			v = 0.13
-		_samples[_samples.size() - 1] = v
+		_samples[_samples.size() - 1] = _trace(_beat_age)
+
+	func _trace(age: float) -> float:
+		if age < 0.045:
+			return 0.16
+		if age < 0.085:
+			return -0.28
+		if age < 0.125:
+			return 1.0
+		if age < 0.175:
+			return -0.48
+		if age < 0.24:
+			return 0.13
+		return 0.025 * sin(age * 13.0)
 
 	func _draw() -> void:
 		if size.x <= 1.0 or size.y <= 1.0 or _samples.size() < 2:
@@ -326,6 +332,11 @@ class AbilityButton extends Control:
 				Color(0.98, 0.83, 0.94, 0.92 * alpha), 4.0, true)
 
 	func _draw_glyph(center: Vector2, radius: float, alpha: float) -> void:
+		var texture := ArkArt.icon(glyph)
+		if texture != null:
+			var extent := Vector2.ONE * radius * 3.05
+			draw_texture_rect(texture, Rect2(center - extent * 0.5, extent), false, Color(Color.WHITE, alpha))
+			return
 		match glyph:
 			"fever":
 				# Soft coral flame, with a lighter core.
@@ -424,7 +435,7 @@ class Stars extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_font = UITheme.font(800)
+		_font = ArkArt.font(800)
 		if UIMotion.reduced():
 			animate = false
 		for i in max_count:
@@ -563,8 +574,8 @@ class DnaReward extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_font_big = UITheme.font(800)
-		_font = UITheme.font(600)
+		_font_big = ArkArt.font(800)
+		_font = ArkArt.font(600)
 		_chip_box = UITheme.sbox(Color(0.06, 0.05, 0.03, 0.92), 10, Color(UITheme.AMBER, 0.5), 1, 6)
 		_chip_box.brackets = false
 		if UIMotion.reduced():
@@ -773,6 +784,7 @@ class HitChevrons extends Control:
 ## One achievement medal on the result card: pops in after `delay` with an overshoot and a sparkle
 ## burst (StarArt), then rests. Static under reduced motion.
 class Medal extends Control:
+	var award_id := ""
 	var kind := "star"
 	var delay := 0.0
 	var animate := true
@@ -785,6 +797,7 @@ class Medal extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if UIMotion.reduced():
 			animate = false
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_parts = StarArt.make_burst(8)
 
 	func finish() -> void:
@@ -808,12 +821,12 @@ class Medal extends Control:
 		var r: float = minf(size.x, size.y) * 0.42
 		var c: Vector2 = size * 0.5
 		if not animate:
-			StarArt.draw_ach_medal(self, c, r, kind, 1.0, true)
+			ArkArt.draw_medal(self, award_id, c, r * 1.16, kind)
 			return
 		var u: float = (_t - delay) / POP
 		if u <= 0.0:
 			return
-		StarArt.draw_ach_medal(self, c, r * StarArt.ease_back(u, 1.9), kind, clampf(u * 3.0, 0.0, 1.0), true)
+		ArkArt.draw_medal(self, award_id, c, r * 1.16 * StarArt.ease_back(u, 1.9), kind, clampf(u * 3.0, 0.0, 1.0), true)
 		if _landed:
 			StarArt.draw_burst(self, c, r, _parts, _t - delay - POP * 0.7, 0.8, 2.0)
 

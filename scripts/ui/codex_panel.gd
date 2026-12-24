@@ -1,7 +1,7 @@
 class_name CodexPanel
 extends PanelContainer
 ## In-game encyclopedia (owner: agent "codex").
-## Four tabs (organs / enemies / mutations / mechanics), a scrollable entry list on
+## Five tabs (organs / enemies / mutations / mechanics / art), a scrollable list on
 ## the left and a rich detail view on the right. Opened from the main menu.
 ## Keyboard: Esc closes, Tab switches between the tab bar and the list,
 ## arrows move the selection, Enter confirms, PgUp/PgDn jump through the list.
@@ -42,7 +42,26 @@ const PER_S_STATS := [
 ]
 const INT_STATS := ["hp", "damage", "pulse_damage", "cost", "biomass_drop"]
 
-const TABS := ["CX_TAB_ORGANS", "CX_TAB_ENEMIES", "CX_TAB_MUTATIONS", "CX_TAB_MECHANICS"]
+const TABS := ["CX_TAB_ORGANS", "CX_TAB_ENEMIES", "CX_TAB_MUTATIONS", "CX_TAB_MECHANICS", "ARK_TAB"]
+const Reader := preload("res://scripts/ui/atlas_reader.gd")
+const ATLAS_TAB := 4
+const MECH_ICON := {
+	"vessels": "vessel", "pressure": "pump", "oxygen": "oxygen", "glucose": "glucose",
+	"toxins": "toxin", "infection": "pathogen", "mould": "mould", "abilities": "antibiotic",
+	"genes": "mutagen", "diseases": "plaque", "synergy": "heart_seal", "upgrades": "stem_cell",
+	"genome": "dna", "elites": "mite_armor",
+}
+const ENTITY_CHAPTER := {
+	"heart": 0, "lung": 1, "gut": 2, "liver": 3, "membrane": 4, "mast_cell": 5,
+	"antibody_gland": 6, "lymph_node": 7, "nerve_node": 8, "stem_cell": 9,
+	"pump": 10, "macrophage": 11, "complement": 12, "spleen": 13, "nk_cell": 14,
+}
+const FOE_CHAPTER := {"spore_mite": 0, "driller": 1, "phage": 2, "spore_mother": 3, "spore_sac": 4, "tumor": 5}
+const VESSEL_CHAPTER := {"vessel": 0, "artery": 1, "valve": 2}
+var _reader: Reader
+var _atlas: Array = []
+var _start_page := 0
+var _hint: Label
 
 
 ## Small code-drawn pictogram used for list rows and detail headers.
@@ -353,6 +372,9 @@ func focus_first() -> void:
 # ------------------------------------------------------------------ data
 
 func _load_data() -> void:
+	var chapters: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/atlas.json"))
+	if chapters is Array:
+		_atlas = chapters
 	_organs = []
 	_enemies = []
 	_branches = []
@@ -525,8 +547,8 @@ func _build() -> void:
 	var vp: Vector2 = get_viewport_rect().size
 	_ui_scale = clampf(vp.x / 1600.0, 0.78, 1.2)
 	custom_minimum_size = Vector2(
-		clampf(vp.x * 0.69, 760.0, 1240.0),
-		clampf(vp.y * 0.80, 540.0, 880.0))
+		clampf(vp.x * 0.914, 1070.0, 1510.0),
+		clampf(vp.y * 0.925, 720.0, 916.0))
 
 	add_theme_stylebox_override("panel", UITheme.window_box(int(_px(20)), UITheme.ACCENT))
 	if get_node_or_null("MonitorBreath") == null:
@@ -564,7 +586,7 @@ func _build() -> void:
 		b.custom_minimum_size = Vector2(0, _px(44))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_override("font", UITheme.font(700))
+		b.add_theme_font_override("font", ArkArt.font(700))
 		b.add_theme_font_size_override("font_size", _fs(18))
 		b.pressed.connect(_on_tab_pressed.bind(i))
 		b.mouse_entered.connect(_hover_sfx)
@@ -584,7 +606,7 @@ func _build() -> void:
 	root.add_child(body)
 
 	var left_panel := PanelContainer.new()
-	left_panel.custom_minimum_size = Vector2(_px(330), 0)
+	left_panel.custom_minimum_size = Vector2(_px(360), 0)
 	left_panel.size_flags_horizontal = Control.SIZE_FILL
 	left_panel.add_theme_stylebox_override("panel",
 		UITheme.sbox(Color(UITheme.BG_LIGHT, 0.5), 14, Color(UITheme.BORDER, 0.4), 1, int(_px(8))))
@@ -618,6 +640,7 @@ func _build() -> void:
 	_detail_scroll.add_child(_detail_box)
 
 	var hint := Label.new()
+	_hint = hint
 	hint.text = Loc.t("CX_HINT")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", _fs(13))
@@ -649,7 +672,7 @@ func _build_list() -> void:
 			h.custom_minimum_size = Vector2(0, _px(26))
 			h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 			h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			h.add_theme_font_override("font", UITheme.font(800))
+			h.add_theme_font_override("font", ArkArt.font(800))
 			h.add_theme_font_size_override("font_size", _fs(13))
 			h.add_theme_color_override("font_color", Color(item.get("color", UITheme.TEXT_DIM), 0.92))
 			_list_box.add_child(h)
@@ -693,12 +716,13 @@ func _make_entry_button(index: int, item: Dictionary) -> Button:
 	hb.offset_bottom = -_px(4)
 
 	var icon := Glyph.new()
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.kind = str(item.get("glyph", "organ"))
 	icon.tint = item.get("tint", UITheme.ACCENT)
 	var tex = item.get("texture", null)
 	if tex is Texture2D:
 		icon.texture = tex as Texture2D
-	icon.custom_minimum_size = Vector2(_px(30), _px(30))
+	icon.custom_minimum_size = Vector2(_px(36), _px(36))
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(icon)
 
@@ -708,7 +732,7 @@ func _make_entry_button(index: int, item: Dictionary) -> Button:
 	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_l.add_theme_font_override("font", UITheme.font(600))
+	name_l.add_theme_font_override("font", ArkArt.font(600))
 	name_l.add_theme_font_size_override("font_size", _fs(15))
 	name_l.add_theme_color_override("font_color", UITheme.TEXT)
 	hb.add_child(name_l)
@@ -771,7 +795,7 @@ func _build_items() -> void:
 						"glyph": "gene",
 						"name": Loc.field(md, "name"),
 						"tint": bc,
-						"texture": null,
+						"texture": ArkArt.icon(str(ArkArt.MUTATIONS.get(mid, "mutagen"))),
 						"branch": bid,
 						"def": md,
 					})
@@ -785,7 +809,16 @@ func _build_items() -> void:
 					"glyph": aid,
 					"name": Loc.t("CX_ART_" + aid.to_upper() + "_TITLE"),
 					"tint": _mech_tint(aid),
-					"texture": null,
+					"texture": ArkArt.icon(str(MECH_ICON.get(aid, ""))),
+				})
+		ATLAS_TAB:
+			for i in _atlas.size():
+				var group: Dictionary = _atlas[i]
+				_items.append({
+					"type": "entry", "id": "chapter_%d" % i, "kind": "plates",
+					"glyph": "gene", "name": Loc.field(group, "name"),
+					"tint": ArkArt.AQUA, "texture": ArkArt.icon(str(group.get("icon", "dna"))),
+					"plates": group.get("plates", []),
 				})
 
 
@@ -800,7 +833,7 @@ func _organ_item(o: Dictionary) -> Dictionary:
 		"glyph": oid if vessel else "organ",
 		"name": Loc.field(d, "name"),
 		"tint": Defs.color(d, "color", UITheme.PINK),
-		"texture": null if vessel else _organ_texture(oid, d),
+		"texture": ArkArt.icon(oid) if vessel else _organ_texture(oid, d),
 		"vessel": vessel,
 		"def": d,
 	}
@@ -820,6 +853,8 @@ func _current_item() -> Dictionary:
 func _build_detail() -> void:
 	if _detail_box == null:
 		return
+	_reader = null
+	_hint.text = Loc.t("ARK_ATLAS_HINT" if _tab == ATLAS_TAB else "CX_HINT")
 	for c in _detail_box.get_children():
 		_detail_box.remove_child(c)
 		c.queue_free()
@@ -843,6 +878,11 @@ func _build_detail() -> void:
 		_build_mutation_detail(item)
 	elif kind == "article":
 		_build_article_detail(item)
+	elif kind == "plates":
+		_reader = Reader.new()
+		_detail_box.add_child(_reader)
+		_reader.setup(item["plates"], _start_page, 453.0)
+		_start_page = 0
 	# the new page fades in instead of snapping (alpha only: it lives in a ScrollContainer)
 	UIMotion.refresh(_detail_box)
 
@@ -903,7 +943,7 @@ func _add_header(item: Dictionary, sub: String, hotkey: String) -> void:
 	var tex = item.get("texture", null)
 	if tex is Texture2D:
 		icon.texture = tex as Texture2D
-	icon.custom_minimum_size = Vector2(_px(100), _px(100))
+	icon.custom_minimum_size = Vector2(_px(142), _px(142))
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(icon)
 
@@ -917,7 +957,7 @@ func _add_header(item: Dictionary, sub: String, hotkey: String) -> void:
 	var name_l := Label.new()
 	name_l.text = str(item.get("name", ""))
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_l.add_theme_font_override("font", UITheme.font(800))
+	name_l.add_theme_font_override("font", ArkArt.font(800))
 	name_l.add_theme_font_size_override("font_size", _fs(25))
 	name_l.add_theme_color_override("font_color", UITheme.TEXT)
 	vb.add_child(name_l)
@@ -931,6 +971,38 @@ func _add_header(item: Dictionary, sub: String, hotkey: String) -> void:
 	sub_l.add_theme_font_size_override("font_size", _fs(14))
 	sub_l.add_theme_color_override("font_color", Color(item.get("tint", UITheme.ACCENT), 0.95))
 	vb.add_child(sub_l)
+
+
+	var id := str(item.get("id", ""))
+	var chapter := 3 if ENTITY_CHAPTER.has(id) else (4 if FOE_CHAPTER.has(id) else (5 if VESSEL_CHAPTER.has(id) else -1))
+	if chapter >= 0:
+		var page := int(ENTITY_CHAPTER.get(id, FOE_CHAPTER.get(id, VESSEL_CHAPTER.get(id, 0))))
+		var link := Button.new()
+		link.text = Loc.t("ARK_ATLAS_OPEN")
+		link.focus_mode = Control.FOCUS_NONE
+		link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		link.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		link.add_theme_font_size_override("font_size", 16)
+		link.pressed.connect(open_atlas.bind(chapter, page))
+		UITheme.animate_key(link)
+		hb.add_child(link)
+
+
+func open_atlas(chapter: int = 0, page: int = 0, full: bool = false) -> void:
+	if _atlas.is_empty():
+		return
+	var group := clampi(chapter, 0, _atlas.size() - 1)
+	_tab_memory[ATLAS_TAB] = "chapter_%d" % group
+	_start_page = page
+	if _tab == ATLAS_TAB:
+		_select_index(group)
+	else:
+		_on_tab_pressed(ATLAS_TAB)
+	_zone = "list"
+	_refresh_styles()
+	_scroll_to_selected.call_deferred()
+	if full and _reader != null:
+		_reader.enlarge()
 
 
 func _add_description(text: String) -> void:
@@ -978,7 +1050,7 @@ func _add_stats(d: Dictionary, keys: Array) -> void:
 		v.text = _stat_value(key, d[key])
 		v.custom_minimum_size = Vector2(_px(96), 0)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		v.add_theme_font_override("font", UITheme.font(700))
+		v.add_theme_font_override("font", ArkArt.font(700))
 		v.add_theme_font_size_override("font_size", _fs(15))
 		v.add_theme_color_override("font_color", UITheme.TEXT)
 		grid.add_child(v)
@@ -996,7 +1068,7 @@ func _add_text_panel(title: String, text: String, tint: Color) -> void:
 
 	var t := Label.new()
 	t.text = title.to_upper()
-	t.add_theme_font_override("font", UITheme.font(800))
+	t.add_theme_font_override("font", ArkArt.font(800))
 	t.add_theme_font_size_override("font_size", _fs(13))
 	t.add_theme_color_override("font_color", tint)
 	vb.add_child(t)
@@ -1037,7 +1109,7 @@ func _add_effects(d: Dictionary, bc: Color) -> void:
 
 	var title := Label.new()
 	title.text = Loc.t("CX_EFFECTS_TITLE").to_upper()
-	title.add_theme_font_override("font", UITheme.font(800))
+	title.add_theme_font_override("font", ArkArt.font(800))
 	title.add_theme_font_size_override("font_size", _fs(13))
 	title.add_theme_color_override("font_color", bc.lightened(0.2))
 	vb.add_child(title)
@@ -1308,6 +1380,14 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
+	if _reader != null:
+		if _reader.handle_key(key.keycode):
+			_handled()
+			return
+		if key.keycode in [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
+			_reader.enlarge()
+			_handled()
+			return
 	match key.keycode:
 		KEY_ESCAPE:
 			_handled()

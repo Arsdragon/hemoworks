@@ -384,7 +384,7 @@ func _build_ui() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.process_mode = Node.PROCESS_MODE_ALWAYS
-	_root.theme = UITheme.get_theme()
+	_root.theme = ArkArt.theme()
 	add_child(_root)
 
 	_build_vignette()
@@ -413,9 +413,9 @@ func _build_vitals() -> void:
 	panel.anchor_left = 0.0
 	panel.anchor_right = 0.0
 	panel.offset_left = 282.0
-	panel.offset_right = 1374.0
+	panel.offset_right = 1490.0
 	panel.offset_top = 10.0
-	panel.offset_bottom = 124.0
+	panel.offset_bottom = 121.0
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_root.add_child(panel)
 
@@ -430,26 +430,25 @@ func _build_vitals() -> void:
 	pulse_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.add_child(pulse_panel)
 	_pulse_box = VBoxContainer.new()
-	_pulse_box.custom_minimum_size.x = 236.0
+	_pulse_box.custom_minimum_size.x = 258.0
 	_pulse_box.add_theme_constant_override("separation", 0)
 	_pulse_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	pulse_panel.add_child(_pulse_box)
-	var pulse_title := _label("HUD_PULSE", 12, UITheme.PINK)
+	var pulse_title := _label("HUD_PULSE", 13, UITheme.PINK)
+	pulse_title.add_theme_font_override("font", ArkArt.font(630))
 	_pulse_box.add_child(pulse_title)
 	var pulse_row := HBoxContainer.new()
 	pulse_row.add_theme_constant_override("separation", 8)
 	pulse_row.mouse_filter = Control.MOUSE_FILTER_STOP
 	_pulse_box.add_child(pulse_row)
-	var pulse_icon = Widgets.Glyph.new()
-	pulse_icon.kind = "pulse"
-	pulse_icon.tint = UITheme.PINK
-	pulse_icon.custom_minimum_size = Vector2(24.0, 24.0)
-	pulse_row.add_child(pulse_icon)
+	pulse_row.add_child(ArkArt.glyph("heart", 33))
 	_pulse_value = _label("80", 33, UITheme.PINK)
-	_pulse_value.custom_minimum_size.x = 56.0
+	_pulse_value.custom_minimum_size.x = 62.0
+	_pulse_value.add_theme_font_override("font", ArkArt.font(760))
 	pulse_row.add_child(_pulse_value)
 	_ecg = Widgets.ECG.new()
 	_ecg.tint = UITheme.PINK
+	_ecg.initial_bpm = sim.heart_bpm
 	_ecg.custom_minimum_size = Vector2(112.0, 38.0)
 	_ecg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ecg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -499,11 +498,11 @@ func _build_vitals() -> void:
 	hp_row.add_child(_heart_hp_label)
 
 	# wide enough for "выброс 140 · нужно 120" (the sub-line clips instead of wrapping)
-	_make_vital(row, "perfusion", "HUD_PERFUSION", "perfusion", Color(0.42, 1.0, 0.70), 156.0, "%d%%")
-	_make_vital(row, "oxygen", "HUD_OXYGEN", "oxygen", UITheme.O2, 152.0, "%d%%")
-	_make_vital(row, "toxins", "HUD_TOXINS", "toxins", UITheme.TOXIN, 116.0, "%d%%")
-	_make_vital(row, "glucose", "HUD_GLUCOSE", "glucose", UITheme.GLUCOSE, 158.0, "%d / " + str(int(Sim.GLUCOSE_CAP)))
-	_make_vital(row, "biomass", "HUD_BIOMASS", "biomass", UITheme.BIOMASS, 134.0, "%d")
+	_make_vital(row, "perfusion", "HUD_PERFUSION", "rbc", Color(0.42, 1.0, 0.70), 174.0, "%d%%")
+	_make_vital(row, "oxygen", "HUD_OXYGEN", "oxygen", UITheme.O2, 174.0, "%d%%")
+	_make_vital(row, "toxins", "HUD_TOXINS", "toxin", UITheme.TOXIN, 126.0, "%d%%")
+	_make_vital(row, "glucose", "HUD_GLUCOSE", "glucose", UITheme.GLUCOSE, 178.0, "%d / " + str(int(Sim.GLUCOSE_CAP)))
+	_make_vital(row, "biomass", "HUD_BIOMASS", "biomass", UITheme.BIOMASS, 150.0, "%d")
 
 
 ## The pace slider in the heart's own colour: a thin pink track and a round pink knob.
@@ -559,16 +558,15 @@ func _make_vital(parent: HBoxContainer, id: String, key: String, glyph: String, 
 	head.add_theme_constant_override("separation", 4)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(head)
-	var icon = Widgets.Glyph.new()
-	icon.kind = glyph
-	icon.tint = color
-	icon.custom_minimum_size = Vector2(18.0, 18.0)
-	head.add_child(icon)
-	var title := _label(key, 11, Color(color, 0.9))
+	head.add_child(ArkArt.glyph(glyph, 25))
+	var title := _label(key, 13, color)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", ArkArt.font(630))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	# the number sits in a plain holder so it can pop (a VBox would reset its scale)
-	var value := _label("—", 25, color)
+	var value := _label("—", 27, color)
+	value.add_theme_font_override("font", ArkArt.font(730))
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.custom_minimum_size = Vector2(0.0, value.get_combined_minimum_size().y)
@@ -579,9 +577,9 @@ func _make_vital(parent: HBoxContainer, id: String, key: String, glyph: String, 
 	box.add_child(holder)
 	var spark = Widgets.Sparkline.new()
 	spark.color = color
-	spark.custom_minimum_size = Vector2(width, 16.0)
+	spark.custom_minimum_size = Vector2(width, 15.0)
 	box.add_child(spark)
-	var sub := _label("", 12, UITheme.TEXT_DIM)
+	var sub := _label("", 11, UITheme.TEXT_DIM)
 	sub.clip_text = true
 	box.add_child(sub)
 	_vitals[id] = {
@@ -674,7 +672,7 @@ func _build_ability_panel() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
 	panel.add_child(column)
-	column.add_child(_label("HUD_ABILITIES", 12, UITheme.TEXT_DIM))
+	column.add_child(_label("HUD_ABILITIES", 13, Color("#f9dbea")))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
@@ -685,7 +683,7 @@ func _build_ability_panel() -> void:
 		if definition.is_empty():
 			continue
 		var button = Widgets.AbilityButton.new()
-		button.custom_minimum_size = Vector2(58.0, 58.0)
+		button.custom_minimum_size = Vector2(66.0, 66.0)
 		button.id = id
 		button.glyph = id
 		button.tint = Defs.color(definition, "color", UITheme.ACCENT)
@@ -755,12 +753,8 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 	button.custom_minimum_size = Vector2(width, 71.0)
 	var seed_v: int = id.hash() % 97
 	var cell_n := UITheme.organic_box(Color(1.0, 0.62, 0.72), 3, 16.0, 0.0, seed_v)
-	cell_n.wobble = 1.2
-	cell_n.organelles = 0
 	cell_n.body = Color(0.16, 0.05, 0.12, 0.82)
 	var cell_h := UITheme.organic_box(Color(1.0, 0.75, 0.82), 3, 16.0, 1.0, seed_v)
-	cell_h.wobble = 1.8
-	cell_h.organelles = 0
 	cell_h.body = Color(0.24, 0.08, 0.17, 0.9)
 	button.add_theme_stylebox_override("normal", cell_n)
 	button.add_theme_stylebox_override("hover", cell_h)
@@ -786,8 +780,8 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 	# hotkey: a small corner badge over the icon instead of a whole row
 	var key_label := _label(hotkey, 11, UITheme.TEXT_DIM)
 	key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key_label.add_theme_font_override("font", ArkArt.font(700))
 	var key_box := UITheme.box(Color(0.07, 0.04, 0.12, 0.88), 6, Color(1, 1, 1, 0.10), 1, 0)
 	key_box.content_margin_left = 4.0
 	key_box.content_margin_right = 4.0
@@ -801,6 +795,7 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 	var glyph = Widgets.Glyph.new()
 	glyph.kind = id
 	glyph.tile = true
+	glyph.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	glyph.glow = Color(color, 0.9)
 	glyph.tint = Color.WHITE if id != "remove" else color
 	glyph.custom_minimum_size = Vector2(minf(50.0, width - 10.0), 48.0)
@@ -809,14 +804,12 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 	if id != "remove":
 		glyph.tint = color
 		var sprite_id := str(definition.get("sprite", id))
-		var texture_path := "res://assets/sprites/organs/%s.png" % sprite_id
-		if ResourceLoader.exists(texture_path):
-			var loaded = load(texture_path)
-			if loaded is Texture2D:
-				glyph.icon_texture = loaded as Texture2D
-				glyph.tint = Color.from_string(str(definition.get("tint", "#ffffff")), Color.WHITE)
+		glyph.icon_texture = ArkArt.icon(sprite_id)
+		if glyph.icon_texture != null:
+			glyph.tint = Color.from_string(str(definition.get("tint", "#ffffff")), Color.WHITE)
 	column.add_child(glyph)
-	var cost_label := _label("", 12, UITheme.TEXT_DIM)
+	var cost_label := _label("", 12, UITheme.TEXT)
+	cost_label.add_theme_font_override("font", ArkArt.font(610))
 	cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cost_label.custom_minimum_size.y = 15.0
@@ -882,16 +875,17 @@ func _build_inspector() -> void:
 	panel.anchor_right = 1.0
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -290.0
+	panel.offset_left = -332.0
 	panel.offset_right = -16.0
-	panel.offset_bottom = -78.0
-	panel.offset_top = -78.0 - 200.0
+	panel.offset_bottom = -118.0
+	panel.offset_top = -118.0 - 200.0
 	panel.add_theme_stylebox_override("panel", UITheme.monitor_box(UITheme.ACCENT, 12))
 	_root.add_child(panel)
 	_inspector_panel = panel
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	_inspector_content = VBoxContainer.new()
 	_inspector_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1484,14 +1478,10 @@ func _on_selection_changed(item: String) -> void:
 		var seed_v: int = str(id).hash() % 97
 		if str(id) == item:
 			var sel := UITheme.organic_box(UITheme.ACCENT, 3, 16.0, 1.0, seed_v)
-			sel.wobble = 2.0
-			sel.organelles = 0
 			sel.body = Color(0.04, 0.22, 0.22, 0.92)
 			button.add_theme_stylebox_override("normal", sel)
 		else:
 			var cell_n := UITheme.organic_box(Color(1.0, 0.62, 0.72), 3, 16.0, 0.0, seed_v)
-			cell_n.wobble = 1.2
-			cell_n.organelles = 0
 			cell_n.body = Color(0.16, 0.05, 0.12, 0.82)
 			button.add_theme_stylebox_override("normal", cell_n)
 
@@ -1718,7 +1708,16 @@ func _inspect_organ(o: Organ) -> void:
 	var title := Loc.field(o.def, "name")
 	if not o.is_heart():
 		title += "  " + Loc.t("HUD_LEVEL_N", [_roman(o.level)])
-	_inspector_content.add_child(_label(title, 21, Defs.color(o.def)))
+	var organ_row := HBoxContainer.new()
+	organ_row.add_theme_constant_override("separation", 9)
+	_inspector_content.add_child(organ_row)
+	organ_row.add_child(ArkArt.glyph(str(o.def.get("sprite", o.def_id)), 40))
+	var organ_title := _label(title, 21, Defs.color(o.def))
+	organ_title.add_theme_font_override("font", ArkArt.font(740))
+	organ_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	organ_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	organ_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	organ_row.add_child(organ_title)
 	_add_bar(Loc.t("HUD_HP"), o.hp, o.max_hp, UITheme.GOOD if o.hp > o.max_hp * 0.35 else UITheme.BAD,
 		"%d / %d" % [int(ceil(o.hp)), int(round(o.max_hp))])
 	# the figures: a two-column grid, then the infection on a row of its own (its trend is too
@@ -1972,6 +1971,7 @@ func _add_wide_stat(parent: Node, key: String, value: String, color: Color) -> v
 func _add_stat(grid: GridContainer, key: String, value: String, color: Color) -> void:
 	var title := _label(Loc.t(key), 13, UITheme.TEXT_DIM)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	grid.add_child(title)
 	var value_label := _label(value, 13, color)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1990,7 +1990,7 @@ func _add_bar(title: String, value: float, maximum: float, color: Color, value_t
 	bar.max_value = maxf(1.0, maximum)
 	bar.value = clampf(value, 0.0, bar.max_value)
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(90.0, 12.0)
+	bar.custom_minimum_size = Vector2(42.0, 11.0)
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_theme_stylebox_override("fill", UITheme.box(color, 6, Color.TRANSPARENT, 0, 0))
@@ -3130,8 +3130,9 @@ func _add_result_medals(animate: bool) -> void:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", 6)
 		var m = Widgets.Medal.new()
+		m.award_id = str(id)
 		m.kind = StarArt.ach_icon(str(id), str(d.get("icon", "star")))
-		m.custom_minimum_size = Vector2(34.0, 34.0)
+		m.custom_minimum_size = Vector2(40.0, 40.0)
 		m.animate = animate and _result_anim_active
 		m.delay = _result_medal_delay + 0.15 * float(i)
 		item.add_child(m)
@@ -3469,4 +3470,3 @@ func _format_clock(seconds: float, round_up: bool) -> String:
 	if round_up:
 		minutes = int(total / 60)
 	return "%d:%02d" % [minutes, secs]
-

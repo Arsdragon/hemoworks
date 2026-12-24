@@ -14,6 +14,12 @@ const MODES := [
 	{"id": "endless", "name": "MENU_ENDLESS", "desc": "MENU_ENDLESS_DESC"},
 	{"id": "sandbox", "name": "MENU_SANDBOX", "desc": "MENU_SANDBOX_DESC"},
 ]
+const LANDSCAPES := {
+	"campaign": "res://assets/branding/menu/menu_01.png",
+	"endless": "res://assets/branding/menu/menu_04.png",
+	"sandbox": "res://assets/branding/menu/menu_03.png",
+}
+const INKS := {"campaign": ArkArt.CORAL, "endless": Color("#e6a3ff"), "sandbox": ArkArt.AQUA}
 const DIFFICULTIES := [
 	{"id": "easy", "name": "MENU_DIFF_EASY", "desc": "MENU_DIFF_EASY_DESC"},
 	{"id": "normal", "name": "MENU_DIFF_NORMAL", "desc": "MENU_DIFF_NORMAL_DESC"},
@@ -28,7 +34,9 @@ var _first: Button
 var _diff_label: Label
 var _diff_group := ButtonGroup.new()
 
-var _step_modes: VBoxContainer
+var _step_modes: HBoxContainer
+var _mode_titles: Array[Label] = []
+var _vista: TextureRect
 var _step_setup: VBoxContainer
 var _setup_title: Label
 var _setup_desc: Label
@@ -47,8 +55,8 @@ var _diff_desc_keys: Array[String] = []
 
 
 func _ready() -> void:
-	theme = UITheme.get_theme()
-	custom_minimum_size = Vector2(580, 0)
+	theme = ArkArt.theme()
+	custom_minimum_size = Vector2(1248, 0)
 	_build()
 	if not Loc.language_changed.is_connected(_rebuild_texts):
 		Loc.language_changed.connect(_rebuild_texts)
@@ -70,15 +78,17 @@ func _build() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	col.add_child(head)
-	_title = UITheme.window_title("")
+	_title = UITheme.window_title("", 35)
+	_title.add_theme_font_override("font", ArkArt.font(740))
+	_title.add_theme_color_override("font_color", ArkArt.BRIGHT)
 	head.add_child(_title)
 	head.add_child(UITheme.close_key(_on_close))
 
 	col.add_child(_spacer(6))
 
 	# --- step 1: the modes
-	_step_modes = VBoxContainer.new()
-	_step_modes.add_theme_constant_override("separation", 10)
+	_step_modes = HBoxContainer.new()
+	_step_modes.add_theme_constant_override("separation", 18)
 	col.add_child(_step_modes)
 	for m in MODES:
 		var mode_id: String = str(m.get("id"))
@@ -89,9 +99,11 @@ func _build() -> void:
 	_step_setup.add_theme_constant_override("separation", 10)
 	_step_setup.visible = false
 	col.add_child(_step_setup)
+	_vista = ArkArt.picture(null, Vector2(0, 160), true)
+	_step_setup.add_child(_vista)
 
 	_setup_title = Label.new()
-	_setup_title.add_theme_font_override("font", UITheme.font(700))
+	_setup_title.add_theme_font_override("font", ArkArt.font(700))
 	_setup_title.add_theme_font_size_override("font_size", 22)
 	_setup_title.add_theme_color_override("font_color", UITheme.TEXT)
 	_step_setup.add_child(_setup_title)
@@ -144,16 +156,10 @@ func _build() -> void:
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(fill)
 	_start_btn = Button.new()
-	_start_btn.custom_minimum_size = Vector2(220, 46)
-	_start_btn.add_theme_font_override("font", UITheme.font(800))
-	_start_btn.add_theme_font_size_override("font_size", 20)
-	_start_btn.add_theme_stylebox_override("normal", UITheme.key_box(Color(0.30, 0.08, 0.14, 0.96), UITheme.PINK, 1, 8, 0.35))
-	_start_btn.add_theme_stylebox_override("hover", UITheme.key_box(Color(0.42, 0.11, 0.19, 1.0), Color(1.0, 0.62, 0.72), 1, 8, 0.8))
-	_start_btn.add_theme_stylebox_override("pressed", UITheme.key_box(Color(0.52, 0.14, 0.22, 1.0), Color.WHITE, 2, 8))
-	_start_btn.add_theme_stylebox_override("focus", UITheme.key_box(Color(0, 0, 0, 0), Color(1.0, 0.78, 0.84), 2, 8))
+	_start_btn.custom_minimum_size = Vector2(260, 54)
+	ArkArt.primary(_start_btn, 22)
 	_start_btn.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
 	_start_btn.pressed.connect(_on_start)
-	UITheme.animate_key(_start_btn, 0.9, true)
 	actions.add_child(_start_btn)
 
 	_rebuild_texts()
@@ -184,7 +190,7 @@ func _add_difficulty(parent: Control) -> void:
 		b.toggle_mode = true
 		b.button_group = _diff_group
 		b.custom_minimum_size = Vector2(0.0, 38.0)
-		b.add_theme_font_override("font", UITheme.font(700))
+		b.add_theme_font_override("font", ArkArt.font(700))
 		b.add_theme_font_size_override("font_size", 16)
 		b.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
 		b.pressed.connect(_on_difficulty.bind(id))
@@ -228,11 +234,15 @@ func _on_difficulty(id: String) -> void:
 
 
 func _add_mode(parent: Control, mode_id: String, name_key: String, desc_key: String) -> void:
+	var ink: Color = INKS.get(mode_id, ArkArt.AQUA)
 	var b := Button.new()
-	b.text = Loc.t(name_key)
-	b.custom_minimum_size = Vector2(480, 52)
-	b.add_theme_font_override("font", UITheme.font(700))
-	b.add_theme_font_size_override("font_size", 21)
+	b.custom_minimum_size = Vector2(348, 410)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_stylebox_override("normal", UITheme.key_box(ArkArt.INK, Color(ink, 0.50), 1, 11, 0.2, 16))
+	b.add_theme_stylebox_override("hover", UITheme.key_box(ArkArt.INK.lerp(ink, 0.13), ink, 2, 11, 0.9, 16))
+	b.add_theme_stylebox_override("pressed", UITheme.key_box(ArkArt.INK.lerp(ink, 0.22), ink, 2, 11, 1, 16))
+	b.add_theme_stylebox_override("focus", UITheme.key_box(Color.TRANSPARENT, ink, 2, 11, 0.55, 16))
 	b.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
 	b.pressed.connect(_on_mode.bind(mode_id))
 	UITheme.animate_key(b)
@@ -241,19 +251,34 @@ func _add_mode(parent: Control, mode_id: String, name_key: String, desc_key: Str
 	_mode_name_keys.append(name_key)
 	if _first == null:
 		_first = b
-
-	var ind := HBoxContainer.new()
-	ind.add_child(_spacer(14))
-	parent.add_child(ind)
-
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 17)
+	b.add_child(col)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.offset_left = 15
+	col.offset_right = -15
+	col.offset_top = 15
+	col.offset_bottom = -15
+	var art := ArkArt.picture(load(LANDSCAPES[mode_id]), Vector2(0, 218), true)
+	col.add_child(art)
+	var name_l := Label.new()
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_l.add_theme_font_override("font", ArkArt.font(730))
+	name_l.add_theme_font_size_override("font_size", 25)
+	name_l.add_theme_color_override("font_color", ink)
+	col.add_child(name_l)
+	_mode_titles.append(name_l)
 	var d := Label.new()
-	d.text = Loc.t(desc_key)
-	d.add_theme_font_size_override("font_size", 14)
-	d.add_theme_color_override("font_color", UITheme.TEXT_DIM)
-	ind.add_child(d)
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.add_theme_font_size_override("font_size", 18)
+	d.add_theme_color_override("font_color", Color("#d4e6f5"))
+	col.add_child(d)
 	_mode_descs.append(d)
 	_mode_desc_keys.append(desc_key)
-
 
 func _on_mode(mode_id: String) -> void:
 	if mode_id == "campaign":
@@ -266,6 +291,7 @@ func _on_mode(mode_id: String) -> void:
 ## Step 2 for endless / sandbox.
 func _show_setup(mode_id: String) -> void:
 	_mode = mode_id
+	_vista.texture = load(LANDSCAPES[mode_id])
 	_step_modes.visible = false
 	_step_setup.visible = true
 	_rebuild_texts()
@@ -352,7 +378,8 @@ func _rebuild_texts() -> void:
 		_diff_buttons[i].text = Loc.t(_diff_name_keys[i])
 		_diff_descs[i].text = Loc.t(_diff_desc_keys[i])
 	for i in _mode_buttons.size():
-		_mode_buttons[i].text = Loc.t(_mode_name_keys[i])
+		_mode_titles[i].text = Loc.t(_mode_name_keys[i])
+		_mode_buttons[i].accessibility_name = _mode_titles[i].text
 		_mode_descs[i].text = Loc.t(_mode_desc_keys[i])
 	if _mode != "":
 		for m in MODES:

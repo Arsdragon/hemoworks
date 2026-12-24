@@ -8,7 +8,7 @@ extends PanelContainer
 
 signal closed
 
-const ORGAN_DIR := "res://assets/sprites/organs/"
+## Ward coordinates belong to the painting only. The campaign graph and rules come from Meta.
 const DIFFS := ["easy", "normal", "hard"]
 const MOD_LABELS := {
 	"toxin_out": "CM_MOD_TOXIN",
@@ -20,37 +20,6 @@ const MOD_LABELS := {
 ## Modifiers where a value above 1 helps the player (everything else: above 1 hurts).
 const MOD_GOOD_UP := ["o2_out", "glucose_out", "vessel_capacity"]
 const MAP_IMAGE := "res://assets/branding/ark_map.png"
-
-
-## Small DNA helix drawn in code (used by the DNA counter).
-class DnaGlyph extends Control:
-	var tint: Color = UITheme.ACCENT
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		if size.x <= 2.0 or size.y <= 2.0:
-			return
-		var c: Vector2 = size * 0.5
-		var r: float = minf(size.x, size.y) * 0.40
-		var pa := PackedVector2Array()
-		var pb := PackedVector2Array()
-		var n := 16
-		for i in n:
-			var t: float = float(i) / float(n - 1)
-			var s: float = sin(t * TAU * 1.3)
-			var y: float = c.y - r + t * r * 2.0
-			pa.append(Vector2(c.x + s * r * 0.55, y))
-			pb.append(Vector2(c.x - s * r * 0.55, y))
-		draw_polyline(pa, tint, 2.0, true)
-		draw_polyline(pb, tint.lightened(0.2), 2.0, true)
-		for k in 3:
-			var t2: float = (float(k) + 0.5) / 3.0
-			var s2: float = sin(t2 * TAU * 1.3)
-			var y2: float = c.y - r + t2 * r * 2.0
-			draw_line(Vector2(c.x + s2 * r * 0.55, y2), Vector2(c.x - s2 * r * 0.55, y2),
-				Color(tint, 0.55), 1.4, true)
 
 
 ## Row of 0..3 stars.
@@ -95,6 +64,20 @@ class StarRow extends Control:
 
 ## The Ark cross-section: hull, chambers, vessel paths between wards and the ward nodes.
 class ArkMapView extends Control:
+	const STOPS := {
+		"airlock": Vector2(0.137, 0.555), "lymph_lagoon": Vector2(0.270, 0.439),
+		"chem_works": Vector2(0.391, 0.577), "thin_air": Vector2(0.508, 0.427),
+		"phage_nest": Vector2(0.622, 0.562), "drill_core": Vector2(0.753, 0.402),
+		"ark_heart": Vector2(0.872, 0.531), "allergy": Vector2(0.295, 0.155),
+		"thrombosis": Vector2(0.416, 0.795), "tumor": Vector2(0.655, 0.144),
+		"autoimmune": Vector2(0.750, 0.790),
+	}
+	const EMBLEMS := {
+		"airlock": "mucus", "lymph_lagoon": "lymph_node", "chem_works": "toxin",
+		"thin_air": "lung", "phage_nest": "sugar", "drill_core": "plaque",
+		"ark_heart": "heart", "allergy": "pollen", "thrombosis": "clot",
+		"tumor": "tumor", "autoimmune": "antibody",
+	}
 	signal node_pressed(index: int)
 	signal node_hovered(index: int)
 
@@ -119,7 +102,7 @@ class ArkMapView extends Control:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		clip_contents = true
 		resized.connect(queue_redraw)
-		_font = UITheme.font(700)
+		_font = ArkArt.font(700)
 		_plate = UITheme.box(Color(0.06, 0.04, 0.10, 0.80), 10, Color(UITheme.AMBER, 0.10), 1, 0)
 		_plate3 = UITheme.box(Color(0.06, 0.04, 0.10, 0.80), 10, Color(UITheme.AMBER, 0.28), 1, 0)
 		# ward names sit on near-solid pills, so the map art does not show through the letters
@@ -130,7 +113,7 @@ class ArkMapView extends Control:
 				_image = res as Texture2D
 		var gr := Gradient.new()
 		gr.set_color(0, Color(0.05, 0.03, 0.09, 0.0))
-		gr.set_color(1, Color(0.05, 0.03, 0.09, 0.78))
+		gr.set_color(1, Color(0.012, 0.024, 0.085, 0.33))
 		gr.add_point(0.62, Color(0.05, 0.03, 0.09, 0.0))
 		_vignette = GradientTexture2D.new()
 		_vignette.gradient = gr
@@ -140,19 +123,19 @@ class ArkMapView extends Control:
 		_vignette.width = 256
 		_vignette.height = 256
 
-	## Where the painted Ark is drawn: the largest 4:3 rect that fits, centred.
+	## The silhouette spans the map. The upper and lower margins can bleed into the frame.
 	func image_rect() -> Rect2:
 		var aspect := 4.0 / 3.0
 		var w: float = size.x
 		var h: float = w / aspect
-		if h > size.y:
+		if h < size.y:
 			h = size.y
 			w = h * aspect
 		return Rect2((size - Vector2(w, h)) * 0.5, Vector2(w, h))
 
 	func _process(delta: float) -> void:
 		var reduced: bool = bool(Game.settings.get("reduced_motion", false))
-		var motion: float = 0.25 if reduced else 1.0
+		var motion: float = 0.0 if reduced else 1.0
 		phase = fmod(phase + delta * motion, 100.0)
 		sel_t = 1.0 if reduced else minf(1.0, sel_t + delta * 4.0)
 		queue_redraw()
@@ -165,7 +148,10 @@ class ArkMapView extends Control:
 		var fy: float = float(lv.get("y", 0.5))
 		if _image != null:
 			var ir := image_rect()
-			return ir.position + Vector2(fx, fy) * ir.size
+			var uv: Vector2 = STOPS.get(str(lv.get("id", "")), Vector2(fx, fy))
+			if bool(lv.get("side", false)):
+				return uv * size
+			return ir.position + uv * ir.size
 		return Vector2(fx * size.x, fy * size.y)
 
 	func _node_radius() -> float:
@@ -288,7 +274,7 @@ class ArkMapView extends Control:
 		var n: int = clampi(int(a.distance_to(b) * (t1 - t0) / 10.0), 2, 200)
 		for k in n + 1:
 			var p: Vector2 = _curve_at(a, b, lerpf(t0, t1, float(k) / float(n)))
-			draw_circle(p, 1.6, Color(0.85, 0.80, 1.0, 0.35))
+			draw_circle(p, 1.6, Color(0.85, 0.80, 1.0, 0.64))
 
 	## Level names under the nodes, on a soft dark pill so they read over the painting.
 	func _draw_labels() -> void:
@@ -300,14 +286,16 @@ class ArkMapView extends Control:
 			var text := Loc.field(lv, "name")
 			var won: bool = Meta.level_won(nid)
 			var unlocked: bool = Meta.level_unlocked(nid)
-			var fs := 13
+			var fs := 15 if unlocked or i == selected_index else 14
 			var tw: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			# under the star plate of a won ward
 			var y: float = c.y + r + (36.0 if won else 14.0)
 			var pill := Rect2(Vector2(c.x - tw * 0.5 - 9.0, y), Vector2(tw + 18.0, 21.0))
+			pill.position.x = clampf(pill.position.x, 3.0, size.x - pill.size.x - 3.0)
+			pill.position.y = minf(pill.position.y, size.y - 24.0)
 			draw_style_box(_pill, pill)
-			var col: Color = Color(1.0, 0.93, 0.96) if unlocked else Color(0.75, 0.70, 0.82, 0.75)
-			draw_string(_font, Vector2(pill.position.x + 9.0, y + 15.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+			var col: Color = Color(1.0, 0.93, 0.96) if unlocked else Color(0.80, 0.82, 0.96, 0.87)
+			draw_string(_font, Vector2(pill.position.x + 9.0, pill.position.y + 15.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 	func _curve(a: Vector2, b: Vector2, n: int = 28, t0: float = 0.0, t1: float = 1.0) -> PackedVector2Array:
 		var pts := PackedVector2Array()
@@ -337,10 +325,13 @@ class ArkMapView extends Control:
 			var rr: float = r + (2.0 if hov else 0.0)
 			var rv: float = float(reveal.get(nid, 1.0))
 			if won:
-				draw_circle(c, rr + 16.0, Color(UITheme.PINK, 0.10))
-				draw_circle(c, rr, Color(UITheme.PINK.darkened(0.42), 1.0))
-				draw_circle(c, rr * 0.80, Color(UITheme.PINK, 0.90))
-				draw_circle(c, rr * 0.36, Color(1.0, 0.92, 0.95, 0.95))
+				draw_circle(c, rr + 14.0, Color(ArkArt.AQUA, 0.13))
+				draw_circle(c, rr + 1, Color("#09213a"), true, -1.0, true)
+				draw_arc(c, rr, 0, TAU, 48, ArkArt.AQUA, 2.6, true)
+				var emblem: Texture2D = ArkArt.icon(str(EMBLEMS.get(nid, "heart")))
+				if emblem != null:
+					var icon_box := Vector2.ONE * rr * 1.48
+					draw_texture_rect(emblem, Rect2(c - icon_box * 0.5, icon_box), false)
 				if Meta.level_stars(nid) >= 3:
 					# a perfect ward: a gold rim with a spark orbiting it
 					draw_arc(c, rr + 3.0, 0.0, TAU, 44, StarArt.GOLD_MID, 2.5, true)
@@ -466,6 +457,7 @@ class ArkMapView extends Control:
 
 var _view: ArkMapView
 var _card_box: VBoxContainer
+var _actions: VBoxContainer
 var _card_scroll: ScrollContainer
 var _title: Label
 var _dna_label: Label
@@ -523,8 +515,8 @@ func _build() -> void:
 		MonitorBox.animate(self)
 	var vp: Vector2 = get_viewport_rect().size
 	custom_minimum_size = Vector2(
-		clampf(vp.x * 0.815, 960.0, 1300.0),
-		clampf(vp.y * 0.86, 600.0, 780.0))
+		clampf(vp.x * 0.947, 1060.0, 1536.0),
+		clampf(vp.y * 0.927, 700.0, 896.0))
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 22)
@@ -577,7 +569,9 @@ func _build_header() -> HBoxContainer:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 
-	_title = UITheme.window_title("")
+	_title = UITheme.window_title("", 36)
+	_title.add_theme_font_override("font", ArkArt.font(740))
+	_title.add_theme_color_override("font_color", ArkArt.CORAL)
 	header.add_child(_title)
 
 	var chip := PanelContainer.new()
@@ -589,22 +583,18 @@ func _build_header() -> HBoxContainer:
 	chip_row.add_theme_constant_override("separation", 6)
 	chip.add_child(chip_row)
 
-	var glyph := DnaGlyph.new()
-	glyph.tint = UITheme.AMBER
-	glyph.custom_minimum_size = Vector2(20, 24)
-	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	chip_row.add_child(glyph)
+	chip_row.add_child(ArkArt.glyph("dna", 32))
 
 	_dna_label = Label.new()
 	_dna_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_dna_label.add_theme_font_override("font", UITheme.font(700))
+	_dna_label.add_theme_font_override("font", ArkArt.font(700))
 	_dna_label.add_theme_font_size_override("font_size", 17)
 	_dna_label.add_theme_color_override("font_color", UITheme.AMBER)
 	chip_row.add_child(_dna_label)
 
 	_genome_btn = Button.new()
 	_genome_btn.custom_minimum_size = Vector2(120, 42)
-	_genome_btn.add_theme_font_override("font", UITheme.font(700))
+	_genome_btn.add_theme_font_override("font", ArkArt.font(700))
 	_genome_btn.add_theme_font_size_override("font_size", 17)
 	_genome_btn.focus_mode = Control.FOCUS_NONE
 	_genome_btn.mouse_entered.connect(_hover_sfx)
@@ -621,7 +611,7 @@ func _build_header() -> HBoxContainer:
 
 func _build_card() -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(374, 0)
+	card.custom_minimum_size = Vector2(405, 0)
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# opaque: nothing of the window shows through the ward's description
 	card.add_theme_stylebox_override("panel", UITheme.card_box(Color(UITheme.BORDER, 0.5), 0, 14.0))
@@ -633,17 +623,23 @@ func _build_card() -> PanelContainer:
 	card_margin.add_theme_constant_override("margin_bottom", 14)
 	card.add_child(card_margin)
 
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	card_margin.add_child(column)
 	_card_scroll = ScrollContainer.new()
 	_card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_card_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card_margin.add_child(_card_scroll)
+	column.add_child(_card_scroll)
 
 	_card_box = VBoxContainer.new()
 	_card_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# fills the card's height, so Start can sit at its bottom
+	# Keep navigation and Start visible even on the longest mission description.
 	_card_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_card_box.add_theme_constant_override("separation", 9)
 	_card_scroll.add_child(_card_box)
+	_actions = VBoxContainer.new()
+	_actions.add_theme_constant_override("separation", 9)
+	column.add_child(_actions)
 	return card
 
 
@@ -758,9 +754,10 @@ func _on_node_hovered(_idx: int) -> void:
 func _rebuild_card() -> void:
 	if _card_box == null:
 		return
-	for c in _card_box.get_children():
-		_card_box.remove_child(c)
-		c.queue_free()
+	for box: VBoxContainer in [_card_box, _actions]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
 	if _card_scroll != null:
 		_card_scroll.scroll_vertical = 0
 
@@ -781,10 +778,15 @@ func _rebuild_card() -> void:
 	var title := Label.new()
 	title.text = Loc.field(lv, "name")
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.add_theme_font_override("font", UITheme.font(800))
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_override("font", ArkArt.font(800))
+	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", UITheme.TEXT)
 	_card_box.add_child(title)
+	var vista_path := ArkArt.WARDS % lid
+	if ResourceLoader.exists(vista_path):
+		var vista := ArkArt.picture(load(vista_path), Vector2(0, 166), true)
+		vista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_card_box.add_child(vista)
 
 	var ward := Label.new()
 	var main_n := 0
@@ -798,7 +800,7 @@ func _rebuild_card() -> void:
 		ward.text = Loc.t("CM_SIDE_WARD")
 	else:
 		ward.text = Loc.t("CM_WARD", [main_i, main_n])
-	ward.add_theme_font_size_override("font_size", 13)
+	ward.add_theme_font_size_override("font_size", 16)
 	ward.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 	_card_box.add_child(ward)
 
@@ -811,7 +813,7 @@ func _rebuild_card() -> void:
 	_card_box.remove_child(ward)
 	ward_row.add_child(ward)
 	var star_row := StarRow.new()
-	star_row.star_radius = 10.0
+	star_row.star_radius = 12.0
 	star_row.gap = 7.0
 	star_row.size_flags_horizontal = Control.SIZE_SHRINK_END
 	ward_row.add_child(star_row)
@@ -820,7 +822,7 @@ func _rebuild_card() -> void:
 	var desc := Label.new()
 	desc.text = Loc.field(lv, "desc")
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.add_theme_font_size_override("font_size", 14)
+	desc.add_theme_font_size_override("font_size", 15)
 	desc.add_theme_color_override("font_color", UITheme.TEXT)
 	_card_box.add_child(desc)
 
@@ -839,7 +841,7 @@ func _rebuild_card() -> void:
 		var mod_title := Label.new()
 		mod_title.text = Loc.t("CM_MODS_TITLE")
 		mod_title.uppercase = true
-		mod_title.add_theme_font_override("font", UITheme.font(800))
+		mod_title.add_theme_font_override("font", ArkArt.font(800))
 		mod_title.add_theme_font_size_override("font_size", 12)
 		mod_title.add_theme_color_override("font_color", Color(UITheme.TEXT_DIM, 0.9))
 		_card_box.add_child(mod_title)
@@ -858,7 +860,7 @@ func _rebuild_card() -> void:
 	var reward := Label.new()
 	reward.text = Loc.t("CM_REWARD", [int(lv.get("reward", 0))])
 	reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	reward.add_theme_font_override("font", UITheme.font(700))
+	reward.add_theme_font_override("font", ArkArt.font(700))
 	reward.add_theme_font_size_override("font_size", 15)
 	reward.add_theme_color_override("font_color", UITheme.AMBER)
 	_card_box.add_child(reward)
@@ -875,22 +877,17 @@ func _rebuild_card() -> void:
 	_card_box.add_child(_divider())
 	_add_star_criteria(stars)
 
-	# the rest of the card (difficulty, Start) sits at its bottom
-	var push := Control.new()
-	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card_box.add_child(push)
-	_card_box.add_child(_divider())
+	_actions.add_child(_divider())
 
 	var diff_title := Label.new()
 	diff_title.text = Loc.t("CM_DIFFICULTY")
 	diff_title.add_theme_font_size_override("font_size", 13)
 	diff_title.add_theme_color_override("font_color", UITheme.TEXT_DIM)
-	_card_box.add_child(diff_title)
+	_actions.add_child(diff_title)
 
 	var diff_row := HBoxContainer.new()
 	diff_row.add_theme_constant_override("separation", 6)
-	_card_box.add_child(diff_row)
+	_actions.add_child(diff_row)
 	var group := ButtonGroup.new()
 	for did in DIFFS:
 		var b := Button.new()
@@ -898,10 +895,10 @@ func _rebuild_card() -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		b.set_pressed_no_signal(did == _difficulty)
-		b.custom_minimum_size = Vector2(0, 34)
+		b.custom_minimum_size = Vector2(0, 40)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_font_size_override("font_size", 15)
 		b.mouse_entered.connect(_hover_sfx)
 		b.pressed.connect(_on_difficulty.bind(did))
 		UITheme.animate_key(b)
@@ -913,7 +910,7 @@ func _rebuild_card() -> void:
 		lock_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lock_hint.add_theme_font_size_override("font_size", 14)
 		lock_hint.add_theme_color_override("font_color", UITheme.WARN)
-		_card_box.add_child(lock_hint)
+		_actions.add_child(lock_hint)
 
 	if lid == "airlock" and not bool(Game.settings.get("tutorial_done", false)):
 		var first := Label.new()
@@ -933,15 +930,15 @@ func _rebuild_card() -> void:
 
 	var start := Button.new()
 	start.text = Loc.t("CM_START")
-	start.custom_minimum_size = Vector2(0, 48)
+	start.custom_minimum_size = Vector2(0, 62)
 	start.disabled = not unlocked
 	start.focus_mode = Control.FOCUS_NONE
-	start.add_theme_font_override("font", UITheme.font(800))
+	start.add_theme_font_override("font", ArkArt.font(800))
 	start.add_theme_font_size_override("font_size", 20)
 	start.mouse_entered.connect(_hover_sfx)
 	start.pressed.connect(_start_selected)
-	_style_primary(start)
-	_card_box.add_child(start)
+	ArkArt.primary(start, 26)
+	_actions.add_child(start)
 	# the new card fades in instead of snapping (alpha only: it lives in a container)
 	UIMotion.refresh(_card_box, 0.0)
 
@@ -952,7 +949,7 @@ func _add_star_criteria(earned: int) -> void:
 	var head := Label.new()
 	head.text = Loc.t("UIP_STARS_TITLE")
 	head.uppercase = true
-	head.add_theme_font_override("font", UITheme.font(800))
+	head.add_theme_font_override("font", ArkArt.font(800))
 	head.add_theme_font_size_override("font_size", 12)
 	head.add_theme_color_override("font_color", Color(UITheme.TEXT_DIM, 0.9))
 	_card_box.add_child(head)
@@ -987,7 +984,7 @@ func _add_star_criteria(earned: int) -> void:
 			dna.text = Loc.t("UIP_STAR_DNA", [bonus])
 			dna.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			dna.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			dna.add_theme_font_override("font", UITheme.font(700))
+			dna.add_theme_font_override("font", ArkArt.font(700))
 			dna.add_theme_font_size_override("font_size", 13)
 			dna.add_theme_color_override("font_color", UITheme.AMBER)
 			row.add_child(dna)
@@ -1011,7 +1008,7 @@ func _card_row(key: String, value: String, value_color: Color) -> void:
 	v.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	v.custom_minimum_size = Vector2(84, 0)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.add_theme_font_override("font", UITheme.font(700))
+	v.add_theme_font_override("font", ArkArt.font(700))
 	v.add_theme_font_size_override("font_size", 14)
 	v.add_theme_color_override("font_color", value_color)
 	row.add_child(v)
@@ -1219,20 +1216,3 @@ func _style_button(b: Button, accent: Color) -> void:
 	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(UITheme.TEXT_DIM, 0.55))
 	UITheme.animate_key(b)
-
-
-func _style_primary(b: Button) -> void:
-	b.add_theme_stylebox_override("normal", UITheme.kbox(UITheme.PINK.darkened(0.42), 14,
-		Color(UITheme.PINK.lightened(0.15), 0.9), 2, 10))
-	b.add_theme_stylebox_override("hover", UITheme.kbox(UITheme.PINK.darkened(0.30), 14,
-		UITheme.PINK.lightened(0.3), 2, 10))
-	b.add_theme_stylebox_override("pressed", UITheme.kbox(UITheme.PINK.darkened(0.52), 14,
-		Color.WHITE, 2, 10))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_stylebox_override("disabled", UITheme.kbox(Color(0.16, 0.13, 0.21, 0.6), 14,
-		Color(UITheme.BORDER, 0.22), 1, 10))
-	b.add_theme_color_override("font_color", Color(1.0, 0.96, 0.97))
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", Color.WHITE)
-	b.add_theme_color_override("font_disabled_color", Color(UITheme.TEXT_DIM, 0.55))
-	UITheme.animate_key(b, 0.9, true)

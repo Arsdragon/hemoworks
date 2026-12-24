@@ -1,0 +1,42 @@
+{
+	"ARK_APPLY": {
+		"ru": "Применить за %s",
+		"en": "Apply for %s"
+	},
+	"ARK_EVOLUTION_KEYS": {
+		"ru": "Выберите мутацию стрелками, подтвердите выбор клавишей Enter",
+		"en": "Choose a mutation with the arrow keys and press Enter to apply it"
+	},
+	"ARK_TAB": {
+		"ru": "Атлас",
+		"en": "Art Atlas"
+	},
+	"ARK_VIEW": {
+		"ru": "Развернуть",
+		"en": "Enlarge"
+	},
+	"ARK_ATLAS_HINT": {
+		"ru": "Выберите раздел слева. Листайте иллюстрации кнопками или клавишами PgUp и PgDn.",
+		"en": "Select a chapter on the left. Browse with the buttons or PgUp and PgDn."
+	},
+	"ARK_ATLAS_OPEN": {
+		"ru": "Открыть в атласе",
+		"en": "View in atlas"
+	},
+	"ARK_ATLAS_PREV": {
+		"ru": "Предыдущая иллюстрация",
+		"en": "Previous illustration"
+	},
+	"ARK_ATLAS_NEXT": {
+		"ru": "Следующая иллюстрация",
+		"en": "Next illustration"
+	},
+	"ARK_CRED_ART": {
+		"ru": "Иллюстрации и спрайты созданы с помощью OpenAI ImageGen для HEMOWORKS. В оригинальной версии использовались рендеры из Blender.",
+		"en": "Illustrations and sprites created with OpenAI ImageGen for HEMOWORKS. The original edition used Blender renders."
+	},
+	"ARK_CRED_FONT": {
+		"ru": "Onest © 2021 The Onest Project Authors, лицензия SIL OFL 1.1. Дополнительно используются системные шрифты.",
+		"en": "Onest © 2021 The Onest Project Authors, SIL OFL 1.1. Additional type comes from system fonts."
+	}
+}

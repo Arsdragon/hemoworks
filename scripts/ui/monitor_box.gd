@@ -1,10 +1,7 @@
 class_name MonitorBox
 extends StyleBox
-## The "medical monitor" look for read-outs and windows: a chamfered dark-glass screen with
-## ECG-paper grid, a hairline bezel, bright corner brackets and a glass glare. With `flesh` the screen
-## sits in a living membrane rim (the ark grew its own monitors): a glossy coral rim beaded with lipid
-## heads, and a heartbeat blip in the bottom bezel. Flesh windows breathe when their owner redraws every
-## frame: call MonitorBox.animate(control) once.
+## Shared chamfered instrument glass. Windows use an illuminated outer line,
+## readouts inherit the colour of their metric, and text surfaces stay opaque.
 
 @export var bg_color := Color(0.025, 0.05, 0.075, 0.92)
 @export var border_color := Color(0.36, 0.92, 0.95, 0.32)
@@ -30,16 +27,21 @@ extends StyleBox
 ## A translucent bg_color is laid over a solid dark base, so tinted cards keep their tint.
 @export var solid := false
 
-const SOLID_BASE := Color(0.012, 0.03, 0.045, 1.0)
+const SOLID_BASE := Color(0.018, 0.033, 0.087, 1.0)
 
-## Keep a control redrawing every frame while it is visible, so a flesh rim breathes.
+## Only the ECG and the outer edge of an open dialog need animation.
 static func animate(c: CanvasItem) -> void:
 	var b := Breather.new()
 	b.name = "MonitorBreath"
 	c.add_child(b)
 
 class Breather extends Node:
-	func _process(_delta: float) -> void:
+	var _remaining := 0.0
+	func _process(delta: float) -> void:
+		_remaining -= delta
+		if _remaining > 0.0 or UIMotion.reduced():
+			return
+		_remaining = 1.0 / 24.0
 		var p := get_parent() as CanvasItem
 		if p != null and p.is_visible_in_tree():
 			p.queue_redraw()
@@ -53,7 +55,7 @@ func _get_draw_rect(rect: Rect2) -> Rect2:
 func _draw(ci: RID, rect: Rect2) -> void:
 	if rect.size.x < 8.0 or rect.size.y < 8.0:
 		return
-	var t: float = float(Time.get_ticks_msec()) / 1000.0
+	var t: float = 0.0 if UIMotion.reduced() else float(Time.get_ticks_msec()) * 0.001
 	var c: float = minf(cut, minf(rect.size.x, rect.size.y) * 0.3)
 	if flesh:
 		_draw_flesh(ci, rect, c, t)
@@ -67,8 +69,21 @@ func _draw(ci: RID, rect: Rect2) -> void:
 	var oct := _octagon(rect, c)
 	if solid:
 		RenderingServer.canvas_item_add_polygon(ci, oct, PackedColorArray([SOLID_BASE]))
-	var top_c := Color(bg_color.lightened(0.07), bg_color.a)
-	var bot_c := Color(bg_color.darkened(0.25), bg_color.a)
+	var base := bg_color
+	# Keep intentionally transparent focus rings and solid status colours intact.
+	if base.a > 0.55 and base.v < 0.38:
+		base = base.lerp(Color(0.027, 0.059, 0.144, base.a), 0.56)
+	var top_c := Color(base.lightened(0.044), base.a)
+	var bot_c := Color(base.darkened(0.22), base.a)
+	if solid and top_line > 0.0:
+		top_c = base.lerp(Color(accent, base.a), 0.215)
+		bot_c = base.lerp(Color(accent, base.a), 0.042)
+	elif flesh:
+		top_c = Color("#0b1a36")
+		bot_c = Color("#070e21")
+	elif not solid and base.a > 0.6 and base.v > 0.42:
+		top_c = Color(base.lightened(0.18), base.a)
+		bot_c = Color(base.darkened(0.37), base.a)
 	var cols := PackedColorArray()
 	for p in oct:
 		var k: float = clampf((p.y - rect.position.y) / rect.size.y, 0.0, 1.0)
@@ -172,7 +187,7 @@ func _draw_grid(ci: RID, r: Rect2, c: float) -> void:
 
 func _draw_brackets(ci: RID, r: Rect2, c: float) -> void:
 	var L: float = minf(bracket_len, minf(r.size.x, r.size.y) * 0.22)
-	var col := Color(accent, 0.9)
+	var col := Color(accent, 0.98 if flesh else minf(0.84, accent.a))
 	var x0 := r.position.x
 	var y0 := r.position.y
 	var x1 := r.end.x
@@ -185,8 +200,8 @@ func _draw_brackets(ci: RID, r: Rect2, c: float) -> void:
 	]
 	for s in sets:
 		var pts := PackedVector2Array(s)
-		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([Color(col, 0.22)]), 5.0, true)
-		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([col]), 2.0, true)
+		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([Color(col, 0.12 * col.a)]), 5.0, true)
+		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([col]), 2.15 if flesh else 1.45, true)
 
 
 ## Where the heartbeat sits on the bottom edge and its P-QRS-T shape (x offset, y offset).
@@ -221,74 +236,12 @@ func _draw_blip_glow(ci: RID, r: Rect2, t: float) -> void:
 	RenderingServer.canvas_item_add_polyline(ci, beat, PackedColorArray([Color(accent.lightened(0.4), 0.55 + 0.45 * glow)]), 1.6, true)
 
 
-## The living rim: a soft, slowly breathing membrane around the screen.
+## A quiet edge light leaves space for the illustration inside each window.
 func _draw_flesh(ci: RID, r: Rect2, c: float, t: float) -> void:
-	var w := flesh_w
-	var glow := _blob(r.grow(w + 5.0), c + w + 6.0, t, 0.3, 2.2)
-	RenderingServer.canvas_item_add_polygon(ci, glow, PackedColorArray([Color(flesh_tint, 0.07)]))
-	var outer := _blob(r.grow(w), c + w, t, 0.0, 1.6)
-	# rim: darker at the bottom, glossy at the top
-	var cols := PackedColorArray()
-	var top_c := Color(flesh_tint.lightened(0.05), 0.62)
-	var bot_c := Color(flesh_tint.darkened(0.45), 0.66)
-	for p in outer:
-		var k: float = clampf((p.y - r.position.y) / maxf(1.0, r.size.y), 0.0, 1.0)
-		cols.append(top_c.lerp(bot_c, k))
-	RenderingServer.canvas_item_add_polygon(ci, outer, cols)
-	# inner shadow where the screen is set into the tissue
-	var seat := _octagon(r.grow(2.5), c + 1.0)
-	RenderingServer.canvas_item_add_polygon(ci, seat, PackedColorArray([Color(0.10, 0.02, 0.06, 0.75)]))
-	# a glossy highlight along the top-left of the rim
-	var hl := PackedVector2Array()
-	var cnt := outer.size()
-	for i in cnt:
-		var p := outer[i]
-		if p.y < r.position.y + r.size.y * 0.25 and p.x < r.position.x + r.size.x * 0.55:
-			hl.append(p + (r.get_center() - p).normalized() * (w * 0.45))
-	if hl.size() >= 2:
-		RenderingServer.canvas_item_add_polyline(ci, hl, PackedColorArray([Color(1, 0.92, 0.95, 0.28)]), 1.6, true)
-	# lipid heads: pearly beads along the outer leaflet
-	var step := 3
-	for i in range(0, cnt, step):
-		var p := outer[i]
-		var inward := (r.get_center() - p).normalized()
-		var bead := p + inward * 2.2
-		var a: float = 0.28 + 0.14 * sin(t * 1.3 + float(i) * 0.7)
-		RenderingServer.canvas_item_add_circle(ci, bead, 1.7, Color(1.0, 0.86, 0.90, a))
-
-
-## A rounded rectangle whose outline breathes (amplitude `amp` px), dense enough for beads.
-func _blob(r: Rect2, rad: float, t: float, phase: float, amp: float) -> PackedVector2Array:
-	rad = minf(rad, minf(r.size.x, r.size.y) * 0.5)
-	var pts := PackedVector2Array()
-	var corners := [
-		[r.position + Vector2(r.size.x - rad, rad), -PI * 0.5],
-		[r.position + Vector2(r.size.x - rad, r.size.y - rad), 0.0],
-		[r.position + Vector2(rad, r.size.y - rad), PI * 0.5],
-		[r.position + Vector2(rad, rad), PI],
-	]
-	var idx := 0
-	for ci_ in corners.size():
-		var cc: Vector2 = corners[ci_][0]
-		var a0: float = corners[ci_][1]
-		for i in 7:
-			var a: float = a0 + PI * 0.5 * float(i) / 6.0
-			pts.append(cc + Vector2(cos(a), sin(a)) * (rad + _wob(idx, t, phase, amp)))
-			idx += 1
-		# the straight edge to the next corner, sampled every ~22 px so it breathes too
-		var nxt: Vector2 = corners[(ci_ + 1) % 4][0]
-		var a1: float = a0 + PI * 0.5
-		var dir := Vector2(cos(a1), sin(a1))
-		var from: Vector2 = cc + dir * rad
-		var to: Vector2 = nxt + dir * rad
-		var seg: float = from.distance_to(to)
-		var steps := int(seg / 22.0)
-		for s in range(1, steps):
-			var p: Vector2 = from.lerp(to, float(s) / float(steps))
-			pts.append(p + dir * _wob(idx, t, phase, amp))
-			idx += 1
-	return pts
-
-
-func _wob(i: int, t: float, phase: float, amp: float) -> float:
-	return amp * (0.7 * sin(t * 1.4 + float(i) * 0.55 + phase + float(seed_value)) + 0.3 * sin(t * 2.3 + float(i) * 1.3))
+	var rim := _octagon(r.grow(3.0), c + 1.5)
+	rim.append(rim[0])
+	var shade := _octagon(Rect2(r.position + Vector2(0, 9), r.size).grow(6.0), c + 4.0)
+	RenderingServer.canvas_item_add_polygon(ci, shade, PackedColorArray([Color(0.005, 0.009, 0.035, 0.36)]))
+	RenderingServer.canvas_item_add_polyline(ci, rim, PackedColorArray([Color(accent, 0.062)]), 11.0, true)
+	RenderingServer.canvas_item_add_polyline(ci, rim, PackedColorArray([Color(accent, 0.08)]), 5.0, true)
+	RenderingServer.canvas_item_add_polyline(ci, rim, PackedColorArray([Color(accent, 0.20 + 0.055 * sin(t * 2.1))]), 1.1, true)
