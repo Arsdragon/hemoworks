@@ -1,32 +1,24 @@
 # HEMOWORKS
 
-**HEMOWORKS** — двумерная фабрика-«башенная защита» на сетке, в которой вы управляете
-иммунной системой живого космического корабля Носителя. Вместо конвейеров вы прокладываете
-**кровеносные сосуды** от сердца к органам, кормите их глюкозой и кислородом и защищаете
-от инфекции: патогены атакуют органы, могут плыть по вашим же сосудам и заражать кровь.
-Стиль — мягкий пастельный «биолюминесцентный коралловый риф»: округлые формы, без крови
-и расчленёнки. Движок — **Godot 4.7.2**, GDScript, рендерер Compatibility, сетка 72×56
-клеток по 32 px.
+**Вы управляете иммунной системой живого космического корабля.** Соедините сердце с лёгким и кишечником, чтобы запустить обмен веществ. Укрепите оборону у раны. Когда фаг проникнет в кровоток, придётся выбирать, какую ветвь перекрыть и какие органы временно оставить без питания.
+
+![Главное меню HEMOWORKS](docs/visual-remake/menu.webp)
+
+[Все скриншоты и сборка](docs/visual-remake/README.md) · [Управление](#управление) · [Запуск из исходников](#запуск-и-сборка) · [English](#english)
+
+| Кровообращение и оборона | Карта Носителя |
+|---|---|
+| ![Сердце и работающие органы](docs/visual-remake/game.webp) | ![Выбор отсека кампании](docs/visual-remake/campaign.webp) |
 
 ## Что есть в игре
 
-- **Режимы:** обучение (21+ шагов «поставь → смотри», к концу — укреплённая база), кампания из
-  20 волн с боссом Споровой Матерью, бесконечная «Хроническая лихорадка» (рекорд сохраняется),
-  песочница «Чашка Петри».
-- **Сложность:** лёгкая / нормальная / сложная (выбор в «Новой игре»).
-- **Кампания-болезни:** 7 отсеков Носителя, у каждого своя болезнь со своим правилом (простуда, бактериемия, отравление, лёгкие курильщика, диабет, атеросклероз, аритмия). За победы — ДНК.
-- **Геном:** 19 генов в 4 ветках за ДНК — усиления, стартовые бонусы, III уровень органов и 4 новые клетки (макрофаг, комплемент, селезёнка, NK-клетка).
-- **Уровни органов:** любой орган улучшается в бою до II (и III с геном «Зрелость клеток»).
-- **Органы (11):** сердце, лёгкое, кишечник, печень, мембрана, тучная клетка, железа антител,
-  лимфоузел, нервный узел, стволовая клетка (ремонт), насосный узел (подкачка давления).
-- **Способности:** лихорадка (F) — временный рывок обороны ценой износа органов; антибиотик (B) —
-  мгновенная чистка крови.
-- **Враги:** споровый клещ, бурильщик, фаг (ныряет в сосуды), споровый мешок (прорастает в
-  ткани), босс Споровая Мать.
-- **Системы:** давление и пропускная способность сосудов, разрывы, клапаны, заражение крови,
-  плесень ткани, кислород/глюкоза/токсины, 12 мутаций-компромиссов, 12 достижений.
-- **Три биома** (Лёгочный риф, Мятная лагуна, Персиковые дюны) — по зерну карты.
-- **Доступность:** меньше движения, высокий контраст, помощь гомеостаза (автопульс), RU/EN.
+- **Обучение, кампания и свободная игра.** На карте Носителя 7 основных и 4 побочных отсека. В каждом своё заболевание. Для свободной игры откройте бесконечную «Хроническую лихорадку» или песочницу «Чашка Петри».
+- **Живая сеть.** Прокладывайте сосуды и артерии, следите за давлением, удаляйте токсины, перекрывайте клапаны при заражении. Ускорить оборону поможет лихорадка, очистить кровь — антибиотик.
+- **15 органов и клеток.** Сердце, лёгкое, кишечник, печень, мембрана, тучная клетка, железа антител, лимфоузел, нервный узел, стволовая клетка и насосный узел. В геноме можно открыть макрофаг, комплемент, селезёнку и NK-клетку.
+- **6 противников.** Споровый клещ, бурильщик, фаг, споровый мешок, Споровая Мать и опухоль.
+- **Развитие.** За ДНК изучайте 19 генов в четырёх ветвях. Внутри боя выбирайте из 12 мутаций с преимуществами и побочными эффектами. В игре 18 достижений.
+- **Иллюстрированный атлас.** В энциклопедии доступны 102 рисунка в девяти главах. Увеличивайте их и листайте внутри каждой главы.
+- **Настройки.** Русский и английский языки, три уровня сложности, высокий контраст, уменьшение движения и помощь гомеостаза.
 
 ## Управление
 
@@ -40,66 +32,24 @@
 | Отменить постройку | Ctrl+Z (15 секунд, полный возврат) |
 | Мембраны полосой | Shift + тянуть |
 | Пауза / скорость | Пробел / кнопки ×1 ×2 ×3 |
-| Эволюция | E |
+| Эволюция | E, стрелки для выбора, Enter для применения |
 | Справка по управлению | F1 |
 | Меню / отмена | Esc |
 
-## Как запустить из редактора
+## Запуск и сборка
 
-1. Установите Godot 4.7.2 (Standard, не .NET).
-2. Откройте `project.godot` в редакторе и нажмите **F5** (главная сцена — `scenes/main.tscn`).
-3. Либо из консоли:
+Импортируйте `project.godot` в **Godot 4.7.2 Standard** и нажмите **F5**. Главная сцена лежит в `scenes/main.tscn`.
+Для запуска из терминала поместите исполняемый файл Godot в `PATH` под именем `godot`.
+Все команды выполняются из корня проекта.
 
-```powershell
-& "C:\Users\Пользователь\tools\godot\Godot_v4.7.2-stable_win64_console.exe" --path .
+```sh
+godot --headless --path . --import
+godot --path .
 ```
 
-Для отладочного прогона без окна есть аргументы после `--`:
-
-```powershell
-& "C:\Users\Пользователь\tools\godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -- --demo --enemies --sim=30 --frames=30 --report
-```
-
-`--demo` строит демо-базу, `--sim=SECONDS` ускоряет симуляцию, `--report` печатает
-показатели жизнедеятельности.
-
-## Сборка Windows
-
-Требуются установленные шаблоны экспорта Godot 4.7.2 (папка
-`%APPDATA%\Godot\export_templates\4.7.2.stable`).
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools/build.ps1
-```
-
-Скрипт импортирует ресурсы, собирает релизный пресет **Windows Desktop** из
-`export_presets.cfg` и печатает размер результата. Готовый файл:
-
-```
-build/windows/HEMOWORKS.exe
-```
-
-PCK встроен в exe, архитектура x86_64, кодовая подпись отключена. JSON-файлы из
-`data/` и `locale/` читаются через `FileAccess` во время работы, поэтому они включены
-в сборку фильтром `include_filter`. Если добавите новые JSON в эти папки, они попадут
-в пакет автоматически; не удаляйте этот фильтр из пресета.
-
-Дополнительные параметры скрипта: `-DebugBuild` (debug-экспорт), `-Godot <путь>`,
-`-Preset <имя>`, `-OutExe <путь>`. При любой ошибке скрипт завершается с ненулевым кодом.
-
-Проверка собранного exe (релизная сборка — GUI-приложение, поэтому PowerShell
-запускает её асинхронно; `-Wait` и перенаправление вывода обязательны):
-
-```powershell
-$report = "build\windows\report.txt"
-Start-Process -Wait -NoNewWindow -FilePath "build\windows\HEMOWORKS.exe" `
-  -ArgumentList '--headless','--','--demo','--sim=10','--frames=20','--report' `
-  -RedirectStandardOutput $report
-Get-Content $report | Select-String "REPORT"
-```
-
-В выводе должна быть строка `REPORT ... organs=N` с `N > 1` — это значит, что данные
-из `data/*.json` найдены внутри пакета.
+Для сборки Windows x86_64, Linux x86_64 и Web установите шаблоны экспорта этой же версии.
+Команды подготовки, упаковки ZIP и запуска Web есть в [инструкции по сборке](docs/visual-remake/README.md#сборка-игры).
+В Windows также можно использовать `powershell -ExecutionPolicy Bypass -File tools/build.ps1`.
 
 ## Структура проекта
 
@@ -114,9 +64,9 @@ data/               organs.json, enemies.json, waves.json, mutations.json — б
 locale/             core.json + по одному JSON на задачу/экран (ru/en)
 scenes/             main.tscn (меню), world.tscn (игра)
 shaders/            map.gdshader, menu_bg.gdshader
-assets/             спрайты и сгенерированное аудио
-tools/              build.ps1, gen_audio.py, blender/make_sprites.py
-export_presets.cfg  пресет экспорта Windows Desktop
+assets/             спрайты, атлас, фоны, шрифты, музыка и звуки
+tools/              qa.py, art_assets.py, package_game.py, build.ps1, gen_audio.py
+export_presets.cfg  пресеты Windows Desktop, Linux и Web
 ```
 
 `world.gd` создаёт дочерние узлы в порядке отрисовки: MapView, OrganLayer, BloodView,
@@ -124,7 +74,10 @@ Enemies, Defense, Fx, BuildTool, Camera, Waves, HUD — и вызывает у �
 
 ## Проверки (QA)
 
-```powershell
+Для тестов нужен Python 3. Если Godot отсутствует в `PATH`, задайте полный путь к консольному исполняемому файлу в переменной окружения `GODOT`. Прогоны `qa.py` используют отдельный временный профиль.
+
+```sh
+python tools/art_assets.py    # контрольные суммы 165 игровых изображений
 python tools/qa.py --quick    # все режимы, сохранения, переводы, 100 карт, бот-обучение
 python tools/qa.py            # + все сложности и полный прогон кампании ботом
 ```
@@ -132,60 +85,24 @@ python tools/qa.py            # + все сложности и полный пр
 Отладочные аргументы (после `--`): `--mode=`, `--difficulty=`, `--seed=`, `--demo`, `--enemies`,
 `--sim=`, `--report`, `--shot=PATH`, `--bot`, `--tutbot`, `--stress=N`, `--mapcheck=N`.
 
-## Регенерация ассетов
+## Исходная графика и звук
 
-**Аудио** (нужен Python 3 с numpy; синтез детерминированный, без сэмплов):
+[Таблица графики](tools/art-manifest.tsv) сопоставляет игровые файлы с оригиналами из `HEMOWORKS-Art-236.zip`.
+[Инструкция по графике](docs/visual-remake/README.md#оригиналы-и-игровые-файлы) объясняет, как собрать изображения и проверить результат.
+Готовые спрайты и иллюстрации уже входят в проект.
 
-```powershell
-python tools/gen_audio.py
-```
-
-Результат — WAV-файлы в `assets/audio/` (эффекты 44.1 кГц и два 64-секундных
-бесшовных музыкальных цикла 22.05 кГц).
-
-**Спрайты** (Blender 5.0, headless-рендер 256×256 PNG с прозрачностью):
-
-```powershell
-& "C:\Users\Пользователь\AppData\Local\Programs\Blender 3D\blender.exe" -b --factory-startup -P tools/blender/make_sprites.py -- all
-```
-
-Можно перечислить только нужные модели: `-- heart lung phage`. Подробности —
-в `tools/blender/README.md`. Контактный лист: `python tools/blender/contact_sheet.py`.
+Старый [генератор моделей Blender](tools/blender/README.md) пишет в каталог игровых спрайтов.
+Для экспериментов запустите его в отдельной копии проекта. Скрипт `python tools/gen_audio.py`
+с зависимостью NumPy создаёт процедурные эффекты и звуковые циклы в `assets/audio/`.
 
 ## English
 
-**HEMOWORKS** is a 2D grid-based factory/tower-defense game about the immune system of a
-living space host. You route blood vessels from the heart to organs, feed them glucose and
-oxygen, and fight infection: pathogens attack organs and can travel along your own vessels.
-The art is a soft pastel "bioluminescent coral reef" with rounded shapes and no gore.
-Built with Godot 4.7.2 (GDScript, Compatibility renderer, 72×56 grid of 32 px cells).
+**HEMOWORKS** is a factory and tower defense game inside a living starship. Connect organs to a beating heart, keep oxygen and glucose flowing, and defend the vessel network from infection.
 
-Open `project.godot` in Godot 4.7.2 and press **F5** (main scene `scenes/main.tscn`), or run
-the project from the command line with `--path .`.
+Open `project.godot` in **Godot 4.7.2 Standard** and press **F5**. All runtime art is included.
+Choose English in Settings. Start with the tutorial, then pick a ward on the campaign map.
+Open **Codex → Atlas** to explore 102 illustrations in nine chapters.
 
-Build the Windows release with:
+Use **WASD** to move, the **mouse wheel** to zoom, **1–9, 0** for organs, **V** for vessels, **R** for arteries and **C** for valves. **Space** pauses, **E** opens evolution, the **arrow keys** select a mutation and **Enter** applies it. **F1** shows controls and **Esc** opens the menu or cancels a selection.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools/build.ps1
-```
-
-The executable is written to `build/windows/HEMOWORKS.exe` with an embedded PCK and the
-`data/` and `locale/` JSON files packed in. The release build is a GUI application, so
-PowerShell does not wait for it by default; capture its output like this:
-
-```powershell
-$report = "build\windows\report.txt"
-Start-Process -Wait -NoNewWindow -FilePath "build\windows\HEMOWORKS.exe" `
-  -ArgumentList '--headless','--','--demo','--sim=10','--frames=20','--report' `
-  -RedirectStandardOutput $report
-Get-Content $report | Select-String "REPORT"
-```
-
-The output must contain a `REPORT ... organs=N` line with `N > 1`.
-
-Controls: **WASD/arrows** pan, **mouse wheel** zoom, **middle drag** pan the map, **1–8**
-place organs, **V** vessel, **R** artery, **C** valve, **X** remove, **Q** pipette,
-**Space** pause, **E** evolution, **Esc** menu/deselect.
-
-Regenerate procedural audio with `python tools/gen_audio.py` and sprites with
-`tools/blender/make_sprites.py` (see `tools/blender/README.md`).
+[Screen gallery and export commands](docs/visual-remake/README.md) · [Art manifest](tools/art-manifest.tsv) · [Credits](CREDITS.md)
