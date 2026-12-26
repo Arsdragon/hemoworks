@@ -376,7 +376,32 @@ class AbilityButton extends Control:
 				draw_circle(center, radius * 0.8, Color(tint.r, tint.g, tint.b, 0.85 * alpha))
 
 
-## Full-screen soft vignette; alpha grows towards the edges. Driven by the HUD.
+class PauseSignal extends Control:
+	## Frozen heartbeat behind the pause window. The two halves meet behind the panel.
+	func _ready() -> void:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var center := size * 0.5
+		var col := ArkArt.AQUA
+		for side in [-1.0, 1.0]:
+			var points := PackedVector2Array()
+			var colors := PackedColorArray()
+			for q: Vector2 in [Vector2(0.15, 0), Vector2(0.22, 0), Vector2(0.231, -9),
+					Vector2(0.243, 0), Vector2(0.254, 0), Vector2(0.26, 17), Vector2(0.268, -51),
+					Vector2(0.277, 32), Vector2(0.284, -7), Vector2(0.291, 0), Vector2(0.315, 0),
+					Vector2(0.33, -10), Vector2(0.348, 0), Vector2(0.433, 0), Vector2(0.49, 0)]:
+				points.append(center + Vector2(q.x * size.x * side, q.y))
+				colors.append(Color(col, 1.0 - smoothstep(0.32, 0.46, q.x)))
+			for width: float in [24.0, 12.0, 5.0, 2.2]:
+				var tints := PackedColorArray()
+				for color in colors:
+					tints.append(Color(color, color.a * (1.0 if width < 3.0 else 0.62 / width)))
+				draw_polyline_colors(points, tints, width, true)
+
+
+## Full-screen soft vignette. Alpha grows towards the edges.
 class Vignette extends ColorRect:
 	const SHADER_CODE := "shader_type canvas_item;\n" + \
 		"uniform float strength : hint_range(0.0, 1.0) = 0.0;\n" + \

@@ -1,23 +1,28 @@
 """HEMOWORKS QA suite. Run:  python tools/qa.py [--quick]
 Runs headless Godot checks and prints PASS/FAIL per check. Exit code 1 if anything failed."""
-import json, os, re, subprocess, sys, glob
+import json, os, re, subprocess, sys, glob, shutil, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GODOT = os.path.expandvars(r"%USERPROFILE%\tools\godot\Godot_v4.7.2-stable_win64_console.exe")
+WINDOWS_GODOT = os.path.expandvars(r"%USERPROFILE%\tools\godot\Godot_v4.7.2-stable_win64_console.exe")
+GODOT = os.getenv("GODOT") or (WINDOWS_GODOT if os.path.isfile(WINDOWS_GODOT) else shutil.which("godot"))
+if not GODOT:
+    sys.exit("Set GODOT to the Godot 4.7.2 console executable or add godot to PATH.")
 QUICK = "--quick" in sys.argv
 results = []
 
-# Every QA run gets its own user-data folder (Godot reads %APPDATA% on Windows), so tests never
-# touch the player's saves, settings or achievements in %APPDATA%/HEMOWORKS.
-import tempfile as _tf
-QA_ENV = dict(os.environ)
-QA_ENV["APPDATA"] = os.path.join(_tf.gettempdir(), "hemoworks_qa_appdata")
-os.makedirs(QA_ENV["APPDATA"], exist_ok=True)
+# Keep test saves, credentials and the local mock database separate from real user data.
+qa_dir = tempfile.TemporaryDirectory(prefix="hemoworks-qa-")
+QA_ENV = dict(os.environ, APPDATA=qa_dir.name, XDG_DATA_HOME=qa_dir.name)
+if sys.platform == "darwin":
+    QA_ENV["HOME"] = qa_dir.name
 
 def godot(args, timeout=600):
     p = subprocess.run([GODOT, "--headless", "--path", ROOT] + args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=timeout, env=QA_ENV)
-    return p.stdout + p.stderr
+    output = p.stdout + p.stderr
+    if p.returncode:
+        output += f"\nERROR: Godot exited with code {p.returncode}\n"
+    return output
 
 def errors_in(out):
     bad = []
@@ -94,7 +99,8 @@ check("map seeds playable", bool(m) and m.group(1) == "0", m.group(0) if m else 
 # 4c. menu panels driven like a player: open each one and leave with Esc; hover + click every gene.
 # A null call here is only a SCRIPT ERROR in debug but a hard crash in the release build.
 for tour in ("esc_tour", "genome_tour"):
-    out = godot(["--", "--menushot=none", "--menupanel=" + tour], 300)
+    # The escape tour also visits the support dialog. Disable the live endpoint.
+    out = godot(["--", "--menushot=none", "--menupanel=" + tour, "--support-endpoint="], 300)
     ok = ("MENUTOUR done " + tour) in out and not errors_in(out)
     check("menu tour " + tour, ok, "; ".join(errors_in(out)[:2]) or ("" if ok else "no MENUTOUR line"))
 
@@ -102,12 +108,10 @@ for tour in ("esc_tour", "genome_tour"):
 # Supporter chat line through it. Letters and the chat are two separate channels, so the server
 # must hold two threads for the one player (the letter only in "letter", the chat line only in
 # "chat"), and each tab of the window must show only its own message.
-import socket, tempfile, time, urllib.request
+import socket, time, urllib.request
 with socket.socket() as s_:
     s_.bind(("127.0.0.1", 0)); port = s_.getsockname()[1]
-db = os.path.join(tempfile.gettempdir(), "hemoworks_qa_support.sqlite")
-if os.path.exists(db):
-    os.remove(db)
+db = os.path.join(qa_dir.name, "support.sqlite")
 sup_base = f"http://127.0.0.1:{port}"
 sup_http = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # never through a system proxy
 
@@ -140,6 +144,7 @@ except Exception as e:   # the server did not start or answered nonsense
     only_letters, only_chats = [], []
 finally:
     srv.terminate()
+    srv.wait(timeout=10)
 # on the server: one player, two threads, one message in each, and the channel filter tells them apart
 on_server = (len(sup_threads) == 2 and len({t["player_id"] for t in sup_threads}) == 1
              and sup_msgs.get("letter") == [("letter", "letter", "player")]
@@ -177,4 +182,5 @@ if not QUICK:
 
 failed = [r for r in results if not r[1]]
 print(f"\nQA: {len(results) - len(failed)}/{len(results)} passed")
+qa_dir.cleanup()
 sys.exit(1 if failed else 0)

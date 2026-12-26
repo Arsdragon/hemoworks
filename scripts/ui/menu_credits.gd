@@ -24,7 +24,7 @@ var _rows: Array[Control] = []
 
 func _ready() -> void:
 	theme = ArkArt.theme()
-	custom_minimum_size = Vector2(784, 0)
+	custom_minimum_size = Vector2(1224, 0)
 	_build()
 	if not Loc.language_changed.is_connected(_rebuild_texts):
 		Loc.language_changed.connect(_rebuild_texts)
@@ -50,22 +50,19 @@ func _build() -> void:
 	head.add_child(_title)
 	head.add_child(UITheme.close_key(_on_close))
 
-	if ResourceLoader.exists("res://assets/branding/logo.png"):
-		var logo := TextureRect.new()
-		logo.texture = load("res://assets/branding/logo.png")
-		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.custom_minimum_size = Vector2(0, 70)
-		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(logo)
-
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 30)
+	col.add_child(body)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, 360)
-	col.add_child(scroll)
+	scroll.custom_minimum_size = Vector2(604, 526)
+	body.add_child(scroll)
+	var art := ArkArt.picture(load("res://assets/branding/menu/menu_02.png"), Vector2(440, 526), true)
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(art)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 12)
+	list.add_theme_constant_override("separation", 18)
 	scroll.add_child(list)
 
 	for sec in SECTIONS:
@@ -73,16 +70,16 @@ func _build() -> void:
 		block.add_theme_constant_override("separation", 3)
 		list.add_child(block)
 		_rows.append(block)
-		var h := _text(str(sec[0]), 13, UITheme.AMBER, 700)
+		var h := _text(str(sec[0]), 15, UITheme.AMBER, 700)
 		h.uppercase = true
 		block.add_child(h)
 		for k in sec[1]:
 			var m := MarginContainer.new()
 			m.add_theme_constant_override("margin_left", 12)
 			block.add_child(m)
-			m.add_child(_text(str(k), 16, UITheme.TEXT, 500))
+			m.add_child(_text(str(k), 17, UITheme.TEXT, 500))
 
-	_thanks = _text("UIP_CR_THANKS", 17, UITheme.PINK, 700)
+	_thanks = _text("UIP_CR_THANKS", 20, UITheme.PINK, 700)
 	_thanks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_thanks)
 	_rows.append(_thanks)

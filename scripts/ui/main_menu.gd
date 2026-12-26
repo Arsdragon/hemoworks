@@ -144,10 +144,13 @@ func _build_ui() -> void:
 		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		logo.custom_minimum_size = Vector2(418, 130)
+		logo.custom_minimum_size = Vector2(418, 124)
 		logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_main_col.add_child(logo)
+		var inset := MarginContainer.new()
+		inset.add_theme_constant_override("margin_left", -31)
+		_main_col.add_child(inset)
+		inset.add_child(logo)
 	var title := Label.new()
 	title.visible = not ResourceLoader.exists("res://assets/branding/logo.png")
 	title.text = "HEMOWORKS"
@@ -188,6 +191,7 @@ func _build_ui() -> void:
 	# what it resumes. It comes first; returning players get New game next, newcomers the tutorial.
 	_continue_save = _resumable_autosave()
 	if not _continue_save.is_empty():
+		_main_col.add_theme_constant_override("separation", 6)
 		_add_button("MENU_CONTINUE")
 		_continue_info = _hint_label(UITheme.AMBER)
 		_main_col.add_child(_continue_info)

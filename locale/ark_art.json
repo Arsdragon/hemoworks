@@ -38,5 +38,73 @@
 	"ARK_CRED_FONT": {
 		"ru": "Onest © 2021 The Onest Project Authors, лицензия SIL OFL 1.1. Дополнительно используются системные шрифты.",
 		"en": "Onest © 2021 The Onest Project Authors, SIL OFL 1.1. Additional type comes from system fonts."
+	},
+	"ARK_CONTROL_SPACE": {
+		"ru": "Пробел",
+		"en": "Space"
+	},
+	"ARK_CONTROL_CLICK": {
+		"ru": "Щелчок",
+		"en": "Click"
+	},
+	"ARK_CONTROL_DRAG": {
+		"ru": "Тянуть",
+		"en": "Drag"
+	},
+	"ARK_DO_CAMERA": {
+		"ru": "Камера. Можно также двигать её стрелками, тянуть средней кнопкой или менять масштаб колесом.",
+		"en": "Move the camera. You can also use the arrow keys, drag with the middle button or zoom with the wheel."
+	},
+	"ARK_DO_BUILD": {
+		"ru": "Выберите орган и щёлкните по ткани, чтобы построить его.",
+		"en": "Select an organ and click the tissue to place it."
+	},
+	"ARK_DO_VESSELS": {
+		"ru": "Сосуд, артерия, клапан. Тяните мышью, чтобы провести линию.",
+		"en": "Vessel, artery, valve. Drag to lay a line."
+	},
+	"ARK_DO_REMOVE": {
+		"ru": "Снос. Протяните мышью по области. Ctrl + Z отменяет недавнюю постройку.",
+		"en": "Remove. Drag to clear an area. Ctrl + Z undoes a recent build."
+	},
+	"ARK_DO_PIPETTE": {
+		"ru": "Пипетка выбирает орган или сосуд под курсором.",
+		"en": "Pick the organ or vessel under the cursor."
+	},
+	"ARK_DO_PAUSE": {
+		"ru": "Пауза. Пока время стоит, можно строить.",
+		"en": "Pause the simulation. You can still build."
+	},
+	"ARK_DO_SPEED": {
+		"ru": "Кнопки скорости под счётчиком волн меняют темп игры.",
+		"en": "Adjust the game speed below the wave counter."
+	},
+	"ARK_DO_ABILITIES": {
+		"ru": "Включить лихорадку или применить антибиотик. Кнопки способностей находятся слева.",
+		"en": "Start a fever or use an antibiotic. Both ability buttons are on the left."
+	},
+	"ARK_DO_EVOLUTION": {
+		"ru": "Открыть эволюцию и выбрать мутацию.",
+		"en": "Open evolution and choose a mutation."
+	},
+	"ARK_DO_ESCAPE": {
+		"ru": "Снять инструмент, закрыть окно или открыть меню паузы. Правая кнопка тоже снимает инструмент.",
+		"en": "Clear a tool, close a panel or open the pause menu. Right-click also clears the tool."
+	},
+	"ARK_DO_PAINT": {
+		"ru": "Протяните ряд органов 1×1. Мембраны можно тянуть и без Shift.",
+		"en": "Drag out a row of 1×1 organs. Membranes also work without Shift."
+	},
+	"ARK_DO_VALVE": {
+		"ru": "Без выбранного инструмента щёлкните по клапану, чтобы открыть или закрыть его.",
+		"en": "With no tool selected, click a valve to open or close it."
+	},
+	"ARK_DO_FEEDBACK": {
+		"ru": "Написать разработчику. Игра встанет на паузу.",
+		"en": "Write to the developer. The game will pause."
+	},
+	"ARK_DO_HELP": {
+		"ru": "Показать или скрыть эту справку.",
+		"en": "Show or hide this guide."
 	}
 }

@@ -16,23 +16,10 @@ const COUNTDOWN_CHIP_SEC := 5.0
 const MINUS := "–"
 const TISSUE_KEYS := ["T_VOID", "T_TISSUE", "T_NUTRIENT", "T_NECROTIC", "T_WALL"]
 const VESSEL_ITEMS := ["vessel", "artery", "valve"]
-## "HUD_CTRL_BUILD" is generated from the real hotkeys (see _controls_build_line). Ctrl+Z and the
-## right click are part of HUD_CTRL_REMOVE / HUD_CTRL_ESCAPE.
+## Two banks of seven keys. Index 1 follows the organs actually unlocked in this run.
 const CONTROLS_KEYS := [
-	"HUD_CTRL_CAMERA",
-	"HUD_CTRL_BUILD",
-	"HUD_CTRL_VESSELS",
-	"HUD_CTRL_REMOVE",
-	"HUD_CTRL_PIPETTE",
-	"HUD_CTRL_PAUSE",
-	"HUD_CTRL_SPEED",
-	"HUD_CTRL_ABILITIES",
-	"HUD_CTRL_EVOLUTION",
-	"HUD_CTRL_ESCAPE",
-	"HUD_CTRL_PAINT",
-	"HUD_CTRL_VALVE",
-	"HUD_CTRL_FEEDBACK",
-	"HUD_CTRL_HELP",
+	"CAMERA", "BUILD", "VESSELS", "VALVE", "PAINT", "PIPETTE", "REMOVE",
+	"PAUSE", "SPEED", "ABILITIES", "EVOLUTION", "ESCAPE", "FEEDBACK", "HELP"
 ]
 const TOOLTIP_STATS := [
 	["flow", "HUD_STAT_FLOW"],
@@ -115,6 +102,7 @@ var _flash_tween
 
 # Motion and polish (windows, result card, vitals).
 var _menu_shade: ColorRect
+var _pause_signal: Control
 var _controls_panel: PanelContainer
 var _controls_shade: ColorRect
 var _wave_status: Label            # the ward's disease line, under the wave text
@@ -292,7 +280,7 @@ func _build_controls() -> void:
 	_controls_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_controls_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var shade := ColorRect.new()
-	shade.color = Color(0.035, 0.025, 0.07, 0.68)
+	_frost(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_controls_overlay.add_child(shade)
@@ -303,7 +291,7 @@ func _build_controls() -> void:
 	_controls_overlay.add_child(center)
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.custom_minimum_size = Vector2(630.0, 0.0)
+	panel.custom_minimum_size = Vector2(1256.0, 0.0)
 	panel.add_theme_stylebox_override("panel", UITheme.window_box(20, UITheme.ACCENT))
 	MonitorBox.animate(panel)
 	center.add_child(panel)
@@ -320,12 +308,43 @@ func _fill_controls_content() -> void:
 	if _controls_content == null:
 		return
 	_clear(_controls_content)
-	_controls_content.add_child(_centered_title(Loc.t("HUD_CONTROLS_TITLE"), 24, UITheme.ACCENT))
-	for key in CONTROLS_KEYS:
-		var text: String = _controls_build_line() if key == "HUD_CTRL_BUILD" else Loc.t(key)
-		var line := _label(text, 14, UITheme.TEXT)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_controls_content.add_child(line)
+	var heading := _centered_title(Loc.t("HUD_CONTROLS_TITLE"), 30, UITheme.TEXT)
+	heading.add_theme_font_override("font", ArkArt.font(760))
+	_controls_content.add_child(heading)
+	var codes: Array[String] = ["W A S D", _organ_hotkeys(), "V   R   C", Loc.t("ARK_CONTROL_CLICK"),
+			"Shift + " + Loc.t("ARK_CONTROL_DRAG"), "Q", "X", Loc.t("ARK_CONTROL_SPACE"),
+			"×1  ×2  ×3", "F   B", "E", "Esc", "F8", "F1   ?"]
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 22)
+	_controls_content.add_child(columns)
+	for side in 2:
+		var stack := VBoxContainer.new()
+		stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stack.add_theme_constant_override("separation", 8)
+		columns.add_child(stack)
+		var color := ArkArt.CORAL if side == 0 else ArkArt.AQUA
+		for row in 7:
+			var idx: int = side * 7 + row
+			var piece := PanelContainer.new()
+			piece.custom_minimum_size.y = 76
+			piece.add_theme_stylebox_override("panel", UITheme.card_box(Color(color, 0.33), 10, 8))
+			stack.add_child(piece)
+			var strip := HBoxContainer.new()
+			strip.add_theme_constant_override("separation", 14)
+			piece.add_child(strip)
+			var keycap := _centered_title(codes[idx], 16, color)
+			keycap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			keycap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			keycap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			keycap.custom_minimum_size = Vector2(148, 40)
+			keycap.add_theme_font_override("font", ArkArt.font(740))
+			keycap.add_theme_stylebox_override("normal", UITheme.kbox(Color(color, 0.13), 7, Color(color, 0.68), 1, 5))
+			strip.add_child(keycap)
+			var text := _label(Loc.t("ARK_DO_" + CONTROLS_KEYS[idx]), 15, UITheme.TEXT)
+			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			strip.add_child(text)
 	var close := _button(Loc.t("HUD_CONTROLS_CLOSE"), _toggle_controls, true, false)
 	close.custom_minimum_size = Vector2(200.0, 40.0)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -333,7 +352,7 @@ func _fill_controls_content() -> void:
 
 
 ## "1–9, 0, M — select an organ": built from the hotkeys of the organs this run can build.
-func _controls_build_line() -> String:
+func _organ_hotkeys() -> String:
 	var keys: Array = []
 	for id in Defs.organ_order:
 		if sim != null and not sim.organ_available(str(id)):
@@ -342,7 +361,7 @@ func _controls_build_line() -> String:
 		if k != "" and not keys.has(k):
 			keys.append(k)
 	if keys.is_empty():
-		return Loc.t("HUD_CTRL_BUILD")
+		return "1–9"
 	# compress a run of digits 1..9 into "1–9"
 	var digits: Array = []
 	var rest: Array = []
@@ -359,7 +378,7 @@ func _controls_build_line() -> String:
 		for d in digits:
 			parts.append(str(d))
 	parts.append_array(rest)
-	return Loc.t("HUDP_CTRL_BUILD", [", ".join(PackedStringArray(parts))])
+	return ", ".join(PackedStringArray(parts))
 
 
 ## UIMotion plays panel_open / panel_close; `sound` = false when another window takes over at once
@@ -893,17 +912,26 @@ func _build_inspector() -> void:
 	scroll.add_child(_inspector_content)
 
 
+func _frost(shade: ColorRect) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/ark_glass.gdshader")
+	shade.material = mat
+
+
 func _build_menu_overlay() -> void:
 	_menu_overlay = Control.new()
 	_menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_menu_overlay)
 	var shade := ColorRect.new()
-	shade.color = Color(0.035, 0.025, 0.07, 0.78)
+	_frost(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_menu_overlay.add_child(shade)
 	_menu_shade = shade
+	_pause_signal = Widgets.PauseSignal.new()
+	_pause_signal.hide()
+	shade.add_child(_pause_signal)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2181,7 +2209,7 @@ func _prof_process(delta: float) -> void:
 	# sticking out from under them; they do not age while hidden
 	var toasts_on := true
 	if _toast_box != null and _menu_overlay != null:
-		toasts_on = not _menu_overlay.visible and not _evo_open() and not _support_open()
+		toasts_on = not _menu_overlay.visible and not _controls_overlay.visible and not _evo_open() and not _support_open()
 		_toast_box.visible = toasts_on
 	# the wave panel sizes to its content: the abilities glide along under it
 	if _wave_box != null and _ability_box != null:
@@ -2503,7 +2531,16 @@ func _show_pause_content() -> void:
 	_clear(_menu_content)
 	_save_button = null
 	_load_button = null
-	_menu_content.add_child(_centered_title(Loc.t("HUD_PAUSED"), 26, UITheme.TEXT))
+	_pause_signal.show()
+	var header := HBoxContainer.new()
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	header.add_theme_constant_override("separation", 12)
+	_menu_content.add_child(header)
+	header.add_child(ArkArt.glyph("symbiont", 63))
+	var caption := _centered_title(Loc.t("HUD_PAUSE"), 36, UITheme.TEXT)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.add_theme_font_override("font", ArkArt.font(740))
+	header.add_child(caption)
 	_menu_content.add_child(_button(Loc.t("HUD_RESUME"), _close_menu, true, false))
 	if sim.mode != "tutorial":
 		# the lesson state is not saved: no Save / Load in the tutorial
@@ -2519,7 +2556,13 @@ func _show_pause_content() -> void:
 	# no click: the support window plays its own panel_open
 	_menu_content.add_child(_button(Loc.t("HUD_SUPPORT"), _open_support, false, false))
 	_menu_content.add_child(_button(Loc.t("HUD_MAIN_MENU"), Game.go_to_menu))
-	_menu_content.add_child(_button(Loc.t("HUD_QUIT"), _quit_game))
+	if not OS.has_feature("web"):
+		_menu_content.add_child(_button(Loc.t("HUD_QUIT"), _quit_game))
+	for control in _menu_content.get_children():
+		if control is Button:
+			control.custom_minimum_size.y = 49.0
+			control.add_theme_font_override("font", ArkArt.font(630))
+			control.add_theme_font_size_override("font_size", 19)
 	_menu_content.add_child(_centered_title(Loc.t("HUD_CONTROLS_HINT"), 13, UITheme.TEXT_DIM))
 	if sim.mode != "tutorial":
 		var region := Loc.t("BIOME_" + MapView.biome_for(sim).to_upper())
@@ -2580,6 +2623,7 @@ func _back_to_pause() -> void:
 
 
 func _show_settings_content() -> void:
+	_pause_signal.hide()
 	_menu_kind = "settings"
 	_clear(_menu_content)
 	# the full settings panel from the main menu (display, accessibility, assist...) when available
@@ -2758,6 +2802,7 @@ func _load_confirm_row(slot: Dictionary) -> Control:
 func _on_game_over(victory: bool) -> void:
 	_last_victory = victory
 	var was_menu: bool = _menu_kind != ""
+	_pause_signal.hide()
 	_menu_kind = "gameover"
 	_load_confirm = false
 	_menu_overlay.visible = true

@@ -19,6 +19,7 @@ var _fps_label: Label
 var _close_key: Button
 var _btn_ru: Button
 var _btn_en: Button
+var _switches: Dictionary = {}
 
 var _labels: Array[Label] = []
 var _label_keys: Array[String] = []
@@ -29,9 +30,10 @@ var _pct_labels: Array[Label] = []
 
 
 func _ready() -> void:
-	theme = UITheme.get_theme()
-	custom_minimum_size = Vector2(560, 0)
+	theme = ArkArt.theme()
+	custom_minimum_size = Vector2(1172, 0)
 	_build()
+	Game.settings_changed.connect(_sync_toggles)
 	if not Loc.language_changed.is_connected(_rebuild_texts):
 		Loc.language_changed.connect(_rebuild_texts)
 
@@ -44,20 +46,32 @@ func _build() -> void:
 	margin.add_theme_constant_override("margin_bottom", 24)
 	add_child(margin)
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 9)
-	margin.add_child(col)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 14)
+	margin.add_child(page)
 
 	# header: the shared window title and the one close key
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
-	col.add_child(head)
+	page.add_child(head)
 	_title = UITheme.window_title("")
 	head.add_child(_title)
 	_close_key = UITheme.close_key(_on_close)
 	head.add_child(_close_key)
 
-	col.add_child(_sep())
+	page.add_child(_sep())
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 32)
+	page.add_child(body)
+	var switches := VBoxContainer.new()
+	switches.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	switches.add_theme_constant_override("separation", 12)
+	body.add_child(switches)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 536
+	col.add_theme_constant_override("separation", 11)
+	body.add_child(col)
+	col.add_child(preload("res://scripts/ui/ark_preview.gd").new())
 
 	# --- language
 	var lang_row := HBoxContainer.new()
@@ -75,16 +89,14 @@ func _build() -> void:
 	_add_slider_row(col, "MENU_VOL_SFX", "vol_sfx")
 	_add_slider_row(col, "MENU_VOL_UI", "vol_ui")
 
-	col.add_child(_sep())
-
 	# --- toggles (display), then the accessibility ones, each with a short line on what it does
-	_add_check(col, "MENU_FULLSCREEN", "fullscreen")
-	_add_check(col, "MENU_VSYNC", "vsync")
-	_add_fps_row(col)
-	_add_check(col, "MENU_HIGH_CONTRAST", "high_contrast", "UIP_DESC_HIGH_CONTRAST")
-	_add_check(col, "MENU_REDUCED_MOTION", "reduced_motion", "UIP_DESC_REDUCED_MOTION")
-	_add_check(col, "MENU_EDGE_SCROLL", "edge_scroll", "UIP_DESC_EDGE_SCROLL")
-	_add_check(col, "MENU_HOMEOSTASIS", "homeostasis_assist", "UIP_DESC_HOMEOSTASIS")
+	_add_check(switches, "MENU_FULLSCREEN", "fullscreen")
+	_add_check(switches, "MENU_VSYNC", "vsync")
+	_add_fps_row(switches)
+	_add_check(switches, "MENU_HIGH_CONTRAST", "high_contrast", "UIP_DESC_HIGH_CONTRAST")
+	_add_check(switches, "MENU_REDUCED_MOTION", "reduced_motion", "UIP_DESC_REDUCED_MOTION")
+	_add_check(switches, "MENU_EDGE_SCROLL", "edge_scroll", "UIP_DESC_EDGE_SCROLL")
+	_add_check(switches, "MENU_HOMEOSTASIS", "homeostasis_assist", "UIP_DESC_HOMEOSTASIS")
 
 	_rebuild_texts()
 
@@ -213,6 +225,7 @@ func _add_check(parent: Control, key: String, setting_key: String, desc_key: Str
 	b.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
 	b.set_pressed_no_signal(bool(Game.settings.get(setting_key, false)))
 	b.toggled.connect(_on_check_toggled.bind(setting_key))
+	_switches[setting_key] = b
 	UITheme.animate_key(b, 0.5)
 	# pressed / hover-pressed share the (animated) normal box, so 'on' never lights up the whole row
 	var shared: StyleBox = b.get_theme_stylebox("normal")
@@ -232,7 +245,7 @@ func _add_check(parent: Control, key: String, setting_key: String, desc_key: Str
 	box.add_child(m)
 	var d := Label.new()
 	d.text = Loc.t(desc_key)
-	d.add_theme_font_size_override("font_size", 12)
+	d.add_theme_font_size_override("font_size", 14)
 	d.add_theme_color_override("font_color", Color(UITheme.TEXT_DIM, 0.85))
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -251,6 +264,12 @@ func _on_volume_changed(value: float, setting_key: String, idx: int) -> void:
 	Game.set_setting(setting_key, value)
 	var pct: Label = _pct_labels[idx]
 	pct.text = _fmt_pct(value)
+
+
+func _sync_toggles() -> void:
+	for setting_key in _switches:
+		var toggle: CheckButton = _switches[setting_key]
+		toggle.set_pressed_no_signal(bool(Game.settings.get(setting_key, false)))
 
 
 func _on_check_toggled(pressed: bool, setting_key: String) -> void:
