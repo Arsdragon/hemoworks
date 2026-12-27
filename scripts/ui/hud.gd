@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## In-game medical monitor: vitals, waves, construction, inspection and menus.
 
+const TacticalMap = preload("res://scripts/ui/tactical_map.gd")
 const Widgets = preload("res://scripts/ui/hud_widgets.gd")
 const SAVE_PATH := "user://save_manual.json"
 const TOAST_HOLD := 5.0
@@ -38,6 +39,8 @@ const TOOLTIP_STATS := [
 
 var sim: Sim
 
+var tactical: TacticalMap
+var touch: TouchDock
 var _root: Control
 var _pulse_value: Label
 var _pulse_box: VBoxContainer
@@ -61,6 +64,7 @@ var _inspector_content: VBoxContainer
 var _inspector_panel: PanelContainer
 var _pinned_organ: Organ = null
 var _toast_box: VBoxContainer
+var _wave_stack: VBoxContainer
 var _wave_box: PanelContainer
 var _ability_box: PanelContainer
 var _toasts: Array = []
@@ -139,6 +143,8 @@ func _evo_open() -> bool:
 
 
 func setup(s: Sim) -> void:
+	if OS.has_feature("android"):
+		get_tree().quit_on_go_back = false
 	sim = s
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
@@ -275,6 +281,7 @@ func _build_controls() -> void:
 	_controls_button.pressed.connect(_toggle_controls)
 	_bind_motion(_controls_button, false)
 	_root.add_child(_controls_button)
+	_controls_button.visible = touch == null
 
 	_controls_overlay = Control.new()
 	_controls_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -345,6 +352,8 @@ func _fill_controls_content() -> void:
 			text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			strip.add_child(text)
+	if tactical != null:
+		_controls_content.add_child(_centered_title(Loc.t("SCAN_KEYS"), 16, ArkArt.AQUA))
 	var close := _button(Loc.t("HUD_CONTROLS_CLOSE"), _toggle_controls, true, false)
 	close.custom_minimum_size = Vector2(200.0, 40.0)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -384,6 +393,9 @@ func _organ_hotkeys() -> String:
 ## UIMotion plays panel_open / panel_close; `sound` = false when another window takes over at once
 ## (the pause menu folds the controls away under its own open sound).
 func _toggle_controls(sound: bool = true) -> void:
+	if touch != null:
+		touch.open_help()
+		return
 	_controls_open = not _controls_open
 	if _controls_open:
 		_controls_overlay.visible = true
@@ -417,12 +429,21 @@ func _build_ui() -> void:
 	_build_countdown_chip()
 	_build_wave_panel()
 	_build_ability_panel()
-	_build_palette()
+	if TouchGestures.enabled():
+		touch = TouchDock.new()
+		_root.add_child(touch)
+		touch.setup(self, get_parent())
+	else:
+		_build_palette()
 	_build_inspector()
 	_build_build_tooltip()
 	_build_controls()
 	_build_menu_overlay()
 	_build_toasts()
+	if sim.mode != "tutorial":
+		tactical = TacticalMap.new()
+		add_child(tactical)
+		tactical.setup(sim, self, get_parent())
 
 
 func _build_vitals() -> void:
@@ -636,15 +657,19 @@ func _build_goal() -> void:
 
 
 func _build_wave_panel() -> void:
+	# A single layout pass keeps the controls clear of the changing condition
+	# text, including the very first tick and language changes.
+	_wave_stack = VBoxContainer.new()
+	_wave_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wave_stack.position = Vector2(14, 10)
+	_wave_stack.size = Vector2(256, 0)
+	_wave_stack.add_theme_constant_override("separation", 10)
+	_root.add_child(_wave_stack)
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.offset_left = 14.0
-	panel.offset_top = 10.0
-	panel.offset_right = 270.0
-	panel.offset_bottom = 10.0   # sizes to its content (no half-empty panel in the tutorial)
 	panel.custom_minimum_size.x = 256.0
 	panel.add_theme_stylebox_override("panel", UITheme.monitor_box(UITheme.ACCENT, 10))
-	_root.add_child(panel)
+	_wave_stack.add_child(panel)
 	_wave_box = panel
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 7)
@@ -680,13 +705,10 @@ func _build_wave_panel() -> void:
 func _build_ability_panel() -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.offset_left = 14.0
-	panel.offset_right = 270.0
-	panel.offset_top = 214.0
-	panel.offset_bottom = 318.0
+	panel.custom_minimum_size = Vector2(256.0, 104.0)
 	panel.add_theme_stylebox_override("panel", UITheme.organic_box(UITheme.PINK, 10, 26.0, 0.0, 3))
 	_organic_panels.append(panel)
-	_root.add_child(panel)
+	_wave_stack.add_child(panel)
 	_ability_box = panel
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
@@ -811,6 +833,7 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 	key_label.offset_top = 3.0
 	key_label.offset_bottom = 19.0
 	button.add_child(key_label)
+	key_label.visible = touch == null
 	var glyph = Widgets.Glyph.new()
 	glyph.kind = id
 	glyph.tile = true
@@ -840,6 +863,8 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 
 
 func _on_build_hover_enter(button: Button, id: String) -> void:
+	if touch != null:
+		return
 	_hover_sfx()
 	_tween_build_scale(button, 1.06)
 	_show_build_tooltip(id)
@@ -910,6 +935,7 @@ func _build_inspector() -> void:
 	_inspector_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inspector_content.add_theme_constant_override("separation", 8)
 	scroll.add_child(_inspector_content)
+	_inspector_content.minimum_size_changed.connect(_fit_inspector, CONNECT_DEFERRED)
 
 
 func _frost(shade: ColorRect) -> void:
@@ -1172,7 +1198,8 @@ func _update_wave_panel() -> void:
 		show_call = false
 	elif sim.mode == "sandbox":
 		# no timer in the petri dish: waves come only when you call them
-		lines.append(Loc.t("MENU_SANDBOX"))
+		var board := PracticeBoards.index(sim)
+		lines.append(PracticeBoards.title(board) if board > 0 else Loc.t("MENU_SANDBOX"))
 		if wave > 0:
 			lines.append(Loc.t("HUD_WAVE_BANNER_ENDLESS", [wave]))
 	elif waves != null:
@@ -1206,17 +1233,14 @@ func _update_wave_panel() -> void:
 	_wave_label.visible = text != ""
 	if _wave_label.text != text:
 		_wave_label.text = text
-		_wave_box.reset_size.call_deferred()
 	var status := ""
 	if sim.level_id != "" and sim.condition != null and sim.mode != "tutorial":
 		status = str(sim.condition.status_line())
 	if _wave_status.text != status:
 		_wave_status.text = status
 		_wave_status.visible = status != ""
-		_wave_box.reset_size.call_deferred()
 	if _call_wave_button.visible != show_call:
 		_call_wave_button.visible = show_call
-		_wave_box.reset_size.call_deferred()
 	_call_wave_button.disabled = sim.ended
 	_pause_button.text = Loc.t("HUD_RESUME") if sim.paused else Loc.t("HUD_PAUSE")
 	for speed in _speed_buttons:
@@ -1437,6 +1461,11 @@ func _update_goal() -> void:
 	if sim.mode == "tutorial":
 		_goal_panel.visible = false
 		return
+	if PracticeBoards.index(sim) != 0:
+		_goal_key = PracticeBoards.objective(sim)
+		_goal_panel.visible = _goal_key != "" and not sim.ended
+		_goal_label.text = Loc.t(("TOUCH_" if touch != null else "") + _goal_key) if _goal_key != "" else ""
+		return
 	var key := ""
 	var has_lung := false
 	var has_gut := false
@@ -1496,7 +1525,7 @@ func _on_build_button_pressed(id: String) -> void:
 	var tool = _build_tool()
 	if tool == null:
 		return
-	tool.select(id)
+	tool.select("" if touch != null and tool.selected == id else id)
 	Audio.play_sfx("click")
 
 
@@ -1697,8 +1726,11 @@ func _fill_inspector() -> void:
 	var cell := Vector2i(-1, -1)
 	if _pinned_organ != null:
 		cell = _pinned_organ.cell
-	elif tool != null:
+	elif tool != null and touch == null:
 		cell = tool.hover_cell
+	if touch != null and _pinned_organ == null:
+		_inspector_panel.visible = false
+		return
 	var heading := Loc.t("HUD_PINNED") if _pinned_organ != null else Loc.t("HUD_INSPECTOR")
 	var heading_label := _label(heading, 12, UITheme.ACCENT if _pinned_organ != null else UITheme.TEXT_DIM)
 	_inspector_content.add_child(heading_label)
@@ -1783,6 +1815,12 @@ func _inspect_organ(o: Organ) -> void:
 		_inspector_content.add_child(_label(Loc.t("HUD_STATUS_OK"), 13, UITheme.GOOD))
 	if help:
 		_add_infection_help(o)
+	if tactical != null and not o.is_heart() and o.enabled and not o.connected and o.num("flow") > 0.0:
+		var route := _button(TouchGestures.phrase("PLAN_ACTION"), tactical.plan_organ.bind(o), false, false)
+		route.set_meta("act", "plan")
+		route.icon = ArkArt.icon("vessel")
+		route.add_theme_constant_override("icon_max_width", 27)
+		_inspector_content.add_child(route)
 	if not o.is_heart():
 		var why: String = sim.can_upgrade(o)
 		var up_text: String
@@ -1866,7 +1904,8 @@ func _add_infection_help(o: Organ) -> void:
 	_inspector_content.add_child(hint_label)
 	if o.is_heart():
 		var hotkey := str(Defs.abilities.get("antibiotic", {}).get("hotkey", "B"))
-		var heart_label := _label(Loc.t("HUD_INF_HEART", [hotkey]), 12, UITheme.TEXT_DIM)
+		var heart_hint := Loc.t("TOUCH_HUD_INF_HEART") if touch != null else Loc.t("HUD_INF_HEART", [hotkey])
+		var heart_label := _label(heart_hint, 12, UITheme.TEXT_DIM)
 		heart_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_inspector_content.add_child(heart_label)
 		return
@@ -2209,15 +2248,8 @@ func _prof_process(delta: float) -> void:
 	# sticking out from under them; they do not age while hidden
 	var toasts_on := true
 	if _toast_box != null and _menu_overlay != null:
-		toasts_on = not _menu_overlay.visible and not _controls_overlay.visible and not _evo_open() and not _support_open()
+		toasts_on = not _map_open() and not _menu_overlay.visible and not _controls_overlay.visible and not _evo_open() and not _support_open()
 		_toast_box.visible = toasts_on
-	# the wave panel sizes to its content: the abilities glide along under it
-	if _wave_box != null and _ability_box != null:
-		var want: float = _wave_box.position.y + _wave_box.size.y + 10.0
-		if reduced or absf(_ability_box.position.y - want) < 0.5:
-			_ability_box.position.y = want
-		else:
-			_ability_box.position.y = lerpf(_ability_box.position.y, want, 1.0 - exp(-delta * 12.0))
 	_ui_clock += delta
 	if not reduced:
 		for p in _organic_panels:
@@ -2365,7 +2397,7 @@ func _update_chevrons() -> void:
 ## A marker that lands under a side panel (wave panel, abilities, inspector) slides along its edge
 ## past the panel. `on_top_bottom` = it sits on the top or bottom edge of the marker frame.
 func _chevron_avoid(pos: Vector2, on_top_bottom: bool, mid: Vector2) -> Vector2:
-	for p in [_wave_box, _ability_box, _inspector_panel]:
+	for p in [_wave_box, _ability_box, _inspector_panel, tactical.radar if tactical != null else null]:
 		var panel: Control = p
 		if panel == null or not panel.is_visible_in_tree():
 			continue
@@ -2488,13 +2520,20 @@ func _hide_flash() -> void:
 
 ## Alt+Tab, the Steam overlay or a Steam Deck going to sleep pauses the game.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and sim != null and not sim.ended and _menu_kind == "" 			and OS.get_cmdline_user_args().is_empty():
-		_open_pause_menu()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android"):
+		TouchGestures.back()
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		if is_instance_valid(touch) and touch.is_open():
+			touch.close_sheet()
+		if sim != null and not sim.ended and _menu_kind == "" and OS.get_cmdline_user_args().is_empty():
+			_open_pause_menu()
 
 
 func _open_pause_menu() -> void:
 	if sim == null or sim.ended:
 		return
+	if _map_open():
+		tactical.close(false)
 	if _controls_open:
 		_toggle_controls(false)   # folded away silently: the pause window's open sound covers it
 	get_tree().paused = true
@@ -2552,9 +2591,12 @@ func _show_pause_content() -> void:
 		_menu_content.add_child(_load_button)
 		if _load_confirm and not slot.is_empty():
 			_menu_content.add_child(_load_confirm_row(slot))
+	if touch != null:
+		_menu_content.add_child(_button(Loc.t("TOUCH_GUIDE"), touch.open_help))
 	_menu_content.add_child(_button(Loc.t("HUD_SETTINGS"), _show_settings))
 	# no click: the support window plays its own panel_open
-	_menu_content.add_child(_button(Loc.t("HUD_SUPPORT"), _open_support, false, false))
+	if not OS.has_feature("offline_preview"):
+		_menu_content.add_child(_button(Loc.t("HUD_SUPPORT"), _open_support, false, false))
 	_menu_content.add_child(_button(Loc.t("HUD_MAIN_MENU"), Game.go_to_menu))
 	if not OS.has_feature("web"):
 		_menu_content.add_child(_button(Loc.t("HUD_QUIT"), _quit_game))
@@ -2563,8 +2605,12 @@ func _show_pause_content() -> void:
 			control.custom_minimum_size.y = 49.0
 			control.add_theme_font_override("font", ArkArt.font(630))
 			control.add_theme_font_size_override("font_size", 19)
-	_menu_content.add_child(_centered_title(Loc.t("HUD_CONTROLS_HINT"), 13, UITheme.TEXT_DIM))
-	if sim.mode != "tutorial":
+	if touch == null:
+		_menu_content.add_child(_centered_title(Loc.t("HUD_CONTROLS_HINT"), 13, UITheme.TEXT_DIM))
+	var lab := PracticeBoards.index(sim)
+	if lab > 0:
+		_menu_content.add_child(_centered_title(Loc.t("LAB_SLOT", [PracticeBoards.title(lab)]), 14, ArkArt.AQUA))
+	elif sim.mode != "tutorial":
 		var region := Loc.t("BIOME_" + MapView.biome_for(sim).to_upper())
 		_menu_content.add_child(_centered_title(Loc.t("HUD_SEED_INFO", [sim.seed_value, region]), 13, UITheme.TEXT_DIM))
 	if switching:
@@ -2578,7 +2624,7 @@ func _quit_game() -> void:
 ## The support window (letters to the developer, Supporter chat) opens over the pause menu with
 ## the same power-on motion; it counts as a menu while it is up.
 func _open_support() -> void:
-	if _support_open():
+	if OS.has_feature("offline_preview") or _support_open():
 		return
 	var was_paused: bool = sim.paused
 	sim.paused = true
@@ -2678,7 +2724,7 @@ func _toggle_language() -> void:
 ## Save answers inside the pause card (the toast column is hidden behind it): the key says
 ## "Saved" for a moment and the Load key shows the new slot.
 func _save_game() -> void:
-	var ok: bool = sim.save_to_file(SAVE_PATH)
+	var ok: bool = sim.save_to_file(_manual_path())
 	Audio.play_sfx("notify_good" if ok else "notify_bad")
 	if _save_button == null or not is_instance_valid(_save_button) or _menu_kind != "pause":
 		_add_toast(Loc.t("HUD_SAVE_OK") if ok else Loc.t("HUD_SAVE_FAILED"), "good" if ok else "bad")
@@ -2703,14 +2749,21 @@ var _slot_cache := {}
 var _pace_label: Label
 var _hp_title: Label
 
+func _manual_path() -> String:
+	var lab := PracticeBoards.index(sim)
+	return PracticeBoards.slot(lab) if lab > 0 else SAVE_PATH
+
+
 ## What the manual save slot holds: mode, ward, wave and when it was written (cached by file time).
 func _slot_header() -> Dictionary:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var path := _manual_path()
+	if not FileAccess.file_exists(path):
 		return {}
-	var mt: int = int(FileAccess.get_modified_time(SAVE_PATH))
+	var mt: int = int(FileAccess.get_modified_time(path))
 	if not _slot_cache.is_empty() and int(_slot_cache.get("mtime", -1)) == mt:
 		return _slot_cache
-	var d: Dictionary = Sim.read_save_file(SAVE_PATH)
+	var lab := PracticeBoards.index(sim)
+	var d: Dictionary = PracticeBoards.saved(lab) if lab > 0 else Sim.read_save_file(path)
 	if d.is_empty():
 		return {}
 	var wave: int = 0
@@ -2724,6 +2777,9 @@ func _slot_header() -> Dictionary:
 
 
 func _slot_name(slot: Dictionary) -> String:
+	var lab := PracticeBoards.index(sim)
+	if lab > 0:
+		return PracticeBoards.title(lab)
 	var lid: String = str(slot.get("level_id", ""))
 	if lid != "":
 		var l: Dictionary = Meta.level(lid)
@@ -2770,6 +2826,13 @@ func _do_load() -> void:
 	if slot.is_empty():
 		return
 	_load_confirm = false
+	var lab := PracticeBoards.index(sim)
+	if lab > 0:
+		if not PracticeBoards.resume(lab):
+			_slot_cache = {}
+			_show_pause_content()
+			Audio.play_sfx("error")
+		return
 	Game.start_game(str(slot.get("mode", sim.mode)), 0, SAVE_PATH)
 
 
@@ -3246,7 +3309,11 @@ func _format_minutes(seconds: float) -> String:
 
 
 func _restart_game() -> void:
-	if sim.level_id != "":
+	var lab := PracticeBoards.index(sim)
+	if lab > 0:
+		if not PracticeBoards.start(lab, sim.difficulty):
+			sim.notify.emit(Loc.t("LAB_ERROR"), "warn")
+	elif sim.level_id != "":
 		Game.start_level(sim.level_id, sim.difficulty)
 	else:
 		Game.start_game(sim.mode)
@@ -3333,7 +3400,7 @@ func _jump_to_chevron(screen_pos: Vector2) -> bool:
 		var w = _world()
 		if o == null or w == null or w.get("camera") == null:
 			return false
-		w.camera.position = (o as Organ).center()
+		w.camera.focus_world((o as Organ).center())
 		Audio.play_sfx("click")
 		return true
 	return false
@@ -3341,7 +3408,11 @@ func _jump_to_chevron(screen_pos: Vector2) -> bool:
 
 ## True while the pause / settings / game-over menu or the support window covers the screen.
 func is_menu_open() -> bool:
-	return _menu_kind != "" or _support_open()
+	return _menu_kind != "" or _support_open() or _map_open()
+
+
+func _map_open() -> bool:
+	return tactical != null and tactical.is_open
 
 
 func _text_focused() -> bool:

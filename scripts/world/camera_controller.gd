@@ -30,6 +30,28 @@ func setup(s: Sim) -> void:
 	position = _start_position()
 	make_current()
 
+## A radar jump cancels any old wheel anchor or middle drag. Otherwise the
+## remaining zoom interpolation would move us back to the old cursor position.
+func focus_world(point: Vector2) -> void:
+	_drag = false
+	_zoom_anchored = false
+	_zoom_shown = zoom.x
+	_zoom_target = zoom.x
+	position = point
+	_clamp_to_map()
+	force_update_scroll()
+
+## Pinch and translate about the fingers' midpoint in the same step. The
+## tissue under the old midpoint stays under the new midpoint even at a limit.
+func touch_transform(from: Vector2, to: Vector2, ratio: float) -> void:
+	if sim == null or sim.grid == null or zoom.x <= 0.0:
+		return
+	var center := get_viewport_rect().size * 0.5
+	var anchor := position + (from - center) / zoom.x
+	var factor := clampf(zoom.x * ratio, ZOOM_MIN, ZOOM_MAX)
+	zoom = Vector2.ONE * factor
+	focus_world(anchor - (to - center) / factor)
+
 func _start_position() -> Vector2:
 	if sim != null and sim.heart != null:
 		return sim.heart.center()
@@ -88,7 +110,7 @@ func _pan(delta: float) -> void:
 
 ## Optional convenience: scrolling when the mouse sits near a window edge.
 func _edge_scroll(delta: float) -> void:
-	if _drag or not bool(Game.settings.get("edge_scroll", false)):
+	if _drag or TouchGestures.enabled() or not bool(Game.settings.get("edge_scroll", false)):
 		return
 	if get_viewport() == null or get_viewport().gui_get_hovered_control() != null:
 		return

@@ -1,0 +1,298 @@
+{
+	"TOUCH_MENU": {
+		"ru": "Открыть меню",
+		"en": "Open menu"
+	},
+	"TOUCH_BUILD": {
+		"ru": "Постройки",
+		"en": "Build"
+	},
+	"TOUCH_UNDO": {
+		"ru": "Отменить",
+		"en": "Undo"
+	},
+	"TOUCH_CLEAR": {
+		"ru": "Снять",
+		"en": "Deselect"
+	},
+	"TOUCH_ERASE": {
+		"ru": "Убрать",
+		"en": "Remove"
+	},
+	"TOUCH_BACK": {
+		"ru": "Назад",
+		"en": "Back"
+	},
+	"TOUCH_CATALOG": {
+		"ru": "Постройки",
+		"en": "Construction"
+	},
+	"TOUCH_SELECT": {
+		"ru": "Выбрать",
+		"en": "Select"
+	},
+	"TOUCH_GUIDE": {
+		"ru": "Управление касаниями",
+		"en": "Touch controls"
+	},
+	"TOUCH_H_PAN": {
+		"ru": "Передвинуть камеру",
+		"en": "Move the camera"
+	},
+	"TOUCH_P_PAN": {
+		"ru": "Снимите инструмент и потяните поле одним пальцем. С выбранным инструментом перемещайте поле двумя пальцами.",
+		"en": "Deselect your tool and drag the field with one finger. With a tool selected, pan with two fingers."
+	},
+	"TOUCH_H_ZOOM": {
+		"ru": "Масштаб",
+		"en": "Zoom"
+	},
+	"TOUCH_P_ZOOM": {
+		"ru": "Разведите два пальца, чтобы приблизить участок. Сведите их для общего вида. Второе касание отменит начатую линию.",
+		"en": "Spread two fingers to zoom in, pinch to zoom out. A second finger cancels the stroke in progress."
+	},
+	"TOUCH_H_BUILD": {
+		"ru": "Выбрать орган",
+		"en": "Choose an organ"
+	},
+	"TOUCH_P_BUILD": {
+		"ru": "Нажмите на большую кнопку слева внизу. Выберите карточку, проверьте цену и нажмите «Выбрать». На поле отпустите палец в нужном месте.",
+		"en": "Open the large button on the left of the toolbar. Tap a card, check its cost and tap Select. Release your finger on the field to build."
+	},
+	"TOUCH_H_PIPE": {
+		"ru": "Проложить сосуд",
+		"en": "Draw a vessel"
+	},
+	"TOUCH_P_PIPE": {
+		"ru": "Выберите сосуд или артерию. Потяните от сердца к органу и отпустите палец. Так же можно ставить мембраны в ряд.",
+		"en": "Choose a vessel or artery. Drag from the heart to an organ and lift to build. Membranes also work in lines."
+	},
+	"TOUCH_H_CELLS": {
+		"ru": "Осмотреть сеть",
+		"en": "Inspect the network"
+	},
+	"TOUCH_P_CELLS": {
+		"ru": "Без инструмента коснитесь органа для диагностики. Касание клапана открывает или закрывает его.",
+		"en": "With no tool selected, tap an organ for diagnostics. Tap a valve to open or close it."
+	},
+	"TOUCH_H_UNDO": {
+		"ru": "Отменить постройку",
+		"en": "Undo construction"
+	},
+	"TOUCH_P_UNDO": {
+		"ru": "«Отменить» возвращает биомассу в течение 15 секунд игрового времени. «Снять» убирает инструмент и закрывает диагностику.",
+		"en": "Undo refunds construction for 15 seconds of game time. Deselect clears your tool and closes diagnostics."
+	},
+	"TOUCH_H_MAP": {
+		"ru": "Карта отсека",
+		"en": "Ward map"
+	},
+	"TOUCH_P_MAP": {
+		"ru": "Вне обучения нажмите «Карта» внизу слева. В разделе «Кровоток» можно рассчитать путь к органу без крови и сравнить цену.",
+		"en": "Outside the tutorial, tap Map at bottom left. In Blood flow you can plan a route to an isolated organ and compare costs."
+	},
+	"TOUCH_H_SAVE": {
+		"ru": "Пауза и сохранение",
+		"en": "Pause and save"
+	},
+	"TOUCH_P_SAVE": {
+		"ru": "Кнопка с тремя полосками открывает меню. Сохранение доступно после обучения. Каждое поле практики хранит свою запись.",
+		"en": "Tap the three lines to open the menu. Saving is available outside the tutorial. Each practice layout has a separate slot."
+	},
+	"TOUCH_LAB_TASK_REEF": {
+		"ru": "Нажмите «Карта» → «Питание», выберите площадку и подключите кишечник к сердцу.",
+		"en": "Tap Map → Nutrients, select a site and connect a gut to the heart."
+	},
+	"TOUCH_LAB_TASK_WINGS": {
+		"ru": "Подключите стволовую клетку. Нажмите «Карта» → «Кровоток» → «Проложить путь».",
+		"en": "Connect the stem cell. Tap Map → Blood flow → Plan route."
+	},
+	"TOUCH_LAB_TASK_RING": {
+		"ru": "Нажмите «Карта» → «Кровоток» → «Клапан». Затем коснитесь клапана без инструмента.",
+		"en": "Tap Map → Blood flow → Valve. Then tap the valve with no tool selected."
+	},
+	"TOUCH_LAB_GOAL_REEF": {
+		"ru": "Найдите янтарную залежь и постройте кишечник. На карте можно сравнить запасы питания на четырёх площадках.",
+		"en": "Find a nutrient bed and build a gut. Use the map to compare reserves at four sites."
+	},
+	"TOUCH_SCAN_TIP0": {
+		"ru": "Коснитесь нужной точки или выберите цель справа. Карту можно двигать пальцем.",
+		"en": "Tap a point or select a target on the right. Drag to move the map."
+	},
+	"TOUCH_SCAN_TIP1": {
+		"ru": "Коснитесь органа, сосуда или строки справа, чтобы перейти к участку сети.",
+		"en": "Tap an organ, vessel or list entry to jump to that part of the network."
+	},
+	"TOUCH_SCAN_TIP2": {
+		"ru": "Коснитесь строки, чтобы выбрать кишечник и увидеть площадку на поле.",
+		"en": "Tap a row to select a gut and mark its footprint on the field."
+	},
+	"TOUCH_SCAN_PICK": {
+		"ru": "Коснитесь цели",
+		"en": "Tap a target"
+	},
+	"TOUCH_SCAN_CYCLE": {
+		"ru": "Смените режим вверху",
+		"en": "Change views at the top"
+	},
+	"TOUCH_SCAN_GATE_TIP": {
+		"ru": "Выберите клапан и коснитесь его на поле без инструмента.",
+		"en": "Select the valve and tap it on the field with no tool selected."
+	},
+	"TOUCH_SCAN_DRAG": {
+		"ru": "Потяните мини-карту для перемещения камеры.",
+		"en": "Drag the minimap to move the camera."
+	},
+	"TOUCH_PLAN_POSSIBLE": {
+		"ru": "Выберите «Проложить путь» или коснитесь органа без крови на карте.",
+		"en": "Tap Plan route or tap a disconnected organ on the map."
+	},
+	"TOUCH_PLAN_ACTION": {
+		"ru": "Найти путь",
+		"en": "Find route"
+	},
+	"TOUCH_PLAN_PATH": {
+		"ru": "Проложить путь",
+		"en": "Plan route"
+	},
+	"TOUCH_PLAN_BACK": {
+		"ru": "Отменить план",
+		"en": "Cancel plan"
+	},
+	"TOUCH_PLAN_CONFIRM": {
+		"ru": "Построить за %s",
+		"en": "Build for %s"
+	},
+	"TOUCH_PLAN_OK": {
+		"ru": "Подключено · %s. Вернуть биомассу можно кнопкой «Отменить».",
+		"en": "Connected · %s. Tap Undo for a refund."
+	},
+	"TOUCH_PRICE": {
+		"ru": "%s биомассы",
+		"en": "%s biomass"
+	},
+	"TOUCH_TL_S2_TEXT": {
+		"ru": "Потяните поле одним пальцем. Разведите пальцы, чтобы приблизить сердце. Два пальца двигают камеру даже при выбранном инструменте.",
+		"en": "Drag with one finger. Spread two fingers to zoom in on the heart. Two fingers move the camera even with a tool selected."
+	},
+	"TOUCH_TL_S3_TEXT": {
+		"ru": "Сверху видны пульс, здоровье сердца, перфузия, кислород, токсины, глюкоза и биомасса. Перфузия показывает, хватает ли органам крови.",
+		"en": "The top row shows pulse, heart health, perfusion, oxygen, toxins, glucose and biomass. Perfusion tells you if your organs get enough blood."
+	},
+	"TOUCH_TL_S4_TEXT": {
+		"ru": "Сосуд уже выбран. Проведите пальцем от правого края сердца по чертежу вправо. Отпустите палец, чтобы построить сосуд.",
+		"en": "The vessel is already selected. Drag right from the edge of the heart along the blueprint. Lift your finger to build."
+	},
+	"TOUCH_TL_S6_TEXT": {
+		"ru": "Лёгкое снабжает органы кислородом. Поставьте его на отметке вплотную к сосуду, чтобы подключить к кровотоку.",
+		"en": "The lung supplies oxygen. Place it on the marker next to the vessel so it receives blood."
+	},
+	"TOUCH_TL_S7_TEXT": {
+		"ru": "Кровь уже идёт в лёгкое. Если инструмент выбран, нажмите «Снять». Коснитесь лёгкого, чтобы увидеть его здоровье, эффективность и перфузию.",
+		"en": "Blood now reaches the lung. Tap Deselect if you have a tool equipped, then tap the lung to check health, efficiency and perfusion."
+	},
+	"TOUCH_TL_S9_TEXT": {
+		"ru": "Поставьте кишечник на залежь у конца сосуда. На залежи он вырабатывает глюкозу и биомассу. Если промахнётесь, нажмите «Отменить».",
+		"en": "Place a gut on the nutrient bed at the end of the vessel. It needs the bed to produce glucose and biomass. Tap Undo if you miss."
+	},
+	"TOUCH_TL_S11_TEXT": {
+		"ru": "Токсины уже на отметке 50%. Они мешают органам работать. Поставьте печень рядом с сосудом, чтобы очистить кровь.",
+		"en": "Toxins have reached 50% and are slowing down your organs. Place a liver next to the vessel to clean the blood."
+	},
+	"TOUCH_TL_S15_TEXT": {
+		"ru": "Поставьте тучную клетку у прохода вплотную к сосуду. Она поражает гистамином всех врагов поблизости.",
+		"en": "Place a mast cell next to the vessel near the passage. Its histamine hits all nearby enemies."
+	},
+	"TOUCH_TL_S17_TEXT": {
+		"ru": "Проведите пальцем по чертежу, чтобы выстроить ряд мембран. Стена задержит врагов и даст защите время.",
+		"en": "Drag along the blueprint to build a line of membranes. The wall slows enemies down and gives your defenses time."
+	},
+	"TOUCH_TL_S19_TEXT": {
+		"ru": "Поставьте железу антител за стеной рядом с сосудом. Она сможет стрелять по врагам издалека.",
+		"en": "Place an antibody gland behind the wall, next to the vessel. It can hit enemies from far away."
+	},
+	"TOUCH_TL_S20A_TEXT": {
+		"ru": "Тучная клетка и железа ранены. Поставьте рядом стволовую клетку, чтобы восстановить повреждённые органы.",
+		"en": "The mast cell and gland took damage. Place a stem cell nearby to repair the injured organs."
+	},
+	"TOUCH_TL_S21_TEXT": {
+		"ru": "Для новых органов нужно больше кислорода. Поставьте второе лёгкое у сосуда по чертежу.",
+		"en": "New organs need more oxygen. Place a second lung beside the vessel on the blueprint."
+	},
+	"TOUCH_TL_S22_TEXT": {
+		"ru": "Нервный узел ускоряет соседние органы на 25%. Поставьте его рядом с тучной клеткой и железой антител.",
+		"en": "A nerve node speeds up nearby organs by 25%. Build it next to the mast cell and antibody gland."
+	},
+	"TOUCH_TL_S24_TEXT": {
+		"ru": "Артерия пропускает 32 единицы крови, обычный сосуд выдерживает 12. Проведите артерию от сердца поверх перегруженного сосуда.",
+		"en": "An artery carries 32 units of blood. A vessel carries 12. Drag from the heart over the overloaded vessel to upgrade it."
+	},
+	"TOUCH_TL_S27_TEXT": {
+		"ru": "Поставьте второй кишечник на отмеченную залежь. Теперь глюкозы и биомассы будет вдвое больше.",
+		"en": "Place the second gut on the marked nutrient bed to double the flow of glucose and biomass."
+	},
+	"TOUCH_TL_S28_TEXT": {
+		"ru": "Поставьте клапан на отмеченный участок. Касание закрывает клапан и перекрывает путь крови и заразе. Пока оставьте его открытым.",
+		"en": "Place a valve on the mark. Tapping it cuts off both blood flow and infection. Leave it open for now."
+	},
+	"TOUCH_TL_S30_TEXT": {
+		"ru": "Коснитесь клапана, чтобы перекрыть ветку. Кишечник остановится и перестанет выпускать патогены в сеть.",
+		"en": "Tap the valve to cut off the branch. The infected gut will stop working and releasing pathogens into the network."
+	},
+	"TOUCH_TL_S31_TEXT": {
+		"ru": "Поставьте лимфоузел над клапаном. Там он получает кровь даже при закрытом клапане, ловит патогены и лечит соседние органы.",
+		"en": "Place a lymph node above the valve. It gets blood even when the valve is shut, catches pathogens and heals nearby organs."
+	},
+	"TOUCH_TL_S32_TEXT": {
+		"ru": "Лимфоузел лечит кишечник. Коснитесь клапана ещё раз. Кровь вернётся в эту ветку, а лимфоузел перехватит патогены.",
+		"en": "The lymph node is treating the gut. Tap the valve again to restore circulation. The node will catch pathogens."
+	},
+	"TOUCH_TL_S32A_TEXT": {
+		"ru": "Заражены оба кишечника. Коснитесь капсулы на панели способностей слева. Антибиотик уничтожит патогены в крови и снимет 60% заражения органов.",
+		"en": "Both guts are infected. Tap the capsule on the left. The antibiotic clears pathogens from the blood and removes 60% of organ infection."
+	},
+	"TOUCH_TL_G32A": {
+		"ru": "Коснитесь капсулы антибиотика",
+		"en": "Tap the antibiotic capsule"
+	},
+	"TOUCH_TL_S33_TEXT": {
+		"ru": "Вы получили два очка мутагена. Откройте «Эволюцию» справа внизу, сравните пользу и побочный эффект мутаций и примените одну.",
+		"en": "You have two mutagen points. Tap Evolution at bottom right, compare the benefits and side effects, then apply a mutation."
+	},
+	"TOUCH_TL_S34A_TEXT": {
+		"ru": "Началась последняя волна. Коснитесь огня слева. Лихорадка усилит защиту на 20 секунд, но органы потеряют немного здоровья, а сердце потратит больше глюкозы.",
+		"en": "The last wave is here. Tap the flame on the left. Fever boosts defenses for 20 seconds. Organs take minor damage and the heart uses more glucose."
+	},
+	"TOUCH_TL_G34A": {
+		"ru": "Коснитесь пламени лихорадки",
+		"en": "Tap the fever flame"
+	},
+	"TOUCH_TL_S35_TEXT": {
+		"ru": "Сеть готова к бою. В кампании вас ждут семь основных отсеков и четыре побочных. За победы дают ДНК для улучшения генома. Чтобы улучшить орган, коснитесь его без инструмента.",
+		"en": "Your network is ready. The campaign has seven main and four side wards. Victories earn DNA for your genome. Tap an organ with no tool selected to upgrade it."
+	},
+	"TOUCH_HUD_INF_HEART": {
+		"ru": "Сердце не промыть. Коснитесь капсулы антибиотика.",
+		"en": "The heart can’t be flushed. Tap the antibiotic capsule."
+	},
+	"TOUCH_SCAN_MOVE": {
+		"ru": "Коснитесь участка карты",
+		"en": "Tap a spot on the map"
+	},
+	"TOUCH_SCAN_OPEN": {
+		"ru": "Открыть карту отсека",
+		"en": "Open ward map"
+	},
+	"TOUCH_SCAN_ZOOM_IN": {
+		"ru": "Приблизить",
+		"en": "Zoom in"
+	},
+	"TOUCH_SCAN_ZOOM_OUT": {
+		"ru": "Отдалить",
+		"en": "Zoom out"
+	},
+	"TOUCH_SCAN_ZOOM_RESET": {
+		"ru": "Весь отсек",
+		"en": "Fit ward"
+	}
+}

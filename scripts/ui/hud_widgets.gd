@@ -253,6 +253,7 @@ class AbilityButton extends Control:
 		_status_label.offset_top = -18.0
 		_status_label.offset_bottom = -1.0
 		_hotkey_label.text = hotkey
+		_hotkey_label.visible = not TouchGestures.enabled()
 		mouse_entered.connect(_hover_in)
 		mouse_exited.connect(_hover_out)
 

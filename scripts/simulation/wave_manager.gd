@@ -199,7 +199,8 @@ func _start_next_wave() -> void:
 			"warn_pos": Vector2.ZERO,
 		})
 	_spawned_all = _pending.is_empty()
-	if OS.get_cmdline_user_args().is_empty():   # bots / debug runs never overwrite the player autosave
+	# Keep Continue for the previous run when trying a prebuilt Petri Dish.
+	if OS.get_cmdline_user_args().is_empty() and PracticeBoards.index(sim) == 0:
 		sim.save_to_file("user://autosave.json")
 
 

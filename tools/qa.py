@@ -12,7 +12,7 @@ results = []
 
 # Keep test saves, credentials and the local mock database separate from real user data.
 qa_dir = tempfile.TemporaryDirectory(prefix="hemoworks-qa-")
-QA_ENV = dict(os.environ, APPDATA=qa_dir.name, XDG_DATA_HOME=qa_dir.name)
+QA_ENV = dict(os.environ, APPDATA=qa_dir.name, XDG_DATA_HOME=qa_dir.name, HEMOWORKS_QA="1")
 if sys.platform == "darwin":
     QA_ENV["HOME"] = qa_dir.name
 
@@ -48,6 +48,32 @@ for mode in ["campaign", "endless", "sandbox", "tutorial"]:
         rep = [l for l in out.splitlines() if l.startswith("REPORT")]
         err = errors_in(out)
         check(f"run {mode}/{diff}", bool(rep) and not err, (err[:2] or rep[:1] or ["no REPORT"])[0][:160])
+
+# Keep input inside the real viewport and check that route forecasts match live ticks.
+out = godot(["--fixed-fps", "60", "--script", "res://tools/tactical_test.gd",
+             "--", "--qa-chart", "--frames=800"])
+tactical = re.search(r"TACTICAL (\d+)/(\d+) passed", out)
+issues = errors_in(out) + [line for line in out.splitlines() if line.startswith("TACTICAL FAIL")]
+check("tactical map and vessel planner", bool(tactical) and int(tactical[1]) > 0
+      and tactical[1] == tactical[2] and not issues,
+      issues[0] if issues else tactical[0] if tactical else "missing tactical report")
+
+# Exercise practice without game arguments so the real menu and autosave paths run.
+out = godot(["--fixed-fps", "60", "--script", "res://tools/practice_test.gd"], 90)
+practice = re.search(r"PRACTICE (\d+)/(\d+) passed", out)
+issues = errors_in(out) + [line for line in out.splitlines() if line.startswith("PRACTICE FAIL")]
+check("Petri Dish layouts, objectives and save isolation", bool(practice) and int(practice[1]) > 0
+      and practice[1] == practice[2] and not issues,
+      issues[0] if issues else practice[0] if practice else "missing practice report")
+
+# Exercise mobile gestures with emulated mouse events as well as native touches.
+out = godot(["--fixed-fps", "60", "--script", "res://tools/touch_test.gd",
+             "--", "--touch", "--frames=3000"], 120)
+touch = re.search(r"TOUCH (\d+)/(\d+) passed", out)
+issues = errors_in(out) + [line for line in out.splitlines() if line.startswith("TOUCH FAIL")]
+check("touch gestures, catalogue, undo and map", bool(touch) and int(touch[1]) > 0
+      and touch[1] == touch[2] and not issues,
+      issues[0] if issues else touch[0] if touch else "missing touch report")
 
 # 3. save / load round trip
 out = godot(["--", "--demo", "--enemies", "--sim=15", "--saveload", "--frames=20"])

@@ -36,7 +36,16 @@ var _entrance_tw: Tween
 var _closing_block: Control
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android"):
+		if _panel_open or _overlay != null and _overlay.visible:
+			TouchGestures.back()
+		else:
+			get_tree().quit()
+
 func _ready() -> void:
+	if OS.has_feature("android"):
+		get_tree().quit_on_go_back = false
 	var _menushot := ""
 	var _menupanel := ""
 	for a in OS.get_cmdline_user_args():
@@ -44,7 +53,9 @@ func _ready() -> void:
 			_menushot = str(a).trim_prefix("--menushot=")
 		if str(a).begins_with("--menupanel="):
 			_menupanel = str(a).trim_prefix("--menupanel=")
-	if OS.get_cmdline_user_args().size() > 0 and _menushot == "":
+	var game_args := OS.get_cmdline_user_args()
+	# --touch is also a preview of the regular menu on a desktop touchscreen.
+	if not game_args.is_empty() and game_args != PackedStringArray(["--touch"]) and _menushot == "":
 		Game.start_game.call_deferred("campaign")
 		return
 	if _menushot != "":
@@ -66,6 +77,11 @@ func _ready() -> void:
 	if Game.open_campaign_map:
 		Game.open_campaign_map = false
 		_open_campaign_map.call_deferred()
+	# Android may end suspended apps routinely. This APK has no network
+	# permission, so it cannot offer to send reports or receive replies.
+	if OS.has_feature("offline_preview"):
+		Game.crashed_last_time = false
+		return
 	_check_support_replies.call_deferred()
 	if Game.crashed_last_time:
 		Game.crashed_last_time = false   # ask once
@@ -206,7 +222,8 @@ func _build_ui() -> void:
 	_add_button("MENU_CODEX")
 	_add_button("MENU_GENOME")
 	_add_button("MENU_ACHIEVEMENTS")
-	_add_button("MENU_SUPPORT")
+	if not OS.has_feature("offline_preview"):
+		_add_button("MENU_SUPPORT")
 	_add_button("MENU_SETTINGS")
 	_add_button("MENU_CREDITS")
 	if not OS.has_feature("web"):

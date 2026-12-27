@@ -1,0 +1,86 @@
+{
+	"LAB_BLANK": {
+		"ru": "С чистого листа",
+		"en": "Start fresh"
+	},
+	"LAB_REEF": {
+		"ru": "Янтарный риф",
+		"en": "Amber Reef"
+	},
+	"LAB_WINGS": {
+		"ru": "Два крыла",
+		"en": "Twin Wings"
+	},
+	"LAB_RING": {
+		"ru": "Кольцо",
+		"en": "The Ring"
+	},
+	"LAB_TASK_REEF": {
+		"ru": "Постройте кишечник на залежи и подключите к сердцу. Найти место можно на карте T.",
+		"en": "Build a gut on a nutrient bed and connect it to the heart. Use T to find a site."
+	},
+	"LAB_TASK_WINGS": {
+		"ru": "Подключите стволовую клетку внизу справа. Откройте карту T → Кровоток → G.",
+		"en": "Connect the stem cell in the lower right. Open T → Blood flow → G."
+	},
+	"LAB_TASK_RING": {
+		"ru": "Откройте клапан слева от сердца. Найдите его через T → Кровоток → 1 и щёлкните без инструмента.",
+		"en": "Find the valve left of the heart via T → Blood flow → 1. Deselect your tool and click the valve."
+	},
+	"LAB_NOTE": {
+		"ru": "Практика без достижений и автосохранения. У каждого поля свой слот в меню паузы.",
+		"en": "Practice has no achievements or autosaves. Each layout has its own save slot in the pause menu."
+	},
+	"LAB_START": {
+		"ru": "Начать практику",
+		"en": "Start practice"
+	},
+	"LAB_WELCOME": {
+		"ru": "Практика  ·  %s",
+		"en": "Practice  ·  %s"
+	},
+	"LAB_DONE": {
+		"ru": "Задача выполнена. Можно продолжить стройку или вызвать волну.",
+		"en": "Task complete. Keep building or call a wave."
+	},
+	"LAB_ERROR": {
+		"ru": "Не удалось открыть сеть. Выберите другое поле или начните с чистого листа.",
+		"en": "Unable to open this network. Choose another layout or start fresh."
+	},
+	"LAB_CARDS": {
+		"ru": "Начальное поле",
+		"en": "Starting layout"
+	},
+	"LAB_PROGRESS": {
+		"ru": "Практика",
+		"en": "Practice"
+	},
+	"LAB_GOAL_REEF": {
+		"ru": "Найдите янтарную залежь и постройте кишечник. Обзор T подскажет четыре свободные площадки и запас питания на каждой.",
+		"en": "Find a nutrient bed and build a gut. Press T to compare the nutrient reserves of four free sites."
+	},
+	"LAB_GOAL_WINGS": {
+		"ru": "В правом крыле осталась стволовая клетка без крови. Рассчитайте путь и сравните цену обычного сосуда и артерии.",
+		"en": "A stem cell on the right wing has no blood supply. Plan a route and compare a vessel with an artery."
+	},
+	"LAB_GOAL_RING": {
+		"ru": "Клапан на узком мосту отрезал внешнюю ветвь от сердца. Откройте его и проверьте, как восстановится кровоток.",
+		"en": "A valve on a narrow bridge cut the outer branch off from the heart. Open it to restore circulation."
+	},
+	"LAB_RESUME": {
+		"ru": "Продолжить · %s",
+		"en": "Resume · %s"
+	},
+	"LAB_NEW": {
+		"ru": "Начать заново",
+		"en": "Start over"
+	},
+	"LAB_SLOT": {
+		"ru": "Сохранение для поля «%s»",
+		"en": "Separate save for %s"
+	},
+	"LAB_NOTE_SAVED": {
+		"ru": "«Продолжить» загрузит вашу сеть с прежней сложностью. Новая игра заменит её только при ручном сохранении.",
+		"en": "Resume keeps the saved difficulty. A fresh start only replaces this save if you save manually."
+	}
+}

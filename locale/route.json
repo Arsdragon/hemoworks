@@ -1,0 +1,90 @@
+{
+	"PLAN_TITLE": {
+		"ru": "План подключения",
+		"en": "Supply plan"
+	},
+	"PLAN_ACTION": {
+		"ru": "Найти путь   G",
+		"en": "Plan route   G"
+	},
+	"PLAN_PATH": {
+		"ru": "Проложить путь   G",
+		"en": "Plan connection   G"
+	},
+	"PLAN_CELLS": {
+		"ru": "Новых клеток  ·  %d",
+		"en": "New tiles  ·  %d"
+	},
+	"PLAN_BEFORE": {
+		"ru": "Сейчас",
+		"en": "Now"
+	},
+	"PLAN_AFTER": {
+		"ru": "По плану",
+		"en": "Planned"
+	},
+	"PLAN_MAX": {
+		"ru": "Пик нагрузки сети",
+		"en": "Peak network load"
+	},
+	"PLAN_FLOW": {
+		"ru": "Питание органа",
+		"en": "Organ perfusion"
+	},
+	"PLAN_MASS": {
+		"ru": "Биомасса",
+		"en": "Biomass"
+	},
+	"PLAN_CONFIRM": {
+		"ru": "Построить за %s   ·   Enter",
+		"en": "Build for %s   ·   Enter"
+	},
+	"PLAN_BACK": {
+		"ru": "Отменить план    Esc",
+		"en": "Cancel plan    Esc"
+	},
+	"PLAN_NO_PATH": {
+		"ru": "До сети нет свободного пути. Освободите клетку у органа или проверьте клапаны.",
+		"en": "No clear route to the network. Free a tile beside the organ or check the valves."
+	},
+	"PLAN_CHANGED": {
+		"ru": "Сеть изменилась. Проверьте путь ещё раз.",
+		"en": "The network changed. Check the route again."
+	},
+	"PLAN_HEALTHY": {
+		"ru": "Кровь уже поступает в этот орган.",
+		"en": "This organ already has a blood supply."
+	},
+	"PLAN_TRACK": {
+		"ru": "Бирюзовая линия показывает путь крови. Янтарные точки отмечают новые клетки.",
+		"en": "The turquoise line traces the blood supply. Amber dots mark new tiles."
+	},
+	"PLAN_THROUGH": {
+		"ru": "Маршрут займёт клетки с питанием. Их останется меньше для кишечника.",
+		"en": "The route crosses a nutrient bed, leaving fewer tiles for a gut."
+	},
+	"PLAN_ALERT": {
+		"ru": "Участок сети будет перегружен. Проверьте артерии и нагрузку на ветвях.",
+		"en": "Part of the network will be overloaded. Check the arteries and branch loads."
+	},
+	"PLAN_GATE": {
+		"ru": "Новая ветвь может обойти изоляцию. Проверьте закрытые клапаны.",
+		"en": "A new branch can bypass isolation. Check your closed valves."
+	},
+	"PLAN_SICK": {
+		"ru": "Новая ветвь может перенести инфекцию между органами.",
+		"en": "Infection can spread between organs along the new branch."
+	},
+	"PLAN_OK": {
+		"ru": "Подключено  ·  %s. Отмена по Ctrl+Z.",
+		"en": "Connected  ·  %s. Press Ctrl+Z to undo."
+	},
+	"PLAN_POSSIBLE": {
+		"ru": "Щёлкните с Shift по отключённому органу, чтобы рассчитать цену подключения.",
+		"en": "Shift-click a disconnected organ to plan a connection."
+	},
+	"PLAN_DISABLED": {
+		"ru": "Выберите отключённый от сети орган.",
+		"en": "Choose an organ without a blood supply."
+	}
+}

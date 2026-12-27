@@ -26,6 +26,12 @@ var _undo: Array = []
 var mouse_override := Vector2.INF
 ## Debug / screenshot hook: keeps a drag open without a pressed mouse button (see debug_drag).
 var _debug_hold_drag := false
+## A finger stroke stays a preview until release. A second finger, a menu
+## or a cancelled event can discard it without committing even a single cell.
+var _finger := Vector2.INF
+var _finger_item := ""
+var _finger_start := Vector2i.ZERO
+var _touch_mode := false
 ## Organ ghost: the real sprite glides after the cursor and settles on the snapped footprint.
 var _ghost_pos := Vector2.INF
 var _ghost_item := ""
@@ -39,6 +45,7 @@ var _line_box: StyleBoxFlat = null   # _draw_round_rect_outline
 
 func setup(s: Sim) -> void:
 	sim = s
+	_touch_mode = TouchGestures.enabled()
 	_build_hotkeys()
 
 func _ready() -> void:
@@ -60,7 +67,12 @@ func _build_hotkeys() -> void:
 			_hotkeys[vk] = kind
 	_hotkeys["X"] = "remove"
 
+## Moving the camera mid-stroke would change the final cell under the pointer.
+func is_drawing() -> bool:
+	return _drag_kind != ""
+
 func select(item: String) -> void:
+	touch_cancel()
 	selected = item
 	_drag_kind = ""
 	_debug_hold_drag = false
@@ -80,9 +92,58 @@ func _mouse_cell() -> Vector2i:
 	return Grid.world_to_cell(_mouse_pos())
 
 func _mouse_pos() -> Vector2:
+	if _finger.is_finite():
+		return _finger
 	if mouse_override.is_finite():
 		return mouse_override
 	return get_global_mouse_position()
+
+func touch_begin(at: Vector2) -> void:
+	touch_cancel()
+	if selected == "" or sim.ended:
+		return
+	_finger = at
+	_finger_item = selected
+	_finger_start = Grid.world_to_cell(at)
+	_drag_from = _finger_start
+	_drag_to = _finger_start
+	if selected in VESSEL_KINDS:
+		_drag_kind = "vessel"
+	elif selected == "remove":
+		_drag_kind = "remove"
+	elif _is_wall(Defs.organ(selected)):
+		_drag_kind = "paint"
+	queue_redraw()
+
+func touch_update(at: Vector2) -> void:
+	if not _finger.is_finite():
+		return
+	_finger = at
+	_drag_to = Grid.world_to_cell(at)
+	queue_redraw()
+
+func touch_commit(at: Vector2) -> void:
+	if not _finger.is_finite() or _finger_item != selected or sim.ended:
+		touch_cancel()
+		return
+	touch_update(at)
+	var end := _drag_to
+	if _drag_kind.is_empty():
+		_press(end, false)
+	elif selected == "valve" and end == _finger_start and _try_toggle_valve(end):
+		pass
+	else:
+		_release(end)
+	touch_cancel()
+
+func touch_cancel() -> void:
+	if _finger.is_finite():
+		_drag_kind = ""
+		_finger = Vector2.INF
+		_finger_item = ""
+		_ghost_item = ""
+		_ghost_pos = Vector2.INF
+		queue_redraw()
 
 # ------------------------------------------------------------------ input
 
@@ -219,14 +280,24 @@ func _place_organ(def_id: String, at: Vector2i) -> void:
 		Audio.play_sfx("error")
 
 func _commit_vessels() -> void:
-	var path: Array[Vector2i] = _lshape(_drag_from, _drag_to)
+	_place_path(_lshape(_drag_from, _drag_to), selected)
+
+## The tactical screen confirms the entire quote in one input event. Reuse the
+## same construction, audio and undo path without switching the player's tool.
+func build_plan(cells: Array[Vector2i], kind: String) -> bool:
+	if is_drawing() or SupplyPlan.validate(sim, cells, kind) != "":
+		return false
+	_place_path(cells, kind)
+	return true
+
+func _place_path(path: Array[Vector2i], kind: String) -> void:
 	var before: float = sim.biomass
 	var placed_cells: Array = []
 	var pts := PackedVector2Array()
 	var upgrades := 0
 	for c in path:
 		var old_type: int = sim.grid.get_vessel(c)
-		if sim.place_vessel(c, selected):
+		if sim.place_vessel(c, kind):
 			var old_cost: float = 0.0
 			if old_type != Grid.V_NONE:
 				old_cost = sim.vessel_cost(VesselNetwork.vessel_key(old_type))
@@ -234,14 +305,14 @@ func _commit_vessels() -> void:
 			placed_cells.append({
 				"cell": c,
 				"old": old_type,
-				"kind": selected,
-				"cost": maxf(0.0, sim.vessel_cost(selected) - old_cost),
+				"kind": kind,
+				"cost": maxf(0.0, sim.vessel_cost(kind) - old_cost),
 			})
 			pts.append(Grid.cell_center(c))
 	if placed_cells.size() > 0:
-		_remember_vessels(placed_cells, selected, before - sim.biomass)
+		_remember_vessels(placed_cells, kind, before - sim.biomass)
 		# arteries sound a fourth lower (0.74915 keeps the D6 ring in key)
-		Audio.play_sfx("vessel_place", null, 0.74915 if selected == "artery" else 1.0)
+		Audio.play_sfx("vessel_place", null, 0.74915 if kind == "artery" else 1.0)
 		# blood runs into the new line: a pulse travels along it in drag order
 		var fx = _fx()
 		if fx != null and fx.has_method("path_pulse"):
@@ -507,7 +578,7 @@ func _prof_process(_delta: float) -> void:
 		return
 	# A release outside the window (or a focus loss) can skip the matching
 	# _unhandled_input release, leaving a drag half-open. Finish it here.
-	if _drag_kind != "" and not _debug_hold_drag and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if _drag_kind != "" and not _finger.is_finite() and not _debug_hold_drag and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_release(_drag_to)
 	hover_cell = _mouse_cell()
 	var world = get_parent()
@@ -516,7 +587,8 @@ func _prof_process(_delta: float) -> void:
 		if mv != null:
 			mv.hover_cell = hover_cell
 			mv.show_grid = selected != "" and not sim.ended
-	_update_ghost(_delta)
+	if not _touch_mode or _finger.is_finite() or mouse_override.is_finite():
+		_update_ghost(_delta)
 	queue_redraw()
 
 ## The organ ghost glides toward the snapped footprint and ticks when it settles on a new cell;
@@ -553,6 +625,8 @@ func _draw() -> void:
 	Sim.prof["  frame:build_tool.gd._draw"] = int(Sim.prof.get("  frame:build_tool.gd._draw", 0)) + Time.get_ticks_usec() - __t
 
 func _prof_draw() -> void:
+	if _touch_mode and not _finger.is_finite() and not mouse_override.is_finite():
+		return
 	if sim == null or sim.grid == null or sim.ended:
 		return
 	if _font == null:

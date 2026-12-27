@@ -248,7 +248,7 @@ func _build_button() -> void:
 	hb.add_child(ArkArt.glyph("dna", 38))
 
 	var lbl := Label.new()
-	lbl.text = Loc.t("EVO_BUTTON")
+	lbl.text = Loc.t("EVO_TITLE" if TouchGestures.enabled() else "EVO_BUTTON")
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.add_theme_font_override("font", ArkArt.font(700))
 	lbl.add_theme_font_size_override("font_size", 17)

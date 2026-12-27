@@ -725,11 +725,11 @@ func _refresh_text() -> void:
 	_chapter_label.text = Loc.t(chapter)
 	_counter_label.text = Loc.t("TL_STEP_COUNT", [_step + 1, _steps.size()])
 	_title_label.text = Loc.t(str(data.get("title", "")))
-	_body_label.text = Loc.t(str(data.get("text", "")))
+	_body_label.text = TouchGestures.phrase(str(data.get("text", "")))
 	var goal_key := str(data.get("goal_text", ""))
 	_goal_label.visible = goal_key != "" or _wrong_place(data)
 	if goal_key != "":
-		_goal_label.text = ("☑ " if _done_time >= 0.0 else "☐ ") + Loc.t(goal_key)
+		_goal_label.text = ("☑ " if _done_time >= 0.0 else "☐ ") + TouchGestures.phrase(goal_key)
 	if _wrong_place(data) and _done_time < 0.0:
 		_goal_label.text = "! " + Loc.t("TL_WRONG_PLACE")
 	_done_label.text = Loc.t("TL_DONE")
@@ -1471,7 +1471,7 @@ func _draw_plan_entry(e: Dictionary, alpha: float, tf: Transform2D, pulse: float
 	var accent := Color(UITheme.ACCENT.r, UITheme.ACCENT.g, UITheme.ACCENT.b, 0.45 + pulse * 0.45)
 	# the hotkey chip only while the player does not hold that tool yet (build steps pick it for
 	# them, so it shows after a right-click / Esc, when the key is what they need to know)
-	var show_badge: bool = badge and _selected_tool() != _tool_for_entry(e)
+	var show_badge: bool = badge and not TouchGestures.enabled() and _selected_tool() != _tool_for_entry(e)
 	match kind:
 		"organ":
 			var tex := _organ_texture(str(e["id"]))
@@ -1724,7 +1724,10 @@ func _ui_rects(value: Variant) -> Array:
 		elif key.begins_with("_build_buttons/"):
 			if "_build_buttons" in hud:
 				var buttons: Dictionary = hud.get("_build_buttons")
-				_add_control_rect(out, buttons.get(key.trim_prefix("_build_buttons/"), null))
+				var target = buttons.get(key.trim_prefix("_build_buttons/"), null)
+				if target == null and hud.touch != null:
+					target = hud.touch.catalog
+				_add_control_rect(out, target)
 		elif key.begins_with("_ability_buttons/"):
 			# one ability key (B, F); the whole ability panel when the key is not there
 			var found := false

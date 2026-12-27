@@ -41,8 +41,15 @@ var _step_setup: VBoxContainer
 var _setup_title: Label
 var _setup_desc: Label
 var _start_btn: Button
+var _resume_btn: Button
 var _back_btn: Button
 var _mode := ""
+var _layout := 0
+var _choices: HBoxContainer
+var _choice_buttons: Array[Button] = []
+var _choice_titles: Array[Label] = []
+var _practice_note: Label
+var _seed_row: HBoxContainer
 
 var _mode_buttons: Array[Button] = []
 var _mode_name_keys: Array[String] = []
@@ -101,6 +108,10 @@ func _build() -> void:
 	col.add_child(_step_setup)
 	_vista = ArkArt.picture(null, Vector2(0, 160), true)
 	_step_setup.add_child(_vista)
+	_choices = HBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 14)
+	_choices.hide()
+	_step_setup.add_child(_choices)
 
 	_setup_title = Label.new()
 	_setup_title.add_theme_font_override("font", ArkArt.font(700))
@@ -117,7 +128,16 @@ func _build() -> void:
 	_add_difficulty(_step_setup)
 	_step_setup.add_child(_spacer(6))
 
+	_practice_note = Label.new()
+	_practice_note.add_theme_color_override("font_color", Color("#ffd08a"))
+	_practice_note.add_theme_font_size_override("font_size", 15)
+	_practice_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_practice_note.custom_minimum_size.y = 38
+	_practice_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_practice_note.hide()
+	_step_setup.add_child(_practice_note)
 	var seed_row := HBoxContainer.new()
+	_seed_row = seed_row
 	seed_row.add_theme_constant_override("separation", 10)
 	_step_setup.add_child(seed_row)
 	_seed_label = Label.new()
@@ -155,6 +175,16 @@ func _build() -> void:
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(fill)
+	_resume_btn = Button.new()
+	_resume_btn.custom_minimum_size = Vector2(260, 54)
+	_resume_btn.add_theme_font_override("font", ArkArt.font(680))
+	_resume_btn.add_theme_font_size_override("font_size", 19)
+	_resume_btn.add_theme_color_override("font_color", ArkArt.AQUA)
+	_resume_btn.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
+	_resume_btn.pressed.connect(_resume_practice)
+	UITheme.animate_key(_resume_btn)
+	_resume_btn.hide()
+	actions.add_child(_resume_btn)
 	_start_btn = Button.new()
 	_start_btn.custom_minimum_size = Vector2(260, 54)
 	ArkArt.primary(_start_btn, 22)
@@ -291,6 +321,11 @@ func _on_mode(mode_id: String) -> void:
 ## Step 2 for endless / sandbox.
 func _show_setup(mode_id: String) -> void:
 	_mode = mode_id
+	_layout = 0
+	_vista.visible = mode_id != "sandbox"
+	_choices.visible = mode_id == "sandbox"
+	if _choices.visible and _choice_buttons.is_empty():
+		_build_layouts()
 	_vista.texture = load(LANDSCAPES[mode_id])
 	_step_modes.visible = false
 	_step_setup.visible = true
@@ -312,6 +347,11 @@ func _on_start() -> void:
 	if _mode == "":
 		return
 	Audio.play_sfx("click")
+	if _mode == "sandbox" and _layout > 0:
+		if not PracticeBoards.start(_layout):
+			_practice_note.text = Loc.t("LAB_ERROR")
+			Audio.play_sfx("error")
+		return
 	var txt: String = _seed_edit.text.strip_edges()
 	var seed_value := 0
 	if txt.is_valid_int():
@@ -386,6 +426,7 @@ func _rebuild_texts() -> void:
 			if str(m.get("id")) == _mode:
 				_setup_title.text = Loc.t(str(m.get("name")))
 				_setup_desc.text = Loc.t(str(m.get("desc")))
+	_refresh_layouts()
 
 
 static var _dice_tex: Texture2D
@@ -419,3 +460,105 @@ func _spacer(w: int) -> Control:
 	c.custom_minimum_size = Vector2(w, w)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c
+
+## The same blueprints drive the three illustrations and the playable grid.
+## Build them lazily when the player actually enters the Petri Dish.
+func _build_layouts() -> void:
+	var group := ButtonGroup.new()
+	for n in PracticeBoards.BOARDS.size():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(242, 212)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.toggle_mode = true
+		b.button_group = group
+		b.pressed.connect(_select_layout.bind(n))
+		b.mouse_entered.connect(func() -> void: Audio.play_sfx("hover"))
+		b.add_theme_stylebox_override("normal", UITheme.kbox(ArkArt.INK, 10, Color(ArkArt.AQUA, 0.26), 1, 4))
+		b.add_theme_stylebox_override("hover", UITheme.kbox(Color("#152a39"), 10, ArkArt.AQUA, 1, 4))
+		b.add_theme_stylebox_override("pressed", UITheme.kbox(Color("#12353c"), 10, ArkArt.AQUA, 2, 4))
+		b.add_theme_stylebox_override("hover_pressed", b.get_theme_stylebox("pressed"))
+		b.add_theme_stylebox_override("focus", UITheme.kbox(Color.TRANSPARENT, 10, Color.WHITE, 1, 4))
+		_choices.add_child(b)
+		_choice_buttons.append(b)
+		var art: Control
+		if n == 0:
+			art = ArkArt.picture(load(LANDSCAPES.sandbox), Vector2.ZERO, true)
+		else:
+			var demo := PracticeBoards.build(n, "normal")
+			if demo == null:
+				b.disabled = true
+				art = Control.new()
+			else:
+				demo.process_mode = Node.PROCESS_MODE_DISABLED
+				b.add_child(demo)
+				demo.network.rebuild(demo)
+				demo.network.compute(demo)
+				var data := TacticalScan.new(demo)
+				data.refresh()
+				var view := TacticalChart.new()
+				view.setup(data, null, true)
+				view.tick(0.0)
+				art = view
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(art)
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.offset_left = 10
+		art.offset_right = -10
+		art.offset_top = 10
+		art.offset_bottom = -49
+		var label := Label.new()
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.add_theme_font_override("font", ArkArt.font(690))
+		label.add_theme_font_size_override("font_size", 20)
+		b.add_child(label)
+		label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		label.offset_top = -48
+		label.offset_bottom = -4
+		_choice_titles.append(label)
+
+func _select_layout(n: int) -> void:
+	_layout = n
+	Audio.play_sfx("click")
+	_rebuild_texts()
+
+func _resume_practice() -> void:
+	if _mode != "sandbox" or _layout == 0:
+		return
+	if not PracticeBoards.resume(_layout):
+		_practice_note.text = Loc.t("LAB_ERROR")
+		_resume_btn.hide()
+		Audio.play_sfx("error")
+	else:
+		Audio.play_sfx("click")
+
+func _refresh_layouts() -> void:
+	var practice := _mode == "sandbox" and _layout > 0
+	_seed_row.visible = not practice
+	_practice_note.visible = practice
+	_resume_btn.hide()
+	if _mode != "sandbox":
+		return
+	_choices.accessibility_name = Loc.t("LAB_CARDS")
+	for n in _choice_buttons.size():
+		var active := n == _layout
+		var caption := PracticeBoards.title(n)
+		_choice_buttons[n].accessibility_name = caption
+		_choice_buttons[n].set_pressed_no_signal(active)
+		_choice_titles[n].text = caption
+		_choice_titles[n].add_theme_color_override("font_color", ArkArt.AQUA if active else ArkArt.BRIGHT)
+	if practice:
+		_setup_title.text = PracticeBoards.title(_layout)
+		_setup_desc.text = TouchGestures.phrase("LAB_GOAL_" + str(PracticeBoards.BOARDS[_layout]).to_upper())
+		_practice_note.text = Loc.t("LAB_NOTE")
+		_start_btn.text = Loc.t("LAB_START")
+		var save := PracticeBoards.saved(_layout)
+		if not save.is_empty():
+			var elapsed := maxi(0, int(save.get("time", 0)))
+			var stamp := "%02d:%02d" % [floori(elapsed / 60.0), elapsed % 60]
+			_resume_btn.text = Loc.t("LAB_RESUME", [stamp])
+			_resume_btn.show()
+			_start_btn.text = Loc.t("LAB_NEW")
+			_practice_note.text = Loc.t("LAB_NOTE_SAVED")

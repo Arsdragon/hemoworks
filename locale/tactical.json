@@ -1,0 +1,290 @@
+{
+	"SCAN_MAP": {
+		"ru": "Карта отсека",
+		"en": "Ward map"
+	},
+	"SCAN_MINI": {
+		"ru": "Карта",
+		"en": "Map"
+	},
+	"SCAN_OPEN": {
+		"ru": "Открыть карту отсека  ·  T",
+		"en": "Open ward map  ·  T"
+	},
+	"SCAN_HIDE": {
+		"ru": "Свернуть мини-карту",
+		"en": "Collapse minimap"
+	},
+	"SCAN_SHOW": {
+		"ru": "Развернуть мини-карту",
+		"en": "Expand minimap"
+	},
+	"SCAN_HEART": {
+		"ru": "К сердцу",
+		"en": "To heart"
+	},
+	"SCAN_CLOSE": {
+		"ru": "Назад",
+		"en": "Back"
+	},
+	"SCAN_DANGER": {
+		"ru": "Угрозы",
+		"en": "Threats"
+	},
+	"SCAN_FLOW": {
+		"ru": "Кровоток",
+		"en": "Blood flow"
+	},
+	"SCAN_FOOD": {
+		"ru": "Питание",
+		"en": "Nutrients"
+	},
+	"SCAN_SPROUT": {
+		"ru": "Рост спорового мешка",
+		"en": "Spore sac emerging"
+	},
+	"SCAN_SECONDS": {
+		"ru": "Через %d с",
+		"en": "In %d s"
+	},
+	"SCAN_DISTANCE": {
+		"ru": "До сердца %d кл.",
+		"en": "%d tiles from heart"
+	},
+	"SCAN_INFECTION": {
+		"ru": "Заражение %d%%",
+		"en": "Infection %d%%"
+	},
+	"SCAN_BREACH": {
+		"ru": "Рана %d",
+		"en": "Wound %d"
+	},
+	"SCAN_ACTIVE": {
+		"ru": "Идёт волна",
+		"en": "Wave in progress"
+	},
+	"SCAN_RIM": {
+		"ru": "Вход на краю ткани",
+		"en": "Entry at tissue rim"
+	},
+	"SCAN_PERFUSION": {
+		"ru": "Перфузия %d%%",
+		"en": "Perfusion %d%%"
+	},
+	"SCAN_CLOSED": {
+		"ru": "Клапан закрыт",
+		"en": "Closed valve"
+	},
+	"SCAN_LOAD": {
+		"ru": "Нагрузка %d%%",
+		"en": "Load %d%%"
+	},
+	"SCAN_STOCK": {
+		"ru": "Запас питания %d",
+		"en": "Nutrients %d"
+	},
+	"SCAN_HP": {
+		"ru": "Здоровье %d / %d",
+		"en": "Health %d / %d"
+	},
+	"SCAN_PAUSED": {
+		"ru": "Время остановлено",
+		"en": "Time paused"
+	},
+	"SCAN_WAVE": {
+		"ru": "Волна %d",
+		"en": "Wave %d"
+	},
+	"SCAN_NEXT": {
+		"ru": "До волны %d   ·   %s",
+		"en": "Wave %d in %s"
+	},
+	"SCAN_WATCH": {
+		"ru": "Точки на карте",
+		"en": "Points of interest"
+	},
+	"SCAN_CIRCUIT": {
+		"ru": "Проверка сети",
+		"en": "Network check"
+	},
+	"SCAN_SITES": {
+		"ru": "Богатые залежи",
+		"en": "Rich deposits"
+	},
+	"SCAN_ENEMIES": {
+		"ru": "Враги",
+		"en": "Enemies"
+	},
+	"SCAN_GERMS": {
+		"ru": "Патогены в крови",
+		"en": "Blood pathogens"
+	},
+	"SCAN_SEPARATE": {
+		"ru": "Без связи",
+		"en": "Disconnected"
+	},
+	"SCAN_STRESSED": {
+		"ru": "Перегрузка, кл.",
+		"en": "Overloaded tiles"
+	},
+	"SCAN_TOTAL": {
+		"ru": "Питание",
+		"en": "Nutrients"
+	},
+	"SCAN_MINED": {
+		"ru": "Под кишечником, кл.",
+		"en": "Tiles under guts"
+	},
+	"SCAN_TIP0": {
+		"ru": "Щелчок перемещает камеру. Меняйте масштаб колесом и перетаскивайте карту мышью.",
+		"en": "Click to move the camera. Use the wheel to zoom and drag to pan."
+	},
+	"SCAN_TIP1": {
+		"ru": "Наведите курсор на орган или сосуд, чтобы увидеть путь крови от сердца.",
+		"en": "Hover over an organ or vessel to trace the blood supply from the heart."
+	},
+	"SCAN_TIP2": {
+		"ru": "Щёлкните с Shift по строке, чтобы выбрать кишечник и увидеть место постройки.",
+		"en": "Shift-click a row to select the gut and highlight its footprint in the ward."
+	},
+	"SCAN_NOPIPE": {
+		"ru": "Подключите орган к сердцу сосудом. Здесь появятся данные о кровотоке.",
+		"en": "Run a vessel from the heart to an organ to start monitoring blood flow."
+	},
+	"SCAN_WAIT": {
+		"ru": "После возобновления игры сеть пересчитается.",
+		"en": "Resume the game to update the network."
+	},
+	"SCAN_NOSITES": {
+		"ru": "Свободных площадок для кишечника нет.",
+		"en": "There are no free sites for a gut."
+	},
+	"SCAN_LOCKED": {
+		"ru": "Кишечник пока недоступен в этом отсеке.",
+		"en": "The gut is still locked in this ward."
+	},
+	"SCAN_DRAG": {
+		"ru": "Щёлкните или потяните карту для перемещения камеры",
+		"en": "Click or drag the map to move the camera"
+	},
+	"SCAN_VIEW": {
+		"ru": "Камера",
+		"en": "Camera"
+	},
+	"SCAN_WOUND": {
+		"ru": "Рана",
+		"en": "Wound"
+	},
+	"SCAN_INTRUDER": {
+		"ru": "Враг",
+		"en": "Enemy"
+	},
+	"SCAN_SPORE": {
+		"ru": "Патоген",
+		"en": "Pathogen"
+	},
+	"SCAN_CONNECTED": {
+		"ru": "Связь",
+		"en": "Supply"
+	},
+	"SCAN_EXCESS": {
+		"ru": "Перегрузка",
+		"en": "Overload"
+	},
+	"SCAN_BLOCK": {
+		"ru": "Без связи",
+		"en": "Cut off"
+	},
+	"SCAN_NUTRIENT": {
+		"ru": "Залежь",
+		"en": "Deposit"
+	},
+	"SCAN_BEST": {
+		"ru": "Площадка",
+		"en": "Site"
+	},
+	"SCAN_PICK": {
+		"ru": "1–4   Перейти к цели",
+		"en": "1–4   Go to target"
+	},
+	"SCAN_CYCLE": {
+		"ru": "Tab   Режим карты",
+		"en": "Tab   Map mode"
+	},
+	"SCAN_MOVE": {
+		"ru": "Наведите курсор на клетку",
+		"en": "Point to a tile"
+	},
+	"SCAN_KEYS": {
+		"ru": "T   Карта отсека      ·      H   К сердцу      ·      G   Подключить орган",
+		"en": "T   Ward map      ·      H   To heart      ·      G   Plan a connection"
+	},
+	"SCAN_READY": {
+		"ru": "Сеть работает без нагрузки.",
+		"en": "The network is idle."
+	},
+	"SCAN_SOOT": {
+		"ru": "Сажа",
+		"en": "Soot"
+	},
+	"SCAN_MUCUS": {
+		"ru": "Слизь",
+		"en": "Mucus"
+	},
+	"SCAN_POLLEN": {
+		"ru": "Пыльца",
+		"en": "Pollen"
+	},
+	"SCAN_CLOT": {
+		"ru": "Тромб",
+		"en": "Clot"
+	},
+	"SCAN_NARROW": {
+		"ru": "Бляшка",
+		"en": "Plaque"
+	},
+	"SCAN_ROGUE": {
+		"ru": "Атака на свои органы",
+		"en": "Attacking friendly organs"
+	},
+	"SCAN_SPASM": {
+		"ru": "Сбой ритма",
+		"en": "Irregular pulse"
+	},
+	"SCAN_CAPACITY": {
+		"ru": "Пропускная способность %d%%",
+		"en": "Capacity %d%%"
+	},
+	"SCAN_CLEAR": {
+		"ru": "Исчезнет через %d с",
+		"en": "Clears in %d s"
+	},
+	"SCAN_SITE": {
+		"ru": "Площадка %02d / %02d",
+		"en": "Site %02d / %02d"
+	},
+	"SCAN_IDLE": {
+		"ru": "В отсеке нет активных угроз.",
+		"en": "There are no active threats in this ward."
+	},
+	"SCAN_ZOOM_IN": {
+		"ru": "Приблизить  ·  +",
+		"en": "Zoom in  ·  +"
+	},
+	"SCAN_ZOOM_OUT": {
+		"ru": "Отдалить  ·  –",
+		"en": "Zoom out  ·  –"
+	},
+	"SCAN_ZOOM_RESET": {
+		"ru": "Весь отсек  ·  0",
+		"en": "Fit ward  ·  0"
+	},
+	"SCAN_RECONNECT": {
+		"ru": "Органов за клапаном · %d",
+		"en": "Reconnections if opened · %d"
+	},
+	"SCAN_GATE_TIP": {
+		"ru": "Перейдите к клапану и щёлкните по нему без инструмента.",
+		"en": "Select the valve, then click it with no tool equipped."
+	}
+}

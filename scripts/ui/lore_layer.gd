@@ -138,6 +138,7 @@ func _process(delta: float) -> void:
 	var world := get_tree().current_scene
 	var blocked: bool = world != null and world.get("hud") != null and (
 		(world.hud._menu_overlay != null and world.hud._menu_overlay.visible and not sim.ended)
+		or world.hud._map_open()
 		or (world.evolution != null and world.evolution.is_open))
 	_panel.visible = not blocked
 	if blocked:

@@ -96,6 +96,12 @@ const TOAST_HOLD := 3.6
 
 func setup(s) -> void:
 	sim = s
+	# A prebuilt practice board must not grant construction medals or write
+	# counters. _exit_tree also respects the no-save flag.
+	if PracticeBoards.index(sim) != 0:
+		_debug = true
+		set_process(false)
+		return
 	# keeps running under the pause menu, only to hide the toast there (the checks run on sim ticks)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_debug = not OS.get_cmdline_user_args().is_empty()
