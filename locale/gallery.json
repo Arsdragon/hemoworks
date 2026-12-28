@@ -1,0 +1,78 @@
+{
+	"PLATES_ALL": {
+		"ru": "Все работы",
+		"en": "Browse all"
+	},
+	"PLATES_GRID": {
+		"ru": "Галерея работ",
+		"en": "Art gallery"
+	},
+	"PLATES_COUNTS": {
+		"ru": "%d из %d",
+		"en": "%d of %d"
+	},
+	"PLATES_FOCUS": {
+		"ru": "По названию, разделу или номеру",
+		"en": "Search by title, chapter or number"
+	},
+	"PLATES_SECTION": {
+		"ru": "В этом разделе",
+		"en": "This chapter"
+	},
+	"PLATES_HINT": {
+		"ru": "Рисунки интерфейса и карт показывают ранние идеи. Правила и числа смотрите в игре.",
+		"en": "Interface and map studies show early ideas. See the game for current rules and values."
+	},
+	"PLATES_CONCEPT": {
+		"ru": "Эскиз",
+		"en": "Concept"
+	},
+	"PLATES_LAYOUT": {
+		"ru": "Схема отсека",
+		"en": "Ward study"
+	},
+	"PLATES_SPRITE": {
+		"ru": "Спрайт",
+		"en": "Sprite"
+	},
+	"PLATES_LESSON": {
+		"ru": "Учебный эскиз",
+		"en": "Lesson study"
+	},
+	"PLATES_POSTER": {
+		"ru": "Постер",
+		"en": "Poster"
+	},
+	"PLATES_PICTURE": {
+		"ru": "Иллюстрация",
+		"en": "Illustration"
+	},
+	"PLATES_EMPTY": {
+		"ru": "Ничего не найдено. Попробуйте другое слово или номер.",
+		"en": "No matches. Try another word or number."
+	},
+	"PLATES_PREV": {
+		"ru": "Предыдущая страница",
+		"en": "Previous page"
+	},
+	"PLATES_NEXT": {
+		"ru": "Следующая страница",
+		"en": "Next page"
+	},
+	"PLATES_BACK": {
+		"ru": "Закрыть",
+		"en": "Close"
+	},
+	"PLATES_PAGE": {
+		"ru": "Страница %d / %d",
+		"en": "Page %d / %d"
+	},
+	"PLATES_ALL_TAG": {
+		"ru": "Все %d работ",
+		"en": "All %d pieces"
+	},
+	"PLATES_SHOW": {
+		"ru": "Открыть галерею",
+		"en": "Browse gallery"
+	}
+}

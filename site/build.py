@@ -1,0 +1,100 @@
+"""Build the static bilingual download site directly from release files."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+import argparse
+import gzip
+import hashlib
+import json
+import shutil
+
+import media
+import pages
+
+HERE = Path(__file__).resolve().parent
+CHUNK = 7_500_000
+
+
+def manifest(files):
+    entries = {}
+    for name in sorted(pages.files.values()):
+        path = files / name
+        if not path.is_file() or path.is_symlink() or path.stat().st_size == 0:
+            raise ValueError(f"Missing or unsafe release artifact {name}")
+        entries[name] = dict(size=path.stat().st_size, sha256=media.digest(path),
+                             url=f"{pages.base}/releases/download/{pages.rev}/{name}")
+    sums = "".join(f"{e['sha256']}  {name}\n" for name,e in entries.items())
+    checksum_path = files/"SHA256SUMS.txt"
+    if checksum_path.is_file():
+        expected = {line.split()[1]:line.split()[0] for line in checksum_path.read_text(encoding="utf-8").splitlines() if line}
+        if {k:v["sha256"] for k,v in entries.items()} != expected:
+            raise ValueError("Release files differ from SHA256SUMS.txt")
+    return entries,sums
+
+
+def assemble_player(archive, play):
+    chunks = play/"data"
+    chunks.mkdir()
+    table = {}
+    with ZipFile(archive) as z:
+        for file in ("index.js","index.audio.position.worklet.js","index.audio.worklet.js",
+                     "index.icon.png","index.apple-touch-icon.png","CREDITS.md",
+                     "licenses/Godot.txt","licenses/music_cc0.txt","assets/fonts/Onest-OFL.txt"):
+            data = z.read("HEMOWORKS-Web/"+file)
+            if file == "index.js":
+                hook = b"return fetch(file).then(function (response)"
+                if data.count(hook) != 1:
+                    raise ValueError("The Godot loader changed. Review the preload hook.")
+                data = data.replace(hook,b"return window.fetchHemoworksAsset(file).then(function (response)")
+            (play/file).parent.mkdir(parents=True, exist_ok=True)
+            (play/file).write_bytes(data)
+        for ext in ("wasm","pck"):
+            name = "index."+ext
+            raw = z.read("HEMOWORKS-Web/"+name)
+            compressed = gzip.compress(raw, compresslevel=8, mtime=0)
+            parts = []
+            for offset in range(0, len(compressed), CHUNK):
+                blob = compressed[offset:offset+CHUNK]
+                digest = hashlib.sha256(blob).hexdigest()[:16]
+                part = f"{ext}-{len(parts)}-{digest}.bin"
+                (chunks/part).write_bytes(blob)
+                parts.append(part)
+            restored = gzip.decompress(b"".join((chunks/f).read_bytes() for f in parts))
+            if raw != restored:
+                raise ValueError("Invalid browser payload for "+name)
+            table[name] = dict(parts=parts,size=len(raw),mime="application/wasm" if ext=="wasm" else "application/octet-stream")
+            print(name,len(raw),"bytes verified",flush=True)
+    (play/"data-map.js").write_text("const filesByName = " + json.dumps(table, indent=2) + ";\n", encoding="utf-8")
+    index = play / "index.html"
+    source = index.read_text(encoding="utf-8")
+    for asset in ("player.css","data-map.js","index.js","player.js"):
+        source = source.replace(f'"{asset}"',f'"{asset}?v={media.digest(play/asset)[:16]}"')
+    index.write_text(source,encoding="utf-8")
+
+
+def build(files, dest, cache):
+    if dest.exists() and (not dest.is_dir() or dest.is_symlink() or any(dest.iterdir())):
+        raise ValueError("Use an empty output directory")
+    info, sums = manifest(files)
+    shutil.copytree(HERE/"static", dest, dirs_exist_ok=True)
+    (dest/"SHA256SUMS.txt").write_text(sums,encoding="utf-8",newline="\n")
+    if cache:
+        media.reuse(files,cache,dest)
+    else:
+        with TemporaryDirectory() as tmp:
+            media.prepare(files,Path(tmp))
+            media.reuse(files,Path(tmp),dest)
+    for en in (False,True):
+        pages.page(dest,info,en)
+        pages.gallery(dest,info,en)
+    assemble_player(files/"HEMOWORKS-Web.zip",dest/"play")
+    print(f"Generated {sum(f.is_file() for f in dest.rglob('*'))} static files in {dest}")
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--files",type=Path,required=True,help="Directory with all game, film, artwork and source files")
+    parser.add_argument("--out",type=Path,required=True,help="Empty output directory")
+    parser.add_argument("--cache",type=Path,help="Optional matching output of site/media.py")
+    args=parser.parse_args()
+    build(args.files.resolve(),args.out.resolve(),args.cache.resolve() if args.cache else None)

@@ -63,7 +63,10 @@ var _tooltip_id := ""
 var _inspector_content: VBoxContainer
 var _inspector_panel: PanelContainer
 var _pinned_organ: Organ = null
+const NO_VESSEL := Vector2i(-1, -1)
+var _pinned_vessel := NO_VESSEL
 var _toast_box: VBoxContainer
+var scope
 var _wave_stack: VBoxContainer
 var _wave_box: PanelContainer
 var _ability_box: PanelContainer
@@ -143,6 +146,8 @@ func _evo_open() -> bool:
 
 
 func setup(s: Sim) -> void:
+	ArkShutdown.watch(get_tree())
+	preload("res://scripts/ui/steam_bridge.gd").start()
 	if OS.has_feature("android"):
 		get_tree().quit_on_go_back = false
 	sim = s
@@ -170,6 +175,7 @@ func setup(s: Sim) -> void:
 	var tool = _build_tool()
 	if tool != null and not tool.selection_changed.is_connected(_on_selection_changed):
 		tool.selection_changed.connect(_on_selection_changed)
+		tool.build_undone.connect(_update_inspector, CONNECT_DEFERRED)
 		_on_selection_changed(str(tool.selected))
 	_connect_waves()
 	_rebuild_texts()
@@ -444,6 +450,9 @@ func _build_ui() -> void:
 		tactical = TacticalMap.new()
 		add_child(tactical)
 		tactical.setup(sim, self, get_parent())
+		scope = preload("res://scripts/ui/wave_scope.gd").new()
+		add_child(scope)
+		scope.setup(self, get_parent())
 
 
 func _build_vitals() -> void:
@@ -689,7 +698,11 @@ func _build_wave_panel() -> void:
 	speed_row.add_theme_constant_override("separation", 5)
 	column.add_child(speed_row)
 	_pause_button = _button("HUD_PAUSE", _toggle_pause, false, false)
+	_pause_button.add_theme_font_size_override("font_size", 14)
 	_pause_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if TouchGestures.enabled():
+		_pause_button.custom_minimum_size.y = 56
+		_call_wave_button.custom_minimum_size.y = 56
 	speed_row.add_child(_pause_button)
 	_speed_group = ButtonGroup.new()
 	for speed in [1, 2, 3]:
@@ -697,6 +710,7 @@ func _build_wave_panel() -> void:
 		button.toggle_mode = true
 		button.button_group = _speed_group
 		button.custom_minimum_size.x = 37.0
+		button.add_theme_font_size_override("font_size", 15)
 		button.pressed.connect(_on_speed_pressed.bind(float(speed)))
 		speed_row.add_child(button)
 		_speed_buttons[speed] = button
@@ -1190,7 +1204,8 @@ func _update_wave_panel() -> void:
 	var wave: int = int(waves.wave) if has_wave else 0
 	var total: int = int(waves.total_waves) if has_total else 0
 	var remaining: float = maxf(0.0, float(waves.time_to_next)) if has_time else 0.0
-	var chip_on: bool = _countdown_active(has_time, remaining)
+	if scope != null:
+		scope.refresh()
 	var show_call: bool = waves != null and waves.has_method("call_next_wave")
 	var lines: Array = []
 	if sim.mode == "tutorial":
@@ -1225,8 +1240,11 @@ func _update_wave_panel() -> void:
 			if w != null and w.get("enemies") != null and w.enemies.has_method("count"):
 				left = int(w.enemies.count())
 			lines.append(Loc.t("HUDP_WAVE_LAST", [left]))
+			var queued: int = waves.scheduled_count()
+			if queued > 0:
+				lines.append(Loc.t("SCOPE_QUEUED", [queued]))
 			show_call = false
-		elif has_time and remaining > 0.0 and not chip_on:
+		elif has_time and remaining > 0.0 and scope == null:
 			var clock := _format_clock(remaining, true)
 			lines.append(Loc.t("HUDP_FIRST_WAVE_IN", [clock]) if wave <= 0 else Loc.t("HUD_WAVE_NEXT", [clock]))
 	var text: String = "\n".join(PackedStringArray(lines))
@@ -1251,7 +1269,7 @@ func _update_wave_panel() -> void:
 
 ## The centre chip takes over the countdown for the last few seconds (the panel line hides then).
 func _countdown_active(has_time: bool, remaining: float) -> bool:
-	return has_time and sim != null and not sim.ended and sim.mode not in ["sandbox", "tutorial"] \
+	return has_time and sim != null and not sim.ended and (scope == null or not scope.target.visible) and sim.mode not in ["sandbox", "tutorial"] \
 		and remaining > 0.0 and remaining <= COUNTDOWN_CHIP_SEC
 
 
@@ -1276,6 +1294,7 @@ func _update_countdown_chip(has_time: bool, waves) -> void:
 func _on_wave_started(n: int) -> void:
 	_banner_wave = n
 	_show_wave_banner(n)
+	_update_wave_panel()
 
 
 func _show_wave_banner(n: int) -> void:
@@ -1355,61 +1374,13 @@ func _hide_wave_banner() -> void:
 
 
 func _wave_composition(n: int) -> Dictionary:
-	var out := {}
-	var authored: int = Defs.waves.size()
-	if authored <= 0 or sim == null:
-		return out
-	var index: int = n - 1
-	var lw: Array = sim.level_waves()
-	if not lw.is_empty():
-		if n < 1 or n > lw.size():
-			return out
-		index = int(lw[n - 1])
-	elif n > authored:
-		if sim.mode != "endless":
-			return out
-		var pool: int = clampi(int(_wave_tuning("endless_pool", 5.0)), 1, authored)
-		index = authored - pool + ((n - authored - 1) % pool)
-	index = clampi(index, 0, authored - 1)
-	var record = Defs.waves[index]
-	if typeof(record) != TYPE_DICTIONARY:
-		return out
-	var wave_def: Dictionary = record
-	var groups = wave_def.get("groups", [])
-	if typeof(groups) != TYPE_ARRAY:
-		return out
-	for item in groups:
-		if typeof(item) != TYPE_DICTIONARY:
-			continue
-		var group: Dictionary = item
-		var enemy_id: String = str(group.get("enemy", ""))
-		if enemy_id == "":
-			continue
-		var count: int = maxi(0, int(round(float(group.get("count", 1)) * sim.diff("wave_count"))))
-		if sim.mode == "endless" and n > authored:
-			var growth: float = 1.0 + _wave_tuning("endless_count_growth", 0.12)
-			count = mini(int(ceil(float(count) * pow(growth, float(_wave_extra_cycles(n))))), 40)
-		out[enemy_id] = int(out.get(enemy_id, 0)) + count
-	return out
-
-
-func _wave_extra_cycles(n: int) -> int:
-	var authored: int = Defs.waves.size()
-	var pool: int = clampi(int(_wave_tuning("endless_pool", 5.0)), 1, maxi(1, authored))
-	if n <= authored:
-		return 0
-	return maxi(1, int(floor(float(n - 1 - (authored - pool)) / float(pool))))
-
-
-func _wave_tuning(key: String, fallback: float) -> float:
+	var groups := {}
 	var waves = _wave_system()
-	if waves == null:
-		return fallback
-	var tuning = waves.get("_tuning")
-	if typeof(tuning) != TYPE_DICTIONARY:
-		return fallback
-	var values: Dictionary = tuning
-	return float(values.get(key, fallback))
+	if waves != null:
+		for g: Dictionary in waves.forecast(n):
+			var id := str(g.enemy)
+			groups[id] = int(groups.get(id, 0)) + int(g.left)
+	return groups
 
 
 func _check_genes_reminder() -> void:
@@ -1464,7 +1435,10 @@ func _update_goal() -> void:
 	if PracticeBoards.index(sim) != 0:
 		_goal_key = PracticeBoards.objective(sim)
 		_goal_panel.visible = _goal_key != "" and not sim.ended
-		_goal_label.text = Loc.t(("TOUCH_" if touch != null else "") + _goal_key) if _goal_key != "" else ""
+		if _goal_key == "DRILL_AIM":
+			_goal_label.text = PracticeBoards.task(PracticeBoards.index(sim))
+		else:
+			_goal_label.text = Loc.t(("TOUCH_" if touch != null else "") + _goal_key) if _goal_key != "" else ""
 		return
 	var key := ""
 	var has_lung := false
@@ -1530,6 +1504,9 @@ func _on_build_button_pressed(id: String) -> void:
 
 
 func _on_selection_changed(item: String) -> void:
+	if _pinned_vessel != NO_VESSEL:
+		clear_pin()
+		_update_inspector.call_deferred()
 	for id in _build_buttons:
 		var button: Button = _build_buttons[id]
 		var seed_v: int = str(id).hash() % 97
@@ -1715,6 +1692,28 @@ func _insp_copy(a: Node, b: Node) -> void:
 		_insp_copy(a.get_child(i), b.get_child(i))
 
 
+func has_pin() -> bool:
+	return _pinned_organ != null or _pinned_vessel != NO_VESSEL
+
+
+func clear_pin() -> void:
+	_pinned_organ = null
+	_pinned_vessel = NO_VESSEL
+	var tool = _build_tool()
+	if tool != null:
+		tool.pinned_vessel = NO_VESSEL
+
+
+func pin_cell(cell: Vector2i) -> void:
+	clear_pin()
+	if sim.grid.in_bounds(cell):
+		_pinned_organ = sim.organ_at(cell)
+		if _pinned_organ == null and sim.grid.get_vessel(cell) != Grid.V_NONE:
+			_pinned_vessel = cell
+			_build_tool().pinned_vessel = cell
+	_update_inspector()
+
+
 ## Builds the inspector's content for the pinned organ or the cell under the cursor into
 ## _inspector_content, and tags it ("ctx") with what it shows.
 func _fill_inspector() -> void:
@@ -1723,16 +1722,18 @@ func _fill_inspector() -> void:
 		if existing != _pinned_organ:
 			_pinned_organ = null
 	var tool = _build_tool()
-	var cell := Vector2i(-1, -1)
+	if _pinned_vessel != NO_VESSEL and sim.grid.get_vessel(_pinned_vessel) == Grid.V_NONE:
+		clear_pin()
+	var cell := _pinned_vessel
 	if _pinned_organ != null:
 		cell = _pinned_organ.cell
-	elif tool != null and touch == null:
+	elif _pinned_vessel == NO_VESSEL and tool != null and touch == null:
 		cell = tool.hover_cell
-	if touch != null and _pinned_organ == null:
+	if touch != null and not has_pin():
 		_inspector_panel.visible = false
 		return
-	var heading := Loc.t("HUD_PINNED") if _pinned_organ != null else Loc.t("HUD_INSPECTOR")
-	var heading_label := _label(heading, 12, UITheme.ACCENT if _pinned_organ != null else UITheme.TEXT_DIM)
+	var heading := Loc.t("HUD_PINNED" if _pinned_organ != null else "PIPE_SELECTED") if has_pin() else Loc.t("HUD_INSPECTOR")
+	var heading_label := _label(heading, 12, UITheme.ACCENT if has_pin() else UITheme.TEXT_DIM)
 	_inspector_content.add_child(heading_label)
 	if not sim.grid.in_bounds(cell):
 		_inspector_panel.visible = false
@@ -1755,7 +1756,7 @@ func _fill_inspector() -> void:
 			_inspector_content.set_meta("ctx", "organ:%d" % shown.get_instance_id())
 		_inspect_organ(shown)
 	elif int(info.get("vessel", Grid.V_NONE)) != Grid.V_NONE:
-		_inspector_content.set_meta("ctx", "vessel")
+		_inspector_content.set_meta("ctx", "vessel:%s:%s" % [str(_pinned_vessel), str(info.vessel)])
 		_inspect_vessel(info)
 	else:
 		_inspector_content.set_meta("ctx", "tissue")
@@ -1974,16 +1975,42 @@ func _on_organ_flush_ended(o, cured: float) -> void:
 func _inspect_vessel(info: Dictionary) -> void:
 	var kind := str(info.get("vessel_kind", VesselNetwork.vessel_key(int(info.get("vessel", Grid.V_VESSEL)))))
 	var definition: Dictionary = Defs.vessel(kind)
-	_inspector_content.add_child(_label(Loc.field(definition, "name"), 21, _fallback_item_color(kind)))
+	var cell: Vector2i = info.cell
+	var i := sim.grid.idx(cell)
+	var pinned := _pinned_vessel == cell
+	var snapshot: bool = pinned and sim.grid.vessels_dirty
+	if snapshot:
+		# A paused upgrade should immediately show what the next tick will do.
+		var net := SupplyPlan.new(sim).network
+		info.dist = net.dist[i]
+		info.load = net.load[i]
+		info.capacity = net.capacity[i]
+		info.stress = net.stress[i]
+		info.pressure = net.pressure_at(net.dist[i], sim.heart, sim.mod("heart_range")) if sim.heart != null else 0.0
+		info.hp = sim.grid.vessel_hp[i]
+		info.valve_closed = sim.grid.valve_closed[i] == 1
+	var stress: float = float(info.get("stress", 0.0))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 9)
+	_inspector_content.add_child(row)
+	row.add_child(ArkArt.glyph(kind, 40))
+	var title := _label(Loc.field(definition, "name"), 21, _fallback_item_color(kind))
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(title)
+	if stress > 1.0:
+		var alert := _label("PIPE_ALARM", 15, UITheme.WARN)
+		alert.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(alert)
 	var vhp: float = float(info.get("hp", 0.0))
 	var vmax: float = Defs.num(definition, "hp", 60.0) * sim.mod("vessel_hp")
 	_add_bar(Loc.t("HUD_HP"), vhp, vmax, UITheme.GOOD if vhp > vmax * 0.35 else UITheme.BAD,
 		"%d / %d" % [int(ceil(vhp)), int(round(vmax))])
-	var stats := _inspector_grid()
 	var load_value: float = float(info.get("load", 0.0))
 	var capacity: float = float(info.get("capacity", 0.0))
-	_add_stat(stats, "HUD_VESSEL_LOAD", "%s / %s" % [_num(load_value), _num(capacity)], UITheme.TEXT)
-	var stress: float = float(info.get("stress", 0.0))
+	_add_bar(Loc.t("PIPE_CAP"), load_value, capacity, UITheme.WARN if stress > 1.0 else UITheme.ACCENT,
+			"%s / %s" % [_num(load_value), _num(capacity)])
+	var stats := _inspector_grid()
+	_add_stat(stats, "PIPE_RATE", Loc.t("HUDP_INSP_BPM", [roundi(sim.heart_bpm)]), UITheme.PINK)
 	_add_stat(stats, "HUD_STRESS", "%d%%" % int(round(stress * 100.0)), UITheme.BAD if stress > 1.0 else UITheme.TEXT)
 	var pressure: float = float(info.get("pressure", 0.0))
 	_add_stat(stats, "HUD_PRESSURE", "%d%%" % int(round(pressure * 100.0)), UITheme.TEXT)
@@ -1991,6 +2018,51 @@ func _inspect_vessel(info: Dictionary) -> void:
 	if kind == "valve":
 		var closed := bool(info.get("valve_closed", false))
 		_add_stat(stats, "HUD_VALVE", Loc.t("HUD_CLOSED") if closed else Loc.t("HUD_OPEN"), UITheme.WARN if closed else UITheme.GOOD)
+
+	if snapshot:
+		_inspector_content.add_child(_label("PIPE_SNAPSHOT", 12, UITheme.ACCENT))
+	var blocked: bool = sim.condition != null and sim.condition.blocks(i)
+	var hint := ""
+	if blocked:
+		hint = "PIPE_LEAK"
+	elif int(info.get("dist", -1)) < 0 and kind != "valve":
+		hint = "PIPE_CUT"
+	elif stress > 1.0 and kind != "vessel":
+		hint = "PIPE_RELIEF"
+	elif stress > 1.0 and not pinned:
+		hint = "PIPE_PIN"
+	if hint != "":
+		var help := _label(hint, 13, UITheme.WARN)
+		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_inspector_content.add_child(help)
+	if not pinned or kind != "vessel" or blocked:
+		return
+	var fee: float = maxf(0.0, sim.vessel_cost("artery") - sim.vessel_cost("vessel"))
+	var why: String = sim.can_place_vessel(cell, "artery")
+	if load_value > 0.0:
+		var new_limit: float = Defs.num(Defs.vessel("artery"), "capacity", 8.0) * sim.mod("vessel_capacity")
+		if sim.condition != null:
+			new_limit *= sim.condition.capacity_mult(i)
+		var next_stress := stress * capacity / maxf(new_limit, 0.001)
+		var line := _label(Loc.t("PIPE_PREVIEW", [roundi(stress * 100), roundi(next_stress * 100)]), 13,
+				UITheme.GOOD if next_stress <= 1.0 else UITheme.WARN)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_inspector_content.add_child(line)
+	var button := _button(Loc.t("PIPE_REINFORCE", [_num(fee)]), _reinforce.bind(cell), false, false)
+	button.set_meta("act", "reinforce")
+	button.disabled = why != "" or sim.ended
+	button.icon = ArkArt.icon("artery")
+	button.add_theme_constant_override("icon_max_width", 39)
+	button.custom_minimum_size.y = 64.0 if touch != null else 48.0
+	button.tooltip_text = Loc.t(why) if why != "" else ""
+	_inspector_content.add_child(button)
+
+
+func _reinforce(cell: Vector2i) -> void:
+	if not is_menu_open() and cell == _pinned_vessel and not _build_tool().reinforce(cell):
+		Audio.play_sfx("error")
+	_update_inspector.call_deferred()
+	_update_vitals.call_deferred()
 
 
 func _inspect_tissue(info: Dictionary) -> void:
@@ -2248,7 +2320,7 @@ func _prof_process(delta: float) -> void:
 	# sticking out from under them; they do not age while hidden
 	var toasts_on := true
 	if _toast_box != null and _menu_overlay != null:
-		toasts_on = not _map_open() and not _menu_overlay.visible and not _controls_overlay.visible and not _evo_open() and not _support_open()
+		toasts_on = not is_menu_open() and not _menu_overlay.visible and not _controls_overlay.visible and not _evo_open() and not _support_open()
 		_toast_box.visible = toasts_on
 	_ui_clock += delta
 	if not reduced:
@@ -2532,6 +2604,8 @@ func _notification(what: int) -> void:
 func _open_pause_menu() -> void:
 	if sim == null or sim.ended:
 		return
+	if scope != null and scope.is_open:
+		scope.close(false)
 	if _map_open():
 		tactical.close(false)
 	if _controls_open:
@@ -2618,7 +2692,7 @@ func _show_pause_content() -> void:
 
 
 func _quit_game() -> void:
-	get_tree().quit()
+	ArkShutdown.request(get_tree())
 
 
 ## The support window (letters to the developer, Supporter chat) opens over the pause menu with
@@ -3358,8 +3432,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_toggle_controls()
 				get_viewport().set_input_as_handled()
 				return
-			_pinned_organ = null
+			var had_pin := has_pin()
+			clear_pin()
 			_update_inspector()
+			if had_pin and _menu_kind == "" and _build_tool().selected == "":
+				get_viewport().set_input_as_handled()
+				return
 			if _menu_kind == "settings":
 				_back_to_pause()
 				get_viewport().set_input_as_handled()
@@ -3388,8 +3466,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if tool == null or str(tool.selected) != "":
 			return
 		var cell := Grid.world_to_cell(tool.get_global_mouse_position())
-		_pinned_organ = sim.organ_at(cell)
-		_update_inspector()
+		pin_cell(cell)
+		if sim.grid.in_bounds(cell) and sim.grid.get_vessel(cell) == Grid.V_VALVE:
+			_update_inspector.call_deferred()
 
 
 func _jump_to_chevron(screen_pos: Vector2) -> bool:
@@ -3408,7 +3487,7 @@ func _jump_to_chevron(screen_pos: Vector2) -> bool:
 
 ## True while the pause / settings / game-over menu or the support window covers the screen.
 func is_menu_open() -> bool:
-	return _menu_kind != "" or _support_open() or _map_open()
+	return _menu_kind != "" or _support_open() or _map_open() or (scope != null and scope.is_open)
 
 
 func _map_open() -> bool:

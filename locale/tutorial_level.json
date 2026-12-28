@@ -544,8 +544,8 @@
 		"en": "Tutorial complete"
 	},
 	"TL_S35_TEXT": {
-		"ru": "Всё на месте: два кишечника, артерия, стена\nс защитой, лимфоузел и клапан.\n\nДальше кампания: 7 отсеков Носителя.\nЗа победы дают ДНК, в Геноме она открывает\nновые клетки и усиления. Любой орган можно\nулучшить: щёлкните по нему и нажмите «Улучшить».",
-		"en": "Everything is in place: two guts, an artery,\na defended wall, a lymph node and a valve.\n\nNext comes the campaign: 7 wards of the Host.\nVictories earn DNA, and in the Genome it unlocks\nnew cells and upgrades. Any organ can be upgraded:\nclick it and press \"Upgrade\"."
+		"ru": "Сеть готова к бою. В кампании семь основных отсеков и четыре побочных. Победы дают ДНК для новых клеток и усилений генома. Выберите орган и нажмите «Улучшить», чтобы поднять его уровень.",
+		"en": "Your network is ready. The campaign has seven main wards and four side wards. Victories earn DNA for new cells and genome upgrades. Select an organ and click “Upgrade” to raise its level."
 	},
 	"TL_LIVE_TRUNK": {
 		"ru": "Клеток сосуда с кровью: %s из %s",

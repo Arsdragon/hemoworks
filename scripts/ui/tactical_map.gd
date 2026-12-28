@@ -617,7 +617,11 @@ func _go_to(i: int) -> void:
 		_world.build_tool.select("gut")
 	elif _hud.touch != null and scan.points[i].icon == "valve_shut":
 		_world.build_tool.select("")
-	_jump(scan.points[i].pos, true, true, bed)
+	var picked: Vector2 = scan.points[i].pos
+	var cell := Grid.world_to_cell(picked)
+	if lens == FLOW and _sim.grid.in_bounds(cell) and _sim.grid.get_vessel(cell) != Grid.V_NONE and _world.build_tool.selected == "":
+		_hud.pin_cell(cell)
+	_jump(picked, true, true, bed)
 
 func _jump(pos: Vector2, sound: bool = true, mark: bool = true, bed: bool = false) -> void:
 	if is_open:

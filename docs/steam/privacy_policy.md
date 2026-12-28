@@ -1,47 +1,51 @@
-# HEMOWORKS: политика конфиденциальности / Privacy Policy
+# HEMOWORKS · Данные игрока / Player data
 
-*Черновик. Перед публикацией впиши имя разработчика и контакт.*
+Обновлено 28 декабря 2026 года. Это описание поведения текущей версии и подготовленных функций Steam. Перед выходом в магазине владелец проекта должен проверить контактные данные и юридические требования своей страны.
 
 ## Русский
 
-**Кто обрабатывает данные.** Разработчик HEMOWORKS: Arsdrako, [контакт].
+### Игра и сайт
 
-**Что игра отправляет.** Игра работает без интернета. Данные уходят разработчику, только если вы
-сами напишете в поддержку (кнопка «Поддержка» в меню). В этом случае на сервер поддержки отправляются:
-- текст письма или сообщения, выбранная тема и имя, если вы его ввели;
-- случайный номер игрока, который игра создаёт на вашем компьютере (это не Steam ID и не почта);
-- если вы оставили галочку «Приложить сведения о системе»: версия игры, ОС, видеокарта, разрешение
-  экрана, язык, текущий режим и отсек, последние строки журнала игры (путь к вашей домашней папке
-  из него вырезается);
-- если у вас есть DLC «Supporter»: ваш Steam ID, чтобы проверить владение DLC.
+Разработчик HEMOWORKS — Arsdrako. Для игры на компьютере или Android регистрация не нужна. Настройки, профиль, достижения и сохранённые партии хранятся на устройстве. Браузерная версия хранит прогресс в данных сайта, если браузер разрешает это. Очистка данных, приватное окно или удаление приложения могут привести к потере локального прогресса.
 
-Для защиты от спама сервер хранит хэш вашего IP-адреса не дольше двух дней.
+При загрузке сайта и браузерной версии запросы получает хостинг ChatGPT Sites. Файлы для скачивания размещены на GitHub. Эти сервисы могут получать IP-адрес и обычные технические данные запроса. Если вы проверяете контрольную сумму через сайт, выбранный файл читается на вашем устройстве. Сам файл не отправляется разработчику.
 
-**Зачем.** Только чтобы ответить вам и исправить ошибки. Данные не продаются, не передаются третьим
-лицам и не используются для рекламы.
+### Поддержка в настольной версии
 
-**Где хранятся.** На сервере Cloudflare (Cloudflare Workers / D1), пока переписка нужна для поддержки.
+Отправка письма добровольна. В Android и браузерной сборке RC 1 встроенная поддержка отключена. В Windows и Linux игру можно использовать без переписки.
 
-**Удаление.** Напишите в поддержку «удалите мои данные», и переписка будет удалена целиком.
+- При первом обращении игра создаёт на устройстве случайный номер и секретный ключ. Они подтверждают доступ к переписке. Не делитесь файлом `support_id.json` или полными адресами запросов. На компьютере с общим профилем ОС другой пользователь этого профиля может прочитать ответы.
+- В поддержку передаются номер, ключ для проверки, текст, тема и указанное вами имя. Сервер сохраняет хеш ключа. При наличии локальной учётной записи поддержки игра проверяет ответы в меню и периодически обновляет открытый диалог.
+- Если вы включили системные сведения, к письму могут добавиться версия игры и ОС, параметры видеокарты и экрана, язык, режим игры, отсек, длительность игры и последние строки журналов. Игра пытается убрать путь к домашней папке. В журналах могут остаться личные данные. При сомнениях отключите вложение.
+- Обращения проходят через Cloudflare Workers и D1. Текст, ответы и приложенные сведения нужны для разбора обращения и исправления ошибок. Для ограничения частоты запросов используется дневной хеш IP-адреса. Старые счётчики удаляются при последующих обращениях. Хостинг может отдельно вести технические журналы.
+- В текущей реализации нет автоматического удаления переписки через фиксированный срок. Для удаления напишите разработчику из той же игры, пока сохранился ключ. Функция удаления в пульте поддержки удаляет обе темы и их сообщения. Удаление локального файла само по себе не удаляет переписку на сервере.
+
+### Подготовленная версия Steam
+
+В открытых сборках Steam не подключён. При запуске будущей сборки с интеграцией Steam ID используется для разделения локальных профилей. При включении функций платформы Steam может обрабатывать достижения и выбранные сохранения. Перед отправкой сообщения в чат Supporter игра запросит билет Steam, который сервер использует для проверки покупки и привязки Steam ID к переписке. В коде новой версии сервера билет не сохраняется в таблице сообщений, его временный хеш защищает от повторной отправки. Письму билет не нужен.
+
+Для общих вопросов используйте [раздел проекта на GitHub](https://github.com/Arsdragon/hemoworks/issues). Обращения там общедоступны. Не прикладывайте ключи, личную переписку, сохранения и необработанные журналы.
 
 ## English
 
-**Who processes the data.** The HEMOWORKS developer: Arsdrako, [contact].
+### Game and website
 
-**What the game sends.** The game works offline. Data reaches the developer only if you write to
-support yourself (the Support button in the menu). Then the support server receives:
-- the text of your letter or message, the topic you picked and the name you typed, if any;
-- a random player number created on your computer (not your Steam ID or email);
-- if "Attach system info" is ticked: game version, OS, graphics card, screen resolution, language,
-  current mode and ward, and the last lines of the game log (with your home folder path removed);
-- if you own the Supporter DLC: your Steam ID, to check DLC ownership.
+HEMOWORKS is developed by Arsdrako. No account is required to play the desktop or Android builds. Settings, progress, achievements and saves stay on your device. In a browser, progress uses site storage where permitted. Clearing this data, using private browsing or removing the app can result in lost local progress.
 
-To prevent spam the server keeps a hash of your IP address for at most two days.
+ChatGPT Sites hosts the website and browser game. GitHub hosts the downloads. These services may receive your IP address and normal request metadata. Checking a file's checksum in the browser reads the file on your device. The file is not uploaded to the developer.
 
-**Why.** Only to answer you and fix bugs. Data is never sold, shared with third parties or used for
-advertising.
+### Desktop support
 
-**Where.** On Cloudflare's servers (Cloudflare Workers / D1), for as long as the conversation is
-needed for support.
+Sending a letter is optional. In-game support is disabled in the Android and browser builds of RC 1. Windows and Linux players can play without contacting support.
 
-**Deletion.** Write "please delete my data" to support and the whole conversation will be erased.
+- The game generates a random player ID and a local secret when you first contact support. They provide access to your correspondence. Keep `support_id.json` and full request URLs private. People sharing the same OS account may have access to your messages.
+- The service receives your ID and key for authentication, your message, subject and any name you enter. The database stores a hash of the key. Once a local support identity exists, the game checks for replies from the menu and refreshes an open conversation periodically.
+- If enabled, diagnostics may include the game and OS versions, graphics hardware, screen size, language, mode, ward, play time and recent game or crash log lines. The game attempts to remove your home directory path. Logs can still contain private information. Leave the attachment off if you are unsure.
+- Cloudflare Workers and D1 process support messages. The developer uses the correspondence and attachments to respond and fix problems. The service uses a daily hash of the IP address for rate limiting and cleans old counters on later requests. The hosting provider may keep separate operational logs.
+- Messages have no fixed automatic expiry in the current implementation. To request removal, send a letter from the same installation while you still have the key. The support desk can remove both threads and their messages. Deleting the local identity alone does not erase remote messages.
+
+### Planned Steam integration
+
+The public builds do not connect to Steam. In a future Steam build the Steam ID separates local player profiles. Steam may process achievements and selected saves if those services are enabled. Before a Supporter chat message is sent, the client requests a Steam ticket. The server uses it to verify ownership and associate the Steam ID with the conversation. The new server code keeps a temporary digest to stop replay and omits the raw ticket from the message table. Letters do not need a Steam ticket.
+
+For general questions see [the public issue tracker](https://github.com/Arsdragon/hemoworks/issues). Keep private correspondence, keys, saves and raw logs out of public issues.

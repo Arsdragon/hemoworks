@@ -41,9 +41,21 @@ func _notification(what: int) -> void:
 		if _panel_open or _overlay != null and _overlay.visible:
 			TouchGestures.back()
 		else:
-			get_tree().quit()
+			ArkShutdown.request(get_tree())
 
 func _ready() -> void:
+	ArkShutdown.watch(get_tree())
+	preload("res://scripts/ui/steam_bridge.gd").start()
+	# The download page passes the chosen locale in the Web URL. Consume it
+	# once so returning from a ward preserves changes made in Settings.
+	if OS.has_feature("web") and not Engine.has_meta("web_start_language"):
+		Engine.set_meta("web_start_language", true)
+		var location = JavaScriptBridge.get_interface("location")
+		if location != null:
+			for part in str(location.search).trim_prefix("?").split("&"):
+				if part in ["lang=ru", "lang=en"]:
+					Game.set_setting("lang", part.right(2))
+					break
 	if OS.has_feature("android"):
 		get_tree().quit_on_go_back = false
 	var _menushot := ""
@@ -513,7 +525,7 @@ func _on_menu_button(key: String) -> void:
 		"MENU_CREDITS":
 			_open_credits()
 		"MENU_QUIT":
-			get_tree().quit()
+			ArkShutdown.request(get_tree())
 
 
 func _continue_game() -> void:
@@ -711,6 +723,9 @@ func _rebuild_texts() -> void:
 		return
 	_subtitle.text = Loc.t("MENU_SUBTITLE")
 	_version_label.text = Loc.t("MENU_VERSION")
+	if preload("res://scripts/ui/steam_bridge.gd").guest():
+		_version_label.offset_left = -442
+		_version_label.text = Loc.t("STEAM_GUEST") + "   ·   " + _version_label.text
 	if _record != null:
 		_record.text = Loc.t("MENU_RECORD", [int(Game.settings.get("best_endless_wave", 0))])
 	if _tutorial_hint != null:
@@ -901,4 +916,4 @@ func _debug_shot(path: String, panel: String) -> void:
 	if path != "none":   # "none" = headless QA tour, no screenshot
 		get_viewport().get_texture().get_image().save_png(path)
 	print("MENUTOUR done ", panel)
-	get_tree().quit()
+	ArkShutdown.request(get_tree())

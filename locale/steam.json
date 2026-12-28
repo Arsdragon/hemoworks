@@ -1,0 +1,14 @@
+{
+	"SUP_STEAM_NOTICE": {
+		"ru": "Перед отправкой сообщения сервер проверит DLC через Steam и сохранит Steam ID для этой переписки.",
+		"en": "Sending a message checks DLC ownership through Steam. The support server stores your Steam ID with this thread."
+	},
+	"SUP_STEAM_RETRY": {
+		"ru": "Сейчас не удалось проверить DLC в Steam. Попробуйте позже или отправьте письмо.",
+		"en": "Steam could not verify the DLC. Try again later or send a letter."
+	},
+	"STEAM_GUEST": {
+		"ru": "Гостевой профиль  ·  Только на устройстве",
+		"en": "Guest profile  ·  Local saves only"
+	}
+}

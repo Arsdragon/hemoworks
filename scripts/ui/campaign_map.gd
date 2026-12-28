@@ -8,6 +8,10 @@ extends PanelContainer
 
 signal closed
 
+const Survey = preload("res://scripts/ui/ward_plan.gd")
+var survey: Survey
+var _inspect: Button
+
 ## Ward coordinates belong to the painting only. The campaign graph and rules come from Meta.
 const DIFFS := ["easy", "normal", "hard"]
 const MOD_LABELS := {
@@ -787,6 +791,15 @@ func _rebuild_card() -> void:
 		var vista := ArkArt.picture(load(vista_path), Vector2(0, 166), true)
 		vista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_card_box.add_child(vista)
+	_inspect = Button.new()
+	_inspect.text = Loc.t("DRILL_LAUNCH") + ("" if TouchGestures.enabled() else "   ·   M")
+	_inspect.custom_minimum_size.y = 60 if TouchGestures.enabled() else 44
+	_inspect.focus_mode = Control.FOCUS_NONE
+	_inspect.icon = ArkArt.icon("breach")
+	_inspect.add_theme_constant_override("icon_max_width", 31)
+	_inspect.pressed.connect(_survey)
+	_style_button(_inspect, UITheme.ACCENT)
+	_card_box.add_child(_inspect)
 
 	var ward := Label.new()
 	var main_n := 0
@@ -1058,6 +1071,15 @@ func _on_difficulty(id: String) -> void:
 	Audio.play_sfx("click")
 
 
+func _survey() -> void:
+	if survey != null or _genome_open or _view.selected_index < 0:
+		return
+	survey = Survey.new()
+	add_child(survey)
+	survey.setup(Meta.levels[_view.selected_index], _difficulty)
+	survey.dismissed.connect(func(): survey = null)
+
+
 func _start_selected() -> void:
 	var idx: int = _view.selected_index
 	if idx < 0 or idx >= Meta.levels.size():
@@ -1172,7 +1194,14 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
+	if survey != null:
+		get_viewport().set_input_as_handled()
+		survey.handle_key(key.keycode)
+		return
 	match key.keycode:
+		KEY_M:
+			get_viewport().set_input_as_handled()
+			_survey()
 		KEY_ESCAPE:
 			# handled first: closing removes this panel, then get_viewport() is null (release crash)
 			get_viewport().set_input_as_handled()

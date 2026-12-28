@@ -226,4 +226,5 @@ func _finish(reason: String) -> void:
 	print("TUTBOT_RESULT ok=%d stuck=%s offground=%d reason=%s time=%.0f" % [_passed, _stuck, _offground_max, reason, sim.time])
 	Game.settings["tutorial_done"] = _saved_tutorial_done
 	Game.save_settings()
-	get_tree().quit()
+	set_process(false)
+	ArkShutdown.request(get_tree())

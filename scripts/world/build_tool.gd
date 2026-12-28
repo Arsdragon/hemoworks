@@ -4,6 +4,8 @@ extends Node2D
 ## Everything is drawn on this (untransformed) Node2D, i.e. in world coordinates.
 
 signal selection_changed(item: String)
+signal build_undone
+var pinned_vessel := Vector2i(-1, -1)
 
 const VESSEL_KINDS := ["vessel", "artery", "valve"]
 const UNDO_LIMIT := 20
@@ -290,6 +292,19 @@ func build_plan(cells: Array[Vector2i], kind: String) -> bool:
 	_place_path(cells, kind)
 	return true
 
+## An existing capillary only costs the difference. Never replace a valve
+## or lay a brand new cell when a pinned segment vanished during a click.
+func reinforce(cell: Vector2i) -> bool:
+	if is_drawing() or sim.ended or selected != "" or not sim.grid.in_bounds(cell):
+		return false
+	if sim.grid.get_vessel(cell) != Grid.V_VESSEL or sim.can_place_vessel(cell, "artery") != "":
+		return false
+	if sim.condition != null and sim.condition.blocks(sim.grid.idx(cell)):
+		return false
+	_place_path([cell], "artery")
+	return sim.grid.get_vessel(cell) == Grid.V_ARTERY
+
+
 func _place_path(path: Array[Vector2i], kind: String) -> void:
 	var before: float = sim.biomass
 	var placed_cells: Array = []
@@ -427,6 +442,7 @@ func _undo_last() -> void:
 			_float_at(_mouse_pos(), Loc.t("B_UNDO_LATE"), UITheme.WARN)
 			return
 		if _revert_action(act):
+			build_undone.emit()
 			Audio.play_sfx("remove")
 			return
 		# The thing was destroyed / replaced by the infection: never undo that.
@@ -625,6 +641,15 @@ func _draw() -> void:
 	Sim.prof["  frame:build_tool.gd._draw"] = int(Sim.prof.get("  frame:build_tool.gd._draw", 0)) + Time.get_ticks_usec() - __t
 
 func _prof_draw() -> void:
+	if selected == "" and sim != null and sim.grid != null and not sim.ended and sim.grid.in_bounds(pinned_vessel) \
+			and sim.grid.get_vessel(pinned_vessel) != Grid.V_NONE:
+		var center := Grid.cell_center(pinned_vessel)
+		for sx in [-1.0, 1.0]:
+			for sy in [-1.0, 1.0]:
+				var tip := center + Vector2(sx, sy) * 17.5
+				var line := PackedVector2Array([tip - Vector2(sx * 11, 0), tip, tip - Vector2(0, sy * 11)])
+				draw_polyline(line, Color(0.02, 0.07, 0.18, 0.83), 4.5, true)
+				draw_polyline(line, ArkArt.AQUA, 2.4, true)
 	if _touch_mode and not _finger.is_finite() and not mouse_override.is_finite():
 		return
 	if sim == null or sim.grid == null or sim.ended:

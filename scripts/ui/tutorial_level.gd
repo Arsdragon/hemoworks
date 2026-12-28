@@ -62,6 +62,9 @@ const LESSON_ART := {
 	"TL_CH5": "mast_cell", "TL_CH6": "artery", "TL_CH7": "pathogen",
 	"TL_CH8": "mutagen", "TL_CH9": "heart_seal",
 }
+const Manual = preload("res://scripts/ui/lesson_manual.gd")
+var manual: Manual
+var _book: Button
 var _emblem: TextureRect
 var _progress: ProgressBar
 var _chapter_label: Label
@@ -109,6 +112,25 @@ func _exit_tree() -> void:
 		Loc.language_changed.disconnect(_refresh_text)
 
 
+func _input(event: InputEvent) -> void:
+	if manual == null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
+		_open_book()
+		if manual != null:
+			get_viewport().set_input_as_handled()
+
+
+func _open_book() -> void:
+	var w = _world()
+	if manual != null or w == null or sim.ended or get_tree().paused or _confirm.visible or w.hud.is_menu_open() \
+			or w.hud._controls_open or w.hud._evo_open() or w.build_tool.is_drawing():
+		return
+	if w.hud.touch != null:
+		w.hud.touch.gestures.cancel()
+	manual = Manual.new()
+	add_child(manual)
+	manual.setup(self, w.hud)
+
+
 func _process(delta: float) -> void:
 	if sim == null or not is_instance_valid(sim):
 		return
@@ -119,7 +141,9 @@ func _process(delta: float) -> void:
 	visible = not menu_open
 	if _plan_layer != null:
 		_plan_layer.visible = not menu_open   # its own canvas layer: it does not follow `visible`
-	if menu_open:
+	if menu_open and manual != null:
+		manual.close(false)
+	if menu_open or manual != null:
 		return
 	_pulse_time += delta
 	_step_time += delta
@@ -409,6 +433,11 @@ func _build_ui() -> void:
 	_counter_label = _make_label(13, UITheme.ACCENT)
 	_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top.add_child(_counter_label)
+	_book = _make_button("BOOK_OPEN", 76)
+	_book.custom_minimum_size.y = 54 if TouchGestures.enabled() else 40
+	_book.add_theme_color_override("font_color", ArkArt.AQUA)
+	_book.pressed.connect(_open_book)
+	top.add_child(_book)
 	_progress = ProgressBar.new()
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_progress.custom_minimum_size.y = 4.0
@@ -723,6 +752,8 @@ func _refresh_text() -> void:
 	_progress.max_value = _steps.size()
 	_progress.value = _step + 1
 	_chapter_label.text = Loc.t(chapter)
+	_chapter_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_book.text = Loc.t("BOOK_OPEN") + ("" if TouchGestures.enabled() else "  F2")
 	_counter_label.text = Loc.t("TL_STEP_COUNT", [_step + 1, _steps.size()])
 	_title_label.text = Loc.t(str(data.get("title", "")))
 	_body_label.text = TouchGestures.phrase(str(data.get("text", "")))

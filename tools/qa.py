@@ -49,6 +49,13 @@ for mode in ["campaign", "endless", "sandbox", "tutorial"]:
         err = errors_in(out)
         check(f"run {mode}/{diff}", bool(rep) and not err, (err[:2] or rep[:1] or ["no REPORT"])[0][:160])
 
+# Quit while the result animation has scheduled rewards and sound callbacks.
+for outcome in ("win", "loss"):
+    out = godot(["--fixed-fps", "20", "--", "--demo", f"--endgame={outcome}", "--frames=3"])
+    issues = errors_in(out) + [line for line in out.splitlines() if "leaked at exit" in line
+                               or "resources still in use" in line]
+    check("clean shutdown during " + outcome, not issues, issues[0] if issues else "")
+
 # Keep input inside the real viewport and check that route forecasts match live ticks.
 out = godot(["--fixed-fps", "60", "--script", "res://tools/tactical_test.gd",
              "--", "--qa-chart", "--frames=800"])
@@ -74,6 +81,17 @@ issues = errors_in(out) + [line for line in out.splitlines() if line.startswith(
 check("touch gestures, catalogue, undo and map", bool(touch) and int(touch[1]) > 0
       and touch[1] == touch[2] and not issues,
       issues[0] if issues else touch[0] if touch else "missing touch report")
+
+# Survey, manual waves, thumbnails, upgrades and campaign save isolation.
+for touch_ui in ([False] if QUICK else [False, True]):
+    params = ["--fixed-fps", "30", "--script", "res://tools/field_test.gd"]
+    out = godot(params + (["--", "--touch"] if touch_ui else []), 180)
+    suite = re.search(r"FIELD (\d+)/(\d+) passed", out)
+    issues = errors_in(out) + [line for line in out.splitlines() if line.startswith("FIELD FAIL")
+                               or "leaked at exit" in line or "resources still in use" in line]
+    check("field instruments and 11 drills " + ("(touch)" if touch_ui else "(mouse)"),
+          bool(suite) and suite[1] == suite[2] and int(suite[1]) > 1000 and not issues,
+          issues[0] if issues else suite[0] if suite else "missing instruments report")
 
 # 3. save / load round trip
 out = godot(["--", "--demo", "--enemies", "--sim=15", "--saveload", "--frames=20"])
@@ -185,6 +203,31 @@ ok = ("SUPTEST letter status=" in out and "SUPTEST chat bubbles=" in out and on_
 check("support: letter and supporter chat land in separate threads", ok,
       f"server threads={sorted(sup_msgs.items())} window={sorted(in_window.items())} "
       + sup_err + "; ".join(errors_in(out)[:2]))
+
+# Steamworks preflight. The in-memory Steam API and SQLite fixtures have no live network.
+# The profile fixture uses its own empty directory.
+shared_env = QA_ENV
+with tempfile.TemporaryDirectory(prefix="hemo-steam-profile-") as steam_dir:
+    QA_ENV = dict(shared_env,APPDATA=steam_dir,XDG_DATA_HOME=steam_dir)
+    if sys.platform == 'darwin':
+        QA_ENV["HOME"] = steam_dir
+    out = godot(["--script","res://tools/steam_test.gd"],90)
+    QA_ENV = shared_env
+steam = re.search(r"STEAM (\d+)/(\d+) passed",out)
+issues = errors_in(out) + [l for l in out.splitlines() if "leaked at exit" in l or "STEAM FAIL" in l]
+check("offline Steam client and DLC", bool(steam and steam[1] == steam[2] and int(steam[1]) >= 24)
+      and not issues, issues[0] if issues else steam[0] if steam else "missing report")
+prep = subprocess.run([sys.executable,os.path.join(ROOT,"tools","steam_prepare_test.py")], env=QA_ENV,
+                      capture_output=True, text=True, timeout=240)
+check("SteamPipe templates, isolated export and cloud allowlist", prep.returncode==0, prep.stderr[-280:] if prep.returncode else "")
+node = shutil.which("node")
+if node and subprocess.run([node,"-e","require('node:sqlite')"],capture_output=True).returncode == 0:
+    worker = subprocess.run([node, "--test", os.path.join(ROOT, "support/server/worker.test.mjs")],
+                            capture_output=True, text=True, timeout=90)
+    check("offline support worker and SQLite ownership checks", worker.returncode==0,
+          worker.stdout[:300] if worker.returncode else "")
+else:
+    print("SKIP offline support worker (requires Node with node:sqlite)")
 
 # 5. tutorial bot
 out = godot(["--fixed-fps", "30", "--", "--mode=tutorial", "--tutbot", "--frames=200000"], 900)

@@ -31,7 +31,8 @@ Arsdrako   ·   Внутри Носителя
 Распакуйте архив целиком.
 {rus}
 
-Начните с обучения. В кампании можно выбрать сложность.
+В обучении F2 открывает памятку, в бою — прогноз волн.
+На карте кампании нажмите M, чтобы изучить отсек и потренироваться.
 Попробуйте «Новая игра → Чашка Петри → Два крыла → Начать практику».
 Нажмите T, выберите «Кровоток» и нажмите G для расчёта пути к стволовой клетке.
 V и R меняют тип сосуда. Enter строит ветвь. Ctrl+Z отменяет её в течение 15 секунд игры.
@@ -39,13 +40,14 @@ V и R меняют тип сосуда. Enter строит ветвь. Ctrl+Z �
 Сохраните практику вручную в меню паузы. Выберите то же поле и нажмите «Продолжить».
 F1 открывает управление. Пробел ставит игру на паузу. Esc открывает меню.
 На сенсорном экране выберите «Постройки» и проведите сосуд пальцем. Двумя пальцами двигайте и масштабируйте карту. В меню паузы есть инструкция по жестам.
-Энциклопедия содержит иллюстрированный атлас. Нажмите на рисунок для увеличения.
+Откройте «Энциклопедия → Атлас». Ctrl+F ищет среди 236 рисунков по названию или номеру.
 Язык можно сменить в настройках.
 
 Extract the entire archive.
 {eng}
 
-Start with the tutorial. Select a difficulty on the campaign map.
+F2 opens the handbook during the tutorial and the wave forecast in battle.
+Press M on the campaign map to survey a ward and practise there.
 Try New game → Petri dish → Twin Wings → Start practice.
 Press T, choose Blood flow and press G to plan a route to the stem cell.
 Compare V and R, then press Enter to build. Ctrl+Z undoes the branch within 15 seconds of game time.
@@ -53,10 +55,11 @@ On the map, Tab switches views, 1–4 jump to targets and H returns to the heart
 Save practice in the pause menu. Choose the same layout and select Resume.
 F1 shows controls. Space pauses the simulation. Esc opens the menu.
 On a touchscreen, choose Build and draw a vessel with one finger. Use two fingers to pan and zoom. Find the gesture guide in the pause menu.
-Open the illustrated atlas in the codex and select a picture to enlarge it.
+Open Codex → Atlas and press Ctrl+F to search 236 illustrations by name or number.
 Choose English or Russian in Settings.
 
-https://github.com/Arsdragon/hemoworks/tree/visual-remake
+https://hemoworks.mysticdough256.chatgpt.site/
+https://github.com/Arsdragon/hemoworks
 """
     for file in files:
         path = folder / file

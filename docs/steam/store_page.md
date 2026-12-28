@@ -1,106 +1,81 @@
-# HEMOWORKS — Steam store page (draft)
+# HEMOWORKS
 
-## Short description (≤ 300 chars)
+Текст для карточки игры · Русский и English · Локальная подготовка
 
-**RU:** Ты — иммунная система живого космического Носителя. Прокладывай сосуды от сердца, выращивай органы и сдерживай кристаллическую инфекцию. Но помни: твоя кровеносная сеть — это ещё и шоссе для врага.
+## Короткое описание
 
-**EN:** You are the immune system of a living space host. Grow vessels from the heart, cultivate organs and hold back a crystalline infection — but remember: your bloodstream is also the enemy's highway.
+Вы — иммунитет живого звездолёта. Ведите сосуды от сердца к органам, выращивайте оборону и отбивайте волны инфекции. Фаги пользуются теми же путями, что и кровь. Перекроете клапан, если по другую сторону останется последнее лёгкое?
+
+## Об игре
+
+У раны вырос споровый мешок. Железа антител на другом конце отсека справилась бы с ним, но по тонкому сосуду к ней едва доходит кровь. Можно потратить биомассу на артерию, поставить вторую железу ближе к ране или поднять пульс и рискнуть разрывом сети. До следующей волны осталось десять секунд.
+
+В HEMOWORKS вы отвечаете за жизнь Носителя, огромного существа, которое летит сквозь космос. Каждый отсек — отдельная задача на строительство и защиту. В «Простуде» слизь замедляет врагов. В «Тромбозе» закупориваются сосуды. При «Аритмии» сбивается само сердце.
+
+### Вырастите работающий организм
+
+Начните с лёгкого и кишечника. Первое снабжает ткани кислородом, второй добывает питание. Свяжите их с сердцем, следите за запасом глюкозы и дайте печени время вывести токсины. Выберите место для каждого из 15 типов органов и клеток.
+
+### Защитите кровоток
+
+Пусть тучная клетка встретит стаю клещей, пока лимфоузел очищает кровь от патогенов. Если фаг прорвётся через рану, закройте ближний клапан. Когда станет ясно, где инфекция, решите, стоит ли открывать его снова.
+
+### Остановитесь и пересчитайте
+
+На паузе откройте карту отсека. Найдите ветвь с перегрузкой, сравните стоимость сосуда и артерии, проверьте, как изменится снабжение. Сверьтесь с прогнозом волн и успейте подготовиться к Споровой Матери.
+
+### Выберите следующий опыт
+
+- Пройдите семь основных и четыре побочных отсека на одной из трёх сложностей.
+- Вернитесь к открытому отсеку в режиме тренировки. Свойства болезни и награды кампании останутся за его пределами. У каждой тренировки своё сохранение.
+- Потренируйтесь на трёх готовых сетях в Чашке Петри или начните с чистого поля. В бесконечном режиме проверьте, сколько волн выдержит ваш организм.
+- Потратьте ДНК на один из 19 генов. В бою сравнивайте пользу и побочные эффекты 12 мутаций.
+- В любой момент обучения вернитесь к нужному шагу из 40. В энциклопедии найдите по имени или номеру любую из 236 иллюстраций.
+
+Игра для одного человека. Текст и интерфейс доступны на русском и английском. Есть высокий контраст и режим с уменьшенным движением.
+
+## Short description
+
+You are the immune system of a living starship. Grow vessels, feed its organs and hold off waves of infection. A phage can ride the same current that keeps you alive. Would you close a valve if your last working lung were on the other side?
 
 ## About this game
 
-**RU**
+A spore sac has taken root by a wound. Your antibody gland could take it out, but a thin vessel is starving the gland of blood. Spend biomass on an artery, grow a second gland closer to the wound or turn up the pulse and risk a rupture. The next wave is ten seconds away.
 
-Носитель — живой корабль размером с луну — дрейфует к новой звезде. Внутри него просыпается древняя инфекция. Ты — последний симбионт, его садовник, инженер и иммунитет.
+In HEMOWORKS you keep the Host alive on its voyage through space. Build a network inside a living creature and defend it across eleven wards. Mucus slows the invaders in Common Cold. Clots can shut down your supply lines in Thrombosis. In Arrhythmia, even the heart skips a beat.
 
-**Кровь вместо конвейеров.** Рисуй сосуды от сердца: у каждого есть пропускная способность и давление. Перегрузи линию — она засветится оранжевым и лопнет. Строй артерии, ставь клапаны, балансируй пульс.
+### Grow a working organism
 
-**Органы вместо заводов.** Лёгкие насыщают кровь кислородом, кишечник переваривает янтарные залежи, печень чистит токсины, нервные узлы ускоряют всё вокруг. Каждый орган живёт только пока к нему течёт кровь.
+Start with a lung for oxygen and a gut to harvest nutrients. Connect both to the heart. Watch your glucose reserves and give your liver time to clear the toxins. Find a place in the network for 15 kinds of organs and cells.
 
-**Твоя кровь — их шоссе.** Фаги ныряют в твои сосуды и плывут по течению к органам. Заражённый орган начинает сам плодить заразу. Перекрой ветку клапаном — спасёшь сердце, но оставишь органы без крови. Поставь лимфоузел — он поймает заразу в потоке.
+### Defend the bloodstream
 
-**Гомеостаз.** Кислород, глюкоза, токсины, давление — всё связано. Перекормишь организм — накормишь и инфекцию.
+A mast cell can break up a swarm while a lymph node clears pathogens from the blood. When a phage slips through a wound, close a valve to contain it. Trace the infection before you decide whether to open the valve again.
 
-**Эволюция.** За каждую отбитую волну — ген. 12 мутаций-компромиссов: эластичные сосуды держат больше крови, но рвутся легче; лихорадка ускоряет иммунитет, но изнашивает органы.
+### Pause and plan
 
-**Мягкая био-фантастика.** Никакого гуро: пастельный биолюминесцентный риф, коралловые органы, кристаллическая плесень и музыка, в которой бьётся сердце.
+Open the ward map. Find a strained branch, compare the costs of a vessel and an artery and see how much blood will reach the organ before you build. Read the wave forecast and prepare for the Spore Mother.
 
-- Кампания из 7 отсеков Носителя, и каждый болен по-своему: простуда, бактериемия, отравление, лёгкие курильщика, диабет, атеросклероз и, в финале, аритмия сердца — с боссом, Споровой Матерью. У каждой болезни своё правило: кашель оглушает врагов, но рвёт сосуды; сахар разъедает стенки; бляшки сужают трубы
-- ДНК за каждую победу и древо Генома: 19 генов, 4 новые иммунные клетки (Макрофаг, Комплемент, Селезёнка, NK-клетка) и постоянные усиления
-- Органы растут прямо в бою: улучшайте их до II и III уровня
-- Кровь течёт через органы: накормленный орган сам питает сосуды, отходящие от него
-- Споровые мешки прорастают прямо в тылу — оборону придётся тянуть вглубь тела
-- Стволовые клетки чинят органы и сосуды, нервные узлы ускоряют всё вокруг
-- Три биома: Лёгочный риф, Мятная лагуна, Персиковые дюны
-- 18 достижений
-- Бесконечный режим «Хроническая лихорадка» и песочница «Чашка Петри»
-- Пошаговое обучение, после которого у тебя уже есть рабочая укреплённая база
-- Три уровня сложности, режим пониженной анимации и высокой контрастности
-- Русский и английский языки
+### Choose your next experiment
 
-**EN**
+- Explore seven main wards and four side wards across three difficulty settings.
+- Rehearse each unlocked ward on its own terrain. Practice saves are separate, with ward conditions and campaign rewards switched off.
+- Repair three ready-made networks in the Petri dish or start on a blank field. Test the limits of your design in endless mode.
+- Research 19 genes with DNA earned in the campaign. Weigh the benefits and side effects of 12 mutations during battle.
+- Revisit any of the tutorial's 40 steps or search the illustrated atlas by name or number across 236 images.
 
-The Host — a living ship the size of a moon — drifts toward a new star. Deep inside, an ancient infection is waking up. You are the last symbiont: its gardener, engineer and immune system.
+Single player. English and Russian interface and text. High contrast and reduced motion options.
 
-**Blood instead of conveyors.** Draw vessels from the heart: each has a capacity and pressure. Overload a line and it glows orange, then bursts. Build arteries, place valves, balance the pulse.
+---
 
-**Organs instead of factories.** Lungs oxygenate the blood, guts digest amber nutrient beds, the liver filters toxins, nerve nodes speed everything up. An organ only lives while blood reaches it.
+## Поля для проверки владельцем
 
-**Your blood is their highway.** Phages dive into your vessels and ride the flow toward your organs. An infected organ starts breeding infection itself. Close a valve to save the heart — and starve everything behind it. Place a lymph node to catch pathogens in the stream.
+- Категории и метки для обсуждения — стратегия, строительство базы, Tower Defense, управление ресурсами, 2D, научная фантастика, стратегия в реальном времени с паузой.
+- Платформы Steam на первом этапе — Windows x86-64 и Linux x86-64. Указать управление мышью и клавиатурой. Не отмечать поддержку контроллера, сертификацию Steam Deck, озвучку, сетевую игру, облако, достижения или DLC до проверки соответствующих функций в тестовой ветке.
+- Витрина — первые кадры из живого боя. Порядок предложен в `review/screenshot-order.txt`. Отдельно приложены русская и английская версии трейлера. Оригиналы концепт-арта для страницы магазина и библиотеки находятся в `branding`. В раздел скриншотов идут исключительно кадры игры.
+- Финальные системные требования, возрастная анкета, состав издания, права на все материалы, юридическое лицо, контакты, цена и дата выхода требуют решения владельца. Указания о проверенных конфигурациях см. в отчёте проекта.
+- При заполнении анкеты о генеративном ИИ сверить с полным производственным процессом. Предварительная формулировка для поля о подготовленных заранее материалах приведена ниже.
 
-**Homeostasis.** Oxygen, glucose, toxins and pressure are all connected. Overfeed the body and you feed the infection too.
+## AI content disclosure draft
 
-**Evolution.** Every wave you survive grants a gene. 12 trade-off mutations: elastic vessels carry more blood but burst easier; fever control speeds up immunity but wears your organs.
-
-**Soft bio sci-fi.** No gore: a pastel bioluminescent reef, coral-like organs, crystalline mould and a soundtrack with a heartbeat at its core.
-
-- A campaign through 7 wards of the Host, each sick in its own way: a cold, bacteremia, poisoning, smoker's lungs, diabetes, atherosclerosis and, in the finale, a failing heart rhythm — with the Spore Mother as the boss. Every disease has its own rule: coughs stun enemies but tear vessels, sugar corrodes the walls, plaque narrows the pipes
-- DNA for every victory and the Genome tree: 19 genes, 4 new immune cells (Macrophage, Complement, Spleen, NK Cell) and permanent upgrades
-- Organs grow mid-battle: upgrade them to level II and III
-- Blood flows through organs: a fed organ supplies the vessels that leave it
-- Spore sacs sprout behind your lines, forcing you to extend defenses deep into the body
-- Stem cells mend organs and vessels, nerve nodes speed up everything around them
-- Three biomes: Lung Reef, Mint Lagoon, Peach Dunes
-- 18 achievements
-- Endless "Chronic Fever" mode and a "Petri Dish" sandbox
-- A hands-on tutorial that leaves you with a working, fortified base
-- Three difficulty levels, reduced motion and high contrast options
-- English and Russian
-
-## Tags
-Base Building, Tower Defense, Automation, Strategy, Colony Sim, Atmospheric, Sci-fi, Cute, Singleplayer, Resource Management, Logic, 2D, Top-Down, Pixel-free / Hand-drawn style ("Stylized")
-
-## System requirements (draft, to verify on min-spec hardware)
-- **OS:** Windows 10/11 64-bit
-- **Processor:** dual-core 2.0 GHz
-- **Memory:** 4 GB RAM
-- **Graphics:** OpenGL 3.3 compatible (Intel HD 5xx or better)
-- **Storage:** 300 MB
-
-## Achievement ideas (for Steamworks later)
-| id | RU | EN |
-|---|---|---|
-| FIRST_PULSE | Первый пульс — проложить первый сосуд | First Pulse — draw your first vessel |
-| TUTORIAL | Симбионт — пройти обучение | Symbiont — finish the tutorial |
-| ARTERY | Магистраль — построить 20 клеток артерии | Main Line — build 20 artery cells |
-| QUARANTINE | Карантин — закрыть клапан с заразой за ним | Quarantine — close a valve with pathogens behind it |
-| WAVE10 | Держим строй — пережить 10-ю волну | Holding the Line — survive wave 10 |
-| MOTHER | Матереубийца — победить Споровую Мать | Spore Mother Down — defeat the Spore Mother |
-| CAMPAIGN | Исцеление — пройти финальный отсек кампании | Healed — finish the campaign |
-| HARD | Иммунитет стали — пройти кампанию на сложной | Iron Immunity — finish the campaign on Hard |
-| NO_LOSS | Ни одной потери — пройти кампанию без потери органов | Not a Scratch — finish the campaign without losing an organ |
-| EVOLVED | Эволюция — получить 6 мутаций за партию | Evolved — own 6 mutations in one run |
-| CHRONIC30 | Хроник — пережить 30 волн в бесконечном режиме | Chronic — survive 30 waves in endless |
-| CLEAN_BLOOD | Чистая кровь — лимфоузлы поймали 500 патогенов | Clean Blood — lymph nodes caught 500 pathogens |
-| FIRST_DNA | Наследственность — заработать первую ДНК | Heredity — earn your first DNA |
-| NEW_CELL | Новая клетка — открыть в Геноме новый орган | New Cell — unlock a new organ in the Genome |
-| MATURITY | Зрелость — улучшить орган до III уровня | Maturity — upgrade an organ to level III |
-| GENOME_10 | Эволюционист — изучить 10 генов | Evolutionist — learn 10 genes |
-| ARK_SAVED | Носитель спасён — пройти «Сердце Носителя» | Host Saved — clear the Heart of the Host |
-| ALL_STARS | Звёздный путь — три звезды во всех отсеках | Star Path — three stars in every ward |
-
-## Screenshots (assets/branding/steam/screenshots/, 1920x1080)
-01_lagoon_fight · 02_reef_boss · 03_menu · 04_closeup · 05_evolution · 06_victory
-
-## Capsule images (in assets/branding/steam/)
-header_capsule 920x430 · small_capsule 462x174 · main_capsule 1232x706 · vertical_capsule 748x896 ·
-library_capsule 600x900 · library_hero 3840x1240 · library_logo 1280x720 (transparent) · page_background
+We used generative AI during development to create illustrations and visual references for the Host, organs, enemies, environments, medals, menus and the in-game atlas. We also used AI assistance for code, interface text, translations, tests and store materials. Game assets are prepared before distribution. The shipped game does not call a generative model to create new content while you play.

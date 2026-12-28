@@ -216,8 +216,8 @@
 		"en": "Point to a tile"
 	},
 	"SCAN_KEYS": {
-		"ru": "T   Карта отсека      ·      H   К сердцу      ·      G   Подключить орган",
-		"en": "T   Ward map      ·      H   To heart      ·      G   Plan a connection"
+		"ru": "T   Карта отсека      ·      H   К сердцу      ·      G   Подключить орган      ·      F2   Волны",
+		"en": "T   Ward map      ·      H   To heart      ·      G   Plan a connection      ·      F2   Waves"
 	},
 	"SCAN_READY": {
 		"ru": "Сеть работает без нагрузки.",

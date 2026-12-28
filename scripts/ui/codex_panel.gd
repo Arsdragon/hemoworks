@@ -58,6 +58,10 @@ const ENTITY_CHAPTER := {
 }
 const FOE_CHAPTER := {"spore_mite": 0, "driller": 1, "phage": 2, "spore_mother": 3, "spore_sac": 4, "tumor": 5}
 const VESSEL_CHAPTER := {"vessel": 0, "artery": 1, "valve": 2}
+const Catalog = preload("res://scripts/ui/art_catalogue.gd")
+const Gallery = preload("res://scripts/ui/art_gallery.gd")
+var _gallery: Gallery
+var _gallery_state: Dictionary = {}
 var _reader: Reader
 var _atlas: Array = []
 var _start_page := 0
@@ -372,9 +376,7 @@ func focus_first() -> void:
 # ------------------------------------------------------------------ data
 
 func _load_data() -> void:
-	var chapters: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/atlas.json"))
-	if chapters is Array:
-		_atlas = chapters
+	_atlas = Catalog.chapters()
 	_organs = []
 	_enemies = []
 	_branches = []
@@ -881,7 +883,8 @@ func _build_detail() -> void:
 	elif kind == "plates":
 		_reader = Reader.new()
 		_detail_box.add_child(_reader)
-		_reader.setup(item["plates"], _start_page, 453.0)
+		_reader.setup(item["plates"], _start_page, 443.0 if TouchGestures.enabled() else 453.0)
+		_reader.browse.connect(_open_gallery)
 		_start_page = 0
 	# the new page fades in instead of snapping (alpha only: it lives in a ScrollContainer)
 	UIMotion.refresh(_detail_box)
@@ -986,6 +989,26 @@ func _add_header(item: Dictionary, sub: String, hotkey: String) -> void:
 		link.pressed.connect(open_atlas.bind(chapter, page))
 		UITheme.animate_key(link)
 		hb.add_child(link)
+
+
+func _open_gallery(number: int) -> void:
+	if _gallery != null:
+		return
+	_gallery = Gallery.new()
+	add_child(_gallery)
+	_gallery.setup(number, _gallery_state)
+	_gallery.picked.connect(_choose_plate)
+	_gallery.dismissed.connect(_remember_gallery)
+
+
+func _remember_gallery() -> void:
+	_gallery_state = _gallery.state()
+	_gallery = null
+
+
+func _choose_plate(group: int, pos: int) -> void:
+	_remember_gallery()
+	open_atlas(group, pos)
 
 
 func open_atlas(chapter: int = 0, page: int = 0, full: bool = false) -> void:
@@ -1380,7 +1403,18 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
+	if _gallery != null:
+		if _gallery.handle_key(key):
+			_handled()
+		return
 	if _reader != null:
+		if key.keycode == KEY_F and (key.ctrl_pressed or key.meta_pressed) and _reader._zoom == null:
+			_reader.open_gallery()
+			if _gallery != null:
+				_gallery.query.grab_focus()
+				_gallery.query.select_all()
+			_handled()
+			return
 		if _reader.handle_key(key.keycode):
 			_handled()
 			return

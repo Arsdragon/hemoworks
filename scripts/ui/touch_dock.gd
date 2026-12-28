@@ -132,13 +132,13 @@ func _selected(id: String) -> void:
 	catalog.text = Loc.t("TOUCH_BUILD") if id.is_empty() else _item_name(id)
 	catalog.icon = _icon(id)
 	catalog.accessibility_name = Loc.t("TOUCH_BUILD") + " · " + catalog.text
-	clear_tool.disabled = id.is_empty() and _hud._pinned_organ == null
+	clear_tool.disabled = id.is_empty() and not _hud.has_pin()
 	if not id.is_empty():
-		_hud._pinned_organ = null
+		_hud.clear_pin()
 
 func _cancel() -> void:
 	gestures.cancel()
-	_hud._pinned_organ = null
+	_hud.clear_pin()
 	_tool.select("")
 	_hud._update_inspector()
 	Audio.play_sfx("click")
@@ -156,13 +156,15 @@ func _process(_delta: float) -> void:
 	visible = not _hud.sim.ended and not get_tree().paused and not _hud.is_menu_open() \
 			and not _hud._evo_open() and not _hud._controls_open and not _world.has_node("WardIntro")
 	if visible:
-		clear_tool.disabled = _tool.selected == "" and _hud._pinned_organ == null
+		clear_tool.disabled = _tool.selected == "" and not _hud.has_pin()
 		undo.disabled = _tool._undo.is_empty() or _hud.sim.time - float(_tool._undo[-1].time) > _tool.UNDO_WINDOW
 
 func over_ui(p: Vector2) -> bool:
 	var parts := [_dock, menu, _hud._inspector_panel, _hud._wave_stack]
 	if _hud.tactical != null:
 		parts.append(_hud.tactical.radar)
+	if _hud.scope != null:
+		parts.append(_hud.scope.target)
 	if _world.has_node("Tutorial"):
 		parts.append(_world.get_node("Tutorial").get("_card"))
 	for c in parts:

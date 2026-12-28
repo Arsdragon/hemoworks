@@ -43,8 +43,8 @@ var _chat_lock: Control
 func _ready() -> void:
 	theme = UITheme.get_theme()
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_supporter = SupportClient.is_supporter()
-	_client = SupportClient.new()
+	_supporter = preload("res://scripts/ui/steam_support.gd").available()
+	_client = preload("res://scripts/ui/steam_support.gd").new()
 	_client.name = "Client"
 	add_child(_client)
 	_client.sent.connect(_on_sent)
@@ -272,6 +272,10 @@ func _build_chat_page() -> Control:
 	page.add_child(_thread_status)
 
 	if _supporter:
+		if OS.has_feature("steam"):
+			var notice := _label(Loc.t("SUP_STEAM_NOTICE"), 14, UITheme.TEXT_DIM)
+			notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			page.add_child(notice)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		page.add_child(row)
@@ -468,6 +472,8 @@ func _error_text(err: String, channel: String = "letter") -> String:
 			return Loc.t("SUP_RATE_CHAT") if channel == "chat" else Loc.t("SUP_RATE")
 		"offline":
 			return Loc.t("SUP_OFFLINE")
+		"steam_unavailable":
+			return Loc.t("SUP_STEAM_RETRY")
 		"not_supporter":
 			return Loc.t("SUP_NOT_SUPPORTER")
 		"too_long":

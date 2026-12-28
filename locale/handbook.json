@@ -1,0 +1,38 @@
+{
+	"BOOK_OPEN": {
+		"ru": "Уроки",
+		"en": "Lessons"
+	},
+	"BOOK_CLOSE": {
+		"ru": "К заданию",
+		"en": "Back to lesson"
+	},
+	"BOOK_TITLE": {
+		"ru": "Памятка симбионта",
+		"en": "Symbiont handbook"
+	},
+	"BOOK_LIVE": {
+		"ru": "Сейчас · %s",
+		"en": "Current · %s"
+	},
+	"BOOK_SELECT": {
+		"ru": "Шаг %d из %d",
+		"en": "Step %d of %d"
+	},
+	"BOOK_PREVIOUS": {
+		"ru": "Предыдущая глава",
+		"en": "Previous chapter"
+	},
+	"BOOK_NEXT": {
+		"ru": "Следующая глава",
+		"en": "Next chapter"
+	},
+	"BOOK_NOTE": {
+		"ru": "Эскиз главы. Точные действия для выбранного шага описаны под рисунком.",
+		"en": "Chapter sketch. Follow the instructions below the image for the selected step."
+	},
+	"BOOK_NOW": {
+		"ru": "Текущий шаг",
+		"en": "Current step"
+	}
+}

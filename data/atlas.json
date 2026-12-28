@@ -7,52 +7,72 @@
 			{
 				"path": "res://assets/branding/menu/menu_01.png",
 				"name_ru": "Девятьсот лет в пути",
-				"name_en": "Nine Centuries in Transit"
+				"name_en": "Nine Centuries in Transit",
+				"id": 1,
+				"mini": "res://assets/art/atlas/mini/001.webp"
 			},
 			{
 				"path": "res://assets/branding/menu/menu_02.png",
 				"name_ru": "Первый удар",
-				"name_en": "First Beat"
+				"name_en": "First Beat",
+				"id": 2,
+				"mini": "res://assets/art/atlas/mini/002.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/003.webp",
 				"name_ru": "Носитель в трёх ракурсах",
-				"name_en": "The Host from Three Angles"
+				"name_en": "The Host from Three Angles",
+				"id": 3,
+				"mini": "res://assets/art/atlas/mini/003.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/004.webp",
 				"name_ru": "Симбионт",
-				"name_en": "The Symbiont"
+				"name_en": "The Symbiont",
+				"id": 4,
+				"mini": "res://assets/art/atlas/mini/004.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/005.webp",
 				"name_ru": "Как плывёт ковчег",
-				"name_en": "The Rhythm of the Fins"
+				"name_en": "The Rhythm of the Fins",
+				"id": 5,
+				"mini": "res://assets/art/atlas/mini/005.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/006.webp",
 				"name_ru": "Роща на хребте",
-				"name_en": "A Grove on Its Back"
+				"name_en": "A Grove on Its Back",
+				"id": 6,
+				"mini": "res://assets/art/atlas/mini/006.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/007.webp",
 				"name_ru": "Под оболочкой",
-				"name_en": "Beneath the Shell"
+				"name_en": "Beneath the Shell",
+				"id": 7,
+				"mini": "res://assets/art/atlas/mini/007.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/008.webp",
 				"name_ru": "За ударом сердца",
-				"name_en": "Beyond the Pulse"
+				"name_en": "Beyond the Pulse",
+				"id": 8,
+				"mini": "res://assets/art/atlas/mini/008.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/009.webp",
 				"name_ru": "Первый контакт",
-				"name_en": "First Contact"
+				"name_en": "First Contact",
+				"id": 9,
+				"mini": "res://assets/art/atlas/mini/009.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/039.webp",
 				"name_ru": "Один на орбите · панорама",
-				"name_en": "Alone in Orbit"
+				"name_en": "Alone in Orbit",
+				"id": 39,
+				"mini": "res://assets/art/atlas/mini/039.webp"
 			}
 		]
 	},
@@ -64,52 +84,72 @@
 			{
 				"path": "res://assets/art/atlas/027.webp",
 				"name_ru": "Старый шлюз",
-				"name_en": "The Old Airlock"
+				"name_en": "The Old Airlock",
+				"id": 27,
+				"mini": "res://assets/art/atlas/mini/027.webp"
 			},
 			{
 				"path": "res://assets/branding/menu/menu_03.png",
 				"name_ru": "Оранжерея экипажа",
-				"name_en": "The Greenhouse"
+				"name_en": "The Greenhouse",
+				"id": 28,
+				"mini": "res://assets/art/atlas/mini/028.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/029.webp",
 				"name_ru": "Дежурное кресло",
-				"name_en": "On Watch"
+				"name_en": "On Watch",
+				"id": 29,
+				"mini": "res://assets/art/atlas/mini/029.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/030.webp",
 				"name_ru": "Варочный зал",
-				"name_en": "The Reactor Hall"
+				"name_en": "The Reactor Hall",
+				"id": 30,
+				"mini": "res://assets/art/atlas/mini/030.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/031.webp",
 				"name_ru": "За южным клапаном",
-				"name_en": "Beyond the Southern Valve"
+				"name_en": "Beyond the Southern Valve",
+				"id": 31,
+				"mini": "res://assets/art/atlas/mini/031.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/032.webp",
 				"name_ru": "Взгляд из панциря",
-				"name_en": "Through a Mite’s Eyes"
+				"name_en": "Through a Mite’s Eyes",
+				"id": 32,
+				"mini": "res://assets/art/atlas/mini/032.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/033.webp",
 				"name_ru": "Планета по ошибке",
-				"name_en": "A Planet by Mistake"
+				"name_en": "A Planet by Mistake",
+				"id": 33,
+				"mini": "res://assets/art/atlas/mini/033.webp"
 			},
 			{
 				"path": "res://assets/branding/menu/menu_04.png",
 				"name_ru": "Колыбель Матери",
-				"name_en": "The Mother’s Nursery"
+				"name_en": "The Mother’s Nursery",
+				"id": 34,
+				"mini": "res://assets/art/atlas/mini/034.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/035.webp",
 				"name_ru": "Последний такт",
-				"name_en": "Final Movement"
+				"name_en": "Final Movement",
+				"id": 35,
+				"mini": "res://assets/art/atlas/mini/035.webp"
 			},
 			{
 				"path": "res://assets/branding/menu/menu_06.png",
 				"name_ru": "Первая волна океана",
-				"name_en": "The First Tide"
+				"name_en": "The First Tide",
+				"id": 36,
+				"mini": "res://assets/art/atlas/mini/036.webp"
 			}
 		]
 	},
@@ -121,57 +161,79 @@
 			{
 				"path": "res://assets/branding/wards/airlock.png",
 				"name_ru": "Простуда",
-				"name_en": "Common Cold"
+				"name_en": "Common Cold",
+				"id": 10,
+				"mini": "res://assets/art/atlas/mini/010.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/lymph_lagoon.png",
 				"name_ru": "Бактериемия",
-				"name_en": "Bacteremia"
+				"name_en": "Bacteremia",
+				"id": 11,
+				"mini": "res://assets/art/atlas/mini/011.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/chem_works.png",
 				"name_ru": "Отравление",
-				"name_en": "Poisoning"
+				"name_en": "Poisoning",
+				"id": 12,
+				"mini": "res://assets/art/atlas/mini/012.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/thin_air.png",
 				"name_ru": "Лёгкие курильщика",
-				"name_en": "Smoker's Lungs"
+				"name_en": "Smoker's Lungs",
+				"id": 13,
+				"mini": "res://assets/art/atlas/mini/013.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/phage_nest.png",
 				"name_ru": "Диабет",
-				"name_en": "Diabetes"
+				"name_en": "Diabetes",
+				"id": 14,
+				"mini": "res://assets/art/atlas/mini/014.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/drill_core.png",
 				"name_ru": "Атеросклероз",
-				"name_en": "Atherosclerosis"
+				"name_en": "Atherosclerosis",
+				"id": 15,
+				"mini": "res://assets/art/atlas/mini/015.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/ark_heart.png",
 				"name_ru": "Аритмия",
-				"name_en": "Arrhythmia"
+				"name_en": "Arrhythmia",
+				"id": 16,
+				"mini": "res://assets/art/atlas/mini/016.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/allergy.png",
 				"name_ru": "Аллергия",
-				"name_en": "Allergy"
+				"name_en": "Allergy",
+				"id": 17,
+				"mini": "res://assets/art/atlas/mini/017.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/thrombosis.png",
 				"name_ru": "Тромбоз",
-				"name_en": "Thrombosis"
+				"name_en": "Thrombosis",
+				"id": 18,
+				"mini": "res://assets/art/atlas/mini/018.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/tumor.png",
 				"name_ru": "Опухоль",
-				"name_en": "Tumor"
+				"name_en": "Tumor",
+				"id": 19,
+				"mini": "res://assets/art/atlas/mini/019.webp"
 			},
 			{
 				"path": "res://assets/branding/wards/autoimmune.png",
 				"name_ru": "Аутоиммунный бунт",
-				"name_en": "Autoimmune Revolt"
+				"name_en": "Autoimmune Revolt",
+				"id": 20,
+				"mini": "res://assets/art/atlas/mini/020.webp"
 			}
 		]
 	},
@@ -183,77 +245,107 @@
 			{
 				"path": "res://assets/art/atlas/043.webp",
 				"name_ru": "Сердце · варианты свечения",
-				"name_en": "Heart · Pulse Variants"
+				"name_en": "Heart · Pulse Variants",
+				"id": 43,
+				"mini": "res://assets/art/atlas/mini/043.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/044.webp",
 				"name_ru": "Лёгкое · развитие",
-				"name_en": "Lung"
+				"name_en": "Lung",
+				"id": 44,
+				"mini": "res://assets/art/atlas/mini/044.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/045.webp",
 				"name_ru": "Кишечник · развитие",
-				"name_en": "Gut"
+				"name_en": "Gut",
+				"id": 45,
+				"mini": "res://assets/art/atlas/mini/045.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/046.webp",
 				"name_ru": "Печень · развитие",
-				"name_en": "Liver"
+				"name_en": "Liver",
+				"id": 46,
+				"mini": "res://assets/art/atlas/mini/046.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/047.webp",
 				"name_ru": "Мембрана · развитие",
-				"name_en": "Membrane"
+				"name_en": "Membrane",
+				"id": 47,
+				"mini": "res://assets/art/atlas/mini/047.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/048.webp",
 				"name_ru": "Тучная клетка · развитие",
-				"name_en": "Mast Cell"
+				"name_en": "Mast Cell",
+				"id": 48,
+				"mini": "res://assets/art/atlas/mini/048.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/049.webp",
 				"name_ru": "Железа антител · развитие",
-				"name_en": "Antibody Gland"
+				"name_en": "Antibody Gland",
+				"id": 49,
+				"mini": "res://assets/art/atlas/mini/049.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/050.webp",
 				"name_ru": "Лимфоузел · развитие",
-				"name_en": "Lymph Node"
+				"name_en": "Lymph Node",
+				"id": 50,
+				"mini": "res://assets/art/atlas/mini/050.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/051.webp",
 				"name_ru": "Нервный узел · развитие",
-				"name_en": "Nerve Node"
+				"name_en": "Nerve Node",
+				"id": 51,
+				"mini": "res://assets/art/atlas/mini/051.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/052.webp",
 				"name_ru": "Стволовая клетка · развитие",
-				"name_en": "Stem Cell"
+				"name_en": "Stem Cell",
+				"id": 52,
+				"mini": "res://assets/art/atlas/mini/052.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/053.webp",
 				"name_ru": "Насосный узел · развитие",
-				"name_en": "Pump"
+				"name_en": "Pump",
+				"id": 53,
+				"mini": "res://assets/art/atlas/mini/053.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/054.webp",
 				"name_ru": "Макрофаг · развитие",
-				"name_en": "Macrophage"
+				"name_en": "Macrophage",
+				"id": 54,
+				"mini": "res://assets/art/atlas/mini/054.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/055.webp",
 				"name_ru": "Комплемент · развитие",
-				"name_en": "Complement"
+				"name_en": "Complement",
+				"id": 55,
+				"mini": "res://assets/art/atlas/mini/055.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/056.webp",
 				"name_ru": "Селезёнка · развитие",
-				"name_en": "Spleen"
+				"name_en": "Spleen",
+				"id": 56,
+				"mini": "res://assets/art/atlas/mini/056.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/057.webp",
 				"name_ru": "NK-клетка · развитие",
-				"name_en": "NK Cell"
+				"name_en": "NK Cell",
+				"id": 57,
+				"mini": "res://assets/art/atlas/mini/057.webp"
 			}
 		]
 	},
@@ -265,52 +357,72 @@
 			{
 				"path": "res://assets/art/atlas/058.webp",
 				"name_ru": "Споровый клещ",
-				"name_en": "Spore Mite"
+				"name_en": "Spore Mite",
+				"id": 58,
+				"mini": "res://assets/art/atlas/mini/058.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/059.webp",
 				"name_ru": "Бурильщик",
-				"name_en": "Driller"
+				"name_en": "Driller",
+				"id": 59,
+				"mini": "res://assets/art/atlas/mini/059.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/060.webp",
 				"name_ru": "Фаг",
-				"name_en": "Phage"
+				"name_en": "Phage",
+				"id": 60,
+				"mini": "res://assets/art/atlas/mini/060.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/061.webp",
 				"name_ru": "Споровая Мать",
-				"name_en": "Spore Mother"
+				"name_en": "Spore Mother",
+				"id": 61,
+				"mini": "res://assets/art/atlas/mini/061.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/062.webp",
 				"name_ru": "Споровый мешок",
-				"name_en": "Spore Sac"
+				"name_en": "Spore Sac",
+				"id": 62,
+				"mini": "res://assets/art/atlas/mini/062.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/063.webp",
 				"name_ru": "Опухоль",
-				"name_en": "Tumour"
+				"name_en": "Tumour",
+				"id": 63,
+				"mini": "res://assets/art/atlas/mini/063.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/146.webp",
 				"name_ru": "Броня",
-				"name_en": "Armour"
+				"name_en": "Armour",
+				"id": 146,
+				"mini": "res://assets/art/atlas/mini/146.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/147.webp",
 				"name_ru": "Скорость",
-				"name_en": "Swift"
+				"name_en": "Swift",
+				"id": 147,
+				"mini": "res://assets/art/atlas/mini/147.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/148.webp",
 				"name_ru": "Деление",
-				"name_en": "Splitter"
+				"name_en": "Splitter",
+				"id": 148,
+				"mini": "res://assets/art/atlas/mini/148.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/149.webp",
 				"name_ru": "Регенерация",
-				"name_en": "Regeneration"
+				"name_en": "Regeneration",
+				"id": 149,
+				"mini": "res://assets/art/atlas/mini/149.webp"
 			}
 		]
 	},
@@ -322,42 +434,58 @@
 			{
 				"path": "res://assets/art/atlas/075.webp",
 				"name_ru": "Сосуд",
-				"name_en": "Vessel"
+				"name_en": "Vessel",
+				"id": 75,
+				"mini": "res://assets/art/atlas/mini/075.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/076.webp",
 				"name_ru": "Артерия",
-				"name_en": "Artery"
+				"name_en": "Artery",
+				"id": 76,
+				"mini": "res://assets/art/atlas/mini/076.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/077.webp",
 				"name_ru": "Клапан",
-				"name_en": "Valve"
+				"name_en": "Valve",
+				"id": 77,
+				"mini": "res://assets/art/atlas/mini/077.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/078.webp",
 				"name_ru": "Разрыв линии",
-				"name_en": "Rupture"
+				"name_en": "Rupture",
+				"id": 78,
+				"mini": "res://assets/art/atlas/mini/078.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/079.webp",
 				"name_ru": "Второе сердце",
-				"name_en": "Second Heart"
+				"name_en": "Second Heart",
+				"id": 79,
+				"mini": "res://assets/art/atlas/mini/079.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/080.webp",
 				"name_ru": "Корни и соединения",
-				"name_en": "Connections"
+				"name_en": "Connections",
+				"id": 80,
+				"mini": "res://assets/art/atlas/mini/080.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/081.webp",
 				"name_ru": "Патоген в кровотоке",
-				"name_en": "Pathogen in the Bloodstream"
+				"name_en": "Pathogen in the Bloodstream",
+				"id": 81,
+				"mini": "res://assets/art/atlas/mini/081.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/082.webp",
 				"name_ru": "Промывание органа",
-				"name_en": "Flushing an Organ"
+				"name_en": "Flushing an Organ",
+				"id": 82,
+				"mini": "res://assets/art/atlas/mini/082.webp"
 			}
 		]
 	},
@@ -369,62 +497,86 @@
 			{
 				"path": "res://assets/art/atlas/083.webp",
 				"name_ru": "Лёгочный риф",
-				"name_en": "Pulmonary Reef"
+				"name_en": "Pulmonary Reef",
+				"id": 83,
+				"mini": "res://assets/art/atlas/mini/083.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/084.webp",
 				"name_ru": "Мятная лагуна",
-				"name_en": "Mint Lagoon"
+				"name_en": "Mint Lagoon",
+				"id": 84,
+				"mini": "res://assets/art/atlas/mini/084.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/085.webp",
 				"name_ru": "Персиковые дюны",
-				"name_en": "Peach Dunes"
+				"name_en": "Peach Dunes",
+				"id": 85,
+				"mini": "res://assets/art/atlas/mini/085.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/086.webp",
 				"name_ru": "Ткань под сажей",
-				"name_en": "Soot Deposits"
+				"name_en": "Soot Deposits",
+				"id": 86,
+				"mini": "res://assets/art/atlas/mini/086.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/087.webp",
 				"name_ru": "Сахарная ткань",
-				"name_en": "Sugared Tissue"
+				"name_en": "Sugared Tissue",
+				"id": 87,
+				"mini": "res://assets/art/atlas/mini/087.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/088.webp",
 				"name_ru": "Край живой ткани",
-				"name_en": "The Living Edge"
+				"name_en": "The Living Edge",
+				"id": 88,
+				"mini": "res://assets/art/atlas/mini/088.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/154.webp",
 				"name_ru": "Слизь и пыльца",
-				"name_en": "Mucus and Pollen"
+				"name_en": "Mucus and Pollen",
+				"id": 154,
+				"mini": "res://assets/art/atlas/mini/154.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/155.webp",
 				"name_ru": "Бляшка и тромб",
-				"name_en": "Plaques and Clots"
+				"name_en": "Plaques and Clots",
+				"id": 155,
+				"mini": "res://assets/art/atlas/mini/155.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/156.webp",
 				"name_ru": "Как расползается плесень",
-				"name_en": "Advancing Mould"
+				"name_en": "Advancing Mould",
+				"id": 156,
+				"mini": "res://assets/art/atlas/mini/156.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/157.webp",
 				"name_ru": "Янтарные залежи",
-				"name_en": "Amber Deposits"
+				"name_en": "Amber Deposits",
+				"id": 157,
+				"mini": "res://assets/art/atlas/mini/157.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/158.webp",
 				"name_ru": "Токсичный выброс",
-				"name_en": "Toxic Discharge"
+				"name_en": "Toxic Discharge",
+				"id": 158,
+				"mini": "res://assets/art/atlas/mini/158.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/159.webp",
 				"name_ru": "Сажа и сахар",
-				"name_en": "Soot and Sugar"
+				"name_en": "Soot and Sugar",
+				"id": 159,
+				"mini": "res://assets/art/atlas/mini/159.webp"
 			}
 		]
 	},
@@ -436,77 +588,107 @@
 			{
 				"path": "res://assets/art/atlas/098.webp",
 				"name_ru": "Гистаминовая волна",
-				"name_en": "Histamine Wave"
+				"name_en": "Histamine Wave",
+				"id": 98,
+				"mini": "res://assets/art/atlas/mini/098.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/099.webp",
 				"name_ru": "Погоня за фагом",
-				"name_en": "Chasing a Phage"
+				"name_en": "Chasing a Phage",
+				"id": 99,
+				"mini": "res://assets/art/atlas/mini/099.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/100.webp",
 				"name_ru": "Разряд гранзимов",
-				"name_en": "Granzyme Burst"
+				"name_en": "Granzyme Burst",
+				"id": 100,
+				"mini": "res://assets/art/atlas/mini/100.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/101.webp",
 				"name_ru": "Лихорадка",
-				"name_en": "Fever"
+				"name_en": "Fever",
+				"id": 101,
+				"mini": "res://assets/art/atlas/mini/101.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/102.webp",
 				"name_ru": "Антибиотик",
-				"name_en": "Antibiotic"
+				"name_en": "Antibiotic",
+				"id": 102,
+				"mini": "res://assets/art/atlas/mini/102.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/103.webp",
 				"name_ru": "Поглощение",
-				"name_en": "Engulfment"
+				"name_en": "Engulfment",
+				"id": 103,
+				"mini": "res://assets/art/atlas/mini/103.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/104.webp",
 				"name_ru": "Облако комплемента",
-				"name_en": "Complement Cloud"
+				"name_en": "Complement Cloud",
+				"id": 104,
+				"mini": "res://assets/art/atlas/mini/104.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/160.webp",
 				"name_ru": "Живая заплатка",
-				"name_en": "A Living Patch"
+				"name_en": "A Living Patch",
+				"id": 160,
+				"mini": "res://assets/art/atlas/mini/160.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/161.webp",
 				"name_ru": "Цепь импульсов",
-				"name_en": "Relay of Impulses"
+				"name_en": "Relay of Impulses",
+				"id": 161,
+				"mini": "res://assets/art/atlas/mini/161.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/162.webp",
 				"name_ru": "Ловчая сеть",
-				"name_en": "The Catching Net"
+				"name_en": "The Catching Net",
+				"id": 162,
+				"mini": "res://assets/art/atlas/mini/162.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/163.webp",
 				"name_ru": "Вторая жизнь",
-				"name_en": "A Second Life"
+				"name_en": "A Second Life",
+				"id": 163,
+				"mini": "res://assets/art/atlas/mini/163.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/164.webp",
 				"name_ru": "Сомкнуть брешь",
-				"name_en": "Seal the Breach"
+				"name_en": "Seal the Breach",
+				"id": 164,
+				"mini": "res://assets/art/atlas/mini/164.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/165.webp",
 				"name_ru": "Потеря органа",
-				"name_en": "Losing an Organ"
+				"name_en": "Losing an Organ",
+				"id": 165,
+				"mini": "res://assets/art/atlas/mini/165.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/166.webp",
 				"name_ru": "Рождение железы",
-				"name_en": "Birth of a Gland"
+				"name_en": "Birth of a Gland",
+				"id": 166,
+				"mini": "res://assets/art/atlas/mini/166.webp"
 			},
 			{
 				"path": "res://assets/art/atlas/167.webp",
 				"name_ru": "Смена цели",
-				"name_en": "A New Target"
+				"name_en": "A New Target",
+				"id": 167,
+				"mini": "res://assets/art/atlas/mini/167.webp"
 			}
 		]
 	},
@@ -518,57 +700,1284 @@
 			{
 				"path": "res://assets/art/wave_01.webp",
 				"name_ru": "У самого сердца",
-				"name_en": "Close to the Heart"
+				"name_en": "Close to the Heart",
+				"id": 168,
+				"mini": "res://assets/art/atlas/mini/168.webp"
 			},
 			{
 				"path": "res://assets/art/wave_04.webp",
 				"name_ru": "Ныряльщики",
-				"name_en": "The Divers"
+				"name_en": "The Divers",
+				"id": 169,
+				"mini": "res://assets/art/atlas/mini/169.webp"
 			},
 			{
 				"path": "res://assets/art/wave_06.webp",
 				"name_ru": "Сон Носителя",
-				"name_en": "The Host’s Dream"
+				"name_en": "The Host’s Dream",
+				"id": 170,
+				"mini": "res://assets/art/atlas/mini/170.webp"
 			},
 			{
 				"path": "res://assets/art/wave_08.webp",
 				"name_ru": "Под корнями",
-				"name_en": "Beneath the Roots"
+				"name_en": "Beneath the Roots",
+				"id": 171,
+				"mini": "res://assets/art/atlas/mini/171.webp"
 			},
 			{
 				"path": "res://assets/art/wave_10.webp",
 				"name_ru": "Не дай ей дойти до сердца",
-				"name_en": "Keep Her Away from the Heart"
+				"name_en": "Keep Her Away from the Heart",
+				"id": 178,
+				"mini": "res://assets/art/atlas/mini/178.webp"
 			},
 			{
 				"path": "res://assets/art/wave_12.webp",
 				"name_ru": "Южная ветка",
-				"name_en": "The Southern Branch"
+				"name_en": "The Southern Branch",
+				"id": 172,
+				"mini": "res://assets/art/atlas/mini/172.webp"
 			},
 			{
 				"path": "res://assets/art/wave_15.webp",
 				"name_ru": "Чужой мир",
-				"name_en": "An Alien World"
+				"name_en": "An Alien World",
+				"id": 173,
+				"mini": "res://assets/art/atlas/mini/173.webp"
 			},
 			{
 				"path": "res://assets/art/wave_18.webp",
 				"name_ru": "«Мы долетим?»",
-				"name_en": "Will We Make It?"
+				"name_en": "Will We Make It?",
+				"id": 175,
+				"mini": "res://assets/art/atlas/mini/175.webp"
 			},
 			{
 				"path": "res://assets/art/wave_20.webp",
 				"name_ru": "Она вернулась",
-				"name_en": "She Has Returned"
+				"name_en": "She Has Returned",
+				"id": 174,
+				"mini": "res://assets/art/atlas/mini/174.webp"
 			},
 			{
 				"path": "res://assets/branding/splash_victory.png",
 				"name_ru": "Тишина после боя",
-				"name_en": "Quiet After Battle"
+				"name_en": "Quiet After Battle",
+				"id": 176,
+				"mini": "res://assets/art/atlas/mini/176.webp"
 			},
 			{
 				"path": "res://assets/branding/splash_defeat.png",
 				"name_ru": "Прости себя за клапаны",
-				"name_en": "Forgive Yourself for the Valves"
+				"name_en": "Forgive Yourself for the Valves",
+				"id": 177,
+				"mini": "res://assets/art/atlas/mini/177.webp"
+			}
+		]
+	},
+	{
+		"name_ru": "Схемы отсеков",
+		"name_en": "Ward layouts",
+		"icon": "breach",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/064.webp",
+				"name_ru": "Простуда · вид сверху",
+				"name_en": "Common Cold",
+				"kind": "layout",
+				"id": 64,
+				"mini": "res://assets/art/atlas/mini/064.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/065.webp",
+				"name_ru": "Бактериемия · вид сверху",
+				"name_en": "Bacteremia",
+				"kind": "layout",
+				"id": 65,
+				"mini": "res://assets/art/atlas/mini/065.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/066.webp",
+				"name_ru": "Отравление · вид сверху",
+				"name_en": "Poisoning",
+				"kind": "layout",
+				"id": 66,
+				"mini": "res://assets/art/atlas/mini/066.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/067.webp",
+				"name_ru": "Лёгкие курильщика · вид сверху",
+				"name_en": "Smoker’s Lungs",
+				"kind": "layout",
+				"id": 67,
+				"mini": "res://assets/art/atlas/mini/067.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/068.webp",
+				"name_ru": "Диабет · вид сверху",
+				"name_en": "Diabetes",
+				"kind": "layout",
+				"id": 68,
+				"mini": "res://assets/art/atlas/mini/068.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/069.webp",
+				"name_ru": "Атеросклероз · вид сверху",
+				"name_en": "Atherosclerosis",
+				"kind": "layout",
+				"id": 69,
+				"mini": "res://assets/art/atlas/mini/069.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/070.webp",
+				"name_ru": "Аритмия · вид сверху",
+				"name_en": "Arrhythmia",
+				"kind": "layout",
+				"id": 70,
+				"mini": "res://assets/art/atlas/mini/070.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/071.webp",
+				"name_ru": "Аллергия · вид сверху",
+				"name_en": "Allergy",
+				"kind": "layout",
+				"id": 71,
+				"mini": "res://assets/art/atlas/mini/071.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/072.webp",
+				"name_ru": "Тромбоз · вид сверху",
+				"name_en": "Thrombosis",
+				"kind": "layout",
+				"id": 72,
+				"mini": "res://assets/art/atlas/mini/072.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/073.webp",
+				"name_ru": "Опухоль · вид сверху",
+				"name_en": "Tumour",
+				"kind": "layout",
+				"id": 73,
+				"mini": "res://assets/art/atlas/mini/073.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/074.webp",
+				"name_ru": "Аутоиммунный бунт · вид сверху",
+				"name_en": "Autoimmune Revolt",
+				"kind": "layout",
+				"id": 74,
+				"mini": "res://assets/art/atlas/mini/074.webp"
+			}
+		]
+	},
+	{
+		"name_ru": "Уроки симбионта",
+		"name_en": "Symbiont lessons",
+		"icon": "symbiont",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/105.webp",
+				"name_ru": "1. Носитель",
+				"name_en": "1. The Host",
+				"kind": "lesson",
+				"id": 105,
+				"mini": "res://assets/art/atlas/mini/105.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/106.webp",
+				"name_ru": "2. Сосуды и кислород",
+				"name_en": "2. Vessels and Oxygen",
+				"kind": "lesson",
+				"id": 106,
+				"mini": "res://assets/art/atlas/mini/106.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/107.webp",
+				"name_ru": "3. Еда",
+				"name_en": "3. Food",
+				"kind": "lesson",
+				"id": 107,
+				"mini": "res://assets/art/atlas/mini/107.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/108.webp",
+				"name_ru": "4. Токсины",
+				"name_en": "4. Toxins",
+				"kind": "lesson",
+				"id": 108,
+				"mini": "res://assets/art/atlas/mini/108.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/109.webp",
+				"name_ru": "5. Оборона",
+				"name_en": "5. Defence",
+				"kind": "lesson",
+				"id": 109,
+				"mini": "res://assets/art/atlas/mini/109.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/110.webp",
+				"name_ru": "6. Нагрузка",
+				"name_en": "6. Flow and Load",
+				"kind": "lesson",
+				"id": 110,
+				"mini": "res://assets/art/atlas/mini/110.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/111.webp",
+				"name_ru": "7. Зараза в крови",
+				"name_en": "7. Blood Infection",
+				"kind": "lesson",
+				"id": 111,
+				"mini": "res://assets/art/atlas/mini/111.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/112.webp",
+				"name_ru": "8. Эволюция",
+				"name_en": "8. Evolution",
+				"kind": "lesson",
+				"id": 112,
+				"mini": "res://assets/art/atlas/mini/112.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/113.webp",
+				"name_ru": "9. Экзамен",
+				"name_en": "9. Final Test",
+				"kind": "lesson",
+				"id": 113,
+				"mini": "res://assets/art/atlas/mini/113.webp"
+			}
+		]
+	},
+	{
+		"name_ru": "Игровой экран",
+		"name_en": "Field instruments",
+		"icon": "rbc",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/089.webp",
+				"name_ru": "Постройка лёгкого",
+				"name_en": "Building a Lung",
+				"kind": "concept",
+				"id": 89,
+				"mini": "res://assets/art/atlas/mini/089.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/090.webp",
+				"name_ru": "Диагностика органа",
+				"name_en": "Organ Diagnostics",
+				"kind": "concept",
+				"id": 90,
+				"mini": "res://assets/art/atlas/mini/090.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/091.webp",
+				"name_ru": "Перегрузка сосуда",
+				"name_en": "Vessel Overload",
+				"kind": "concept",
+				"id": 91,
+				"mini": "res://assets/art/atlas/mini/091.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/092.webp",
+				"name_ru": "Очистка органа",
+				"name_en": "Flushing an Organ",
+				"kind": "concept",
+				"id": 92,
+				"mini": "res://assets/art/atlas/mini/092.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/093.webp",
+				"name_ru": "Удаление участка",
+				"name_en": "Removing a Section",
+				"kind": "concept",
+				"id": 93,
+				"mini": "res://assets/art/atlas/mini/093.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/094.webp",
+				"name_ru": "Сигнал о Матери",
+				"name_en": "Spore Mother Alert",
+				"kind": "concept",
+				"id": 94,
+				"mini": "res://assets/art/atlas/mini/094.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/095.webp",
+				"name_ru": "Управление волной",
+				"name_en": "Wave Controls",
+				"kind": "concept",
+				"id": 95,
+				"mini": "res://assets/art/atlas/mini/095.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/096.webp",
+				"name_ru": "Показатели Носителя",
+				"name_en": "Vital Signs",
+				"kind": "concept",
+				"id": 96,
+				"mini": "res://assets/art/atlas/mini/096.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/097.webp",
+				"name_ru": "Орган без крови",
+				"name_en": "No Blood Supply",
+				"kind": "concept",
+				"id": 97,
+				"mini": "res://assets/art/atlas/mini/097.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/150.webp",
+				"name_ru": "Бой в перламутровой палитре",
+				"name_en": "Pearl Palette",
+				"kind": "concept",
+				"id": 150,
+				"mini": "res://assets/art/atlas/mini/150.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/151.webp",
+				"name_ru": "Бой с усиленным контрастом",
+				"name_en": "High Contrast",
+				"kind": "concept",
+				"id": 151,
+				"mini": "res://assets/art/atlas/mini/151.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/152.webp",
+				"name_ru": "Связи органов",
+				"name_en": "Organ Links",
+				"kind": "concept",
+				"id": 152,
+				"mini": "res://assets/art/atlas/mini/152.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/153.webp",
+				"name_ru": "Три связки для обороны",
+				"name_en": "Three Defensive Pairings",
+				"kind": "concept",
+				"id": 153,
+				"mini": "res://assets/art/atlas/mini/153.webp"
+			}
+		]
+	},
+	{
+		"name_ru": "Режимы и финалы",
+		"name_en": "Modes and endings",
+		"icon": "fever",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/114.webp",
+				"name_ru": "Новая игра",
+				"name_en": "New Game",
+				"kind": "concept",
+				"id": 114,
+				"mini": "res://assets/art/atlas/mini/114.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/115.webp",
+				"name_ru": "Хроническая лихорадка",
+				"name_en": "Chronic Fever",
+				"kind": "concept",
+				"id": 115,
+				"mini": "res://assets/art/atlas/mini/115.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/116.webp",
+				"name_ru": "Волна 30",
+				"name_en": "Wave 30",
+				"kind": "concept",
+				"id": 116,
+				"mini": "res://assets/art/atlas/mini/116.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/117.webp",
+				"name_ru": "Чашка Петри",
+				"name_en": "Petri Dish",
+				"kind": "concept",
+				"id": 117,
+				"mini": "res://assets/art/atlas/mini/117.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/118.webp",
+				"name_ru": "Отсек вылечен",
+				"name_en": "Ward Cured",
+				"kind": "concept",
+				"id": 118,
+				"mini": "res://assets/art/atlas/mini/118.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/119.webp",
+				"name_ru": "Носитель спасён",
+				"name_en": "Host Saved",
+				"kind": "concept",
+				"id": 119,
+				"mini": "res://assets/art/atlas/mini/119.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/120.webp",
+				"name_ru": "Носитель погиб",
+				"name_en": "Host Lost",
+				"kind": "concept",
+				"id": 120,
+				"mini": "res://assets/art/atlas/mini/120.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/121.webp",
+				"name_ru": "Личный рекорд",
+				"name_en": "Personal Best",
+				"kind": "concept",
+				"id": 121,
+				"mini": "res://assets/art/atlas/mini/121.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/122.webp",
+				"name_ru": "Первый самостоятельный полёт",
+				"name_en": "First Solo Flight",
+				"kind": "concept",
+				"id": 122,
+				"mini": "res://assets/art/atlas/mini/122.webp"
+			}
+		]
+	},
+	{
+		"name_ru": "Развитие и награды",
+		"name_en": "Evolution and awards",
+		"icon": "dna",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/123.webp",
+				"name_ru": "Мутации · Кровообращение",
+				"name_en": "Mutations · Circulation",
+				"kind": "concept",
+				"id": 123,
+				"mini": "res://assets/art/atlas/mini/123.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/124.webp",
+				"name_ru": "Мутации · Иммунитет",
+				"name_en": "Mutations · Immunity",
+				"kind": "concept",
+				"id": 124,
+				"mini": "res://assets/art/atlas/mini/124.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/125.webp",
+				"name_ru": "Мутации · Метаболизм",
+				"name_en": "Mutations · Metabolism",
+				"kind": "concept",
+				"id": 125,
+				"mini": "res://assets/art/atlas/mini/125.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/126.webp",
+				"name_ru": "Мутации · Ткань",
+				"name_en": "Mutations · Tissue",
+				"kind": "concept",
+				"id": 126,
+				"mini": "res://assets/art/atlas/mini/126.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/127.webp",
+				"name_ru": "Геном · Сердце",
+				"name_en": "Genome · Heart",
+				"kind": "concept",
+				"id": 127,
+				"mini": "res://assets/art/atlas/mini/127.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/128.webp",
+				"name_ru": "Геном · Оборона",
+				"name_en": "Genome · Defence",
+				"kind": "concept",
+				"id": 128,
+				"mini": "res://assets/art/atlas/mini/128.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/129.webp",
+				"name_ru": "Геном · Новые клетки",
+				"name_en": "Genome · New Cells",
+				"kind": "concept",
+				"id": 129,
+				"mini": "res://assets/art/atlas/mini/129.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/130.webp",
+				"name_ru": "Геном · Кровь и обмен",
+				"name_en": "Genome · Blood and Metabolism",
+				"kind": "concept",
+				"id": 130,
+				"mini": "res://assets/art/atlas/mini/130.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/131.webp",
+				"name_ru": "Первые победы",
+				"name_en": "Early Victories",
+				"kind": "concept",
+				"id": 131,
+				"mini": "res://assets/art/atlas/mini/131.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/132.webp",
+				"name_ru": "Испытания иммунитета",
+				"name_en": "Immune Challenges",
+				"kind": "concept",
+				"id": 132,
+				"mini": "res://assets/art/atlas/mini/132.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/133.webp",
+				"name_ru": "Наследие Носителя",
+				"name_en": "Legacy of the Host",
+				"kind": "concept",
+				"id": 133,
+				"mini": "res://assets/art/atlas/mini/133.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/236.webp",
+				"name_ru": "Награды · первые победы",
+				"name_en": "Medals · First Victories",
+				"kind": "concept",
+				"id": 236,
+				"mini": "res://assets/art/atlas/mini/236.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/237.webp",
+				"name_ru": "Награды · спасение и эволюция",
+				"name_en": "Medals · Rescue and Evolution",
+				"kind": "concept",
+				"id": 237,
+				"mini": "res://assets/art/atlas/mini/237.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/238.webp",
+				"name_ru": "Награды · геном и кампания",
+				"name_en": "Medals · Genome and Campaign",
+				"kind": "concept",
+				"id": 238,
+				"mini": "res://assets/art/atlas/mini/238.webp",
+				"cutout": true
+			}
+		]
+	},
+	{
+		"name_ru": "Меню и справочник",
+		"name_en": "Menus and field guide",
+		"icon": "glucose",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/021.webp",
+				"name_ru": "Главное меню",
+				"name_en": "Main Menu",
+				"kind": "concept",
+				"id": 21,
+				"mini": "res://assets/art/atlas/mini/021.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/022.webp",
+				"name_ru": "Карта Носителя",
+				"name_en": "Map of the Host",
+				"kind": "concept",
+				"id": 22,
+				"mini": "res://assets/art/atlas/mini/022.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/023.webp",
+				"name_ru": "Перед входом в отсек",
+				"name_en": "Ward Briefing",
+				"kind": "concept",
+				"id": 23,
+				"mini": "res://assets/art/atlas/mini/023.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/024.webp",
+				"name_ru": "Геном",
+				"name_en": "Genome",
+				"kind": "concept",
+				"id": 24,
+				"mini": "res://assets/art/atlas/mini/024.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/025.webp",
+				"name_ru": "Эволюция",
+				"name_en": "Evolution",
+				"kind": "concept",
+				"id": 25,
+				"mini": "res://assets/art/atlas/mini/025.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/026.webp",
+				"name_ru": "Две способности",
+				"name_en": "Two Abilities",
+				"kind": "concept",
+				"id": 26,
+				"mini": "res://assets/art/atlas/mini/026.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/134.webp",
+				"name_ru": "Энциклопедия · органы",
+				"name_en": "Codex · Organs",
+				"kind": "concept",
+				"id": 134,
+				"mini": "res://assets/art/atlas/mini/134.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/135.webp",
+				"name_ru": "Энциклопедия · враги",
+				"name_en": "Codex · Enemies",
+				"kind": "concept",
+				"id": 135,
+				"mini": "res://assets/art/atlas/mini/135.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/136.webp",
+				"name_ru": "Энциклопедия · мутации",
+				"name_en": "Codex · Mutations",
+				"kind": "concept",
+				"id": 136,
+				"mini": "res://assets/art/atlas/mini/136.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/137.webp",
+				"name_ru": "Энциклопедия · механики",
+				"name_en": "Codex · Mechanics",
+				"kind": "concept",
+				"id": 137,
+				"mini": "res://assets/art/atlas/mini/137.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/138.webp",
+				"name_ru": "Достижения",
+				"name_en": "Achievements",
+				"kind": "concept",
+				"id": 138,
+				"mini": "res://assets/art/atlas/mini/138.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/139.webp",
+				"name_ru": "Настройки · доступность",
+				"name_en": "Settings · Accessibility",
+				"kind": "concept",
+				"id": 139,
+				"mini": "res://assets/art/atlas/mini/139.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/140.webp",
+				"name_ru": "Настройки · звук",
+				"name_en": "Settings · Sound",
+				"kind": "concept",
+				"id": 140,
+				"mini": "res://assets/art/atlas/mini/140.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/141.webp",
+				"name_ru": "Справка · клавиши",
+				"name_en": "Keyboard Reference",
+				"kind": "concept",
+				"id": 141,
+				"mini": "res://assets/art/atlas/mini/141.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/142.webp",
+				"name_ru": "Пауза",
+				"name_en": "Pause",
+				"kind": "concept",
+				"id": 142,
+				"mini": "res://assets/art/atlas/mini/142.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/143.webp",
+				"name_ru": "Поддержка · письмо",
+				"name_en": "Support · Message",
+				"kind": "concept",
+				"id": 143,
+				"mini": "res://assets/art/atlas/mini/143.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/144.webp",
+				"name_ru": "Авторы · финальный экран",
+				"name_en": "Closing Credits",
+				"kind": "concept",
+				"id": 144,
+				"mini": "res://assets/art/atlas/mini/144.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/145.webp",
+				"name_ru": "Первый запуск",
+				"name_en": "First Launch",
+				"kind": "concept",
+				"id": 145,
+				"mini": "res://assets/art/atlas/mini/145.webp"
+			}
+		]
+	},
+	{
+		"name_ru": "Спрайты органов",
+		"name_en": "Organ sprites",
+		"icon": "heart",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/181.webp",
+				"name_ru": "Сердце",
+				"name_en": "Heart",
+				"kind": "sprite",
+				"id": 181,
+				"mini": "res://assets/art/atlas/mini/181.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/182.webp",
+				"name_ru": "Лёгкое",
+				"name_en": "Lung",
+				"kind": "sprite",
+				"id": 182,
+				"mini": "res://assets/art/atlas/mini/182.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/183.webp",
+				"name_ru": "Кишечник",
+				"name_en": "Gut",
+				"kind": "sprite",
+				"id": 183,
+				"mini": "res://assets/art/atlas/mini/183.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/184.webp",
+				"name_ru": "Печень",
+				"name_en": "Liver",
+				"kind": "sprite",
+				"id": 184,
+				"mini": "res://assets/art/atlas/mini/184.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/185.webp",
+				"name_ru": "Мембрана",
+				"name_en": "Membrane",
+				"kind": "sprite",
+				"id": 185,
+				"mini": "res://assets/art/atlas/mini/185.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/186.webp",
+				"name_ru": "Тучная клетка",
+				"name_en": "Mast Cell",
+				"kind": "sprite",
+				"id": 186,
+				"mini": "res://assets/art/atlas/mini/186.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/187.webp",
+				"name_ru": "Железа антител",
+				"name_en": "Antibody Gland",
+				"kind": "sprite",
+				"id": 187,
+				"mini": "res://assets/art/atlas/mini/187.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/188.webp",
+				"name_ru": "Лимфоузел",
+				"name_en": "Lymph Node",
+				"kind": "sprite",
+				"id": 188,
+				"mini": "res://assets/art/atlas/mini/188.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/189.webp",
+				"name_ru": "Нервный узел",
+				"name_en": "Nerve Node",
+				"kind": "sprite",
+				"id": 189,
+				"mini": "res://assets/art/atlas/mini/189.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/190.webp",
+				"name_ru": "Стволовая клетка",
+				"name_en": "Stem Cell",
+				"kind": "sprite",
+				"id": 190,
+				"mini": "res://assets/art/atlas/mini/190.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/191.webp",
+				"name_ru": "Насосный узел",
+				"name_en": "Pump",
+				"kind": "sprite",
+				"id": 191,
+				"mini": "res://assets/art/atlas/mini/191.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/192.webp",
+				"name_ru": "Макрофаг",
+				"name_en": "Macrophage",
+				"kind": "sprite",
+				"id": 192,
+				"mini": "res://assets/art/atlas/mini/192.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/193.webp",
+				"name_ru": "Комплемент",
+				"name_en": "Complement",
+				"kind": "sprite",
+				"id": 193,
+				"mini": "res://assets/art/atlas/mini/193.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/194.webp",
+				"name_ru": "Селезёнка",
+				"name_en": "Spleen",
+				"kind": "sprite",
+				"id": 194,
+				"mini": "res://assets/art/atlas/mini/194.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/195.webp",
+				"name_ru": "NK-клетка",
+				"name_en": "NK Cell",
+				"kind": "sprite",
+				"id": 195,
+				"mini": "res://assets/art/atlas/mini/195.webp",
+				"cutout": true
+			}
+		]
+	},
+	{
+		"name_ru": "Спрайты угроз",
+		"name_en": "Threat sprites",
+		"icon": "mite_armor",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/196.webp",
+				"name_ru": "Споровый клещ",
+				"name_en": "Spore Mite",
+				"kind": "sprite",
+				"id": 196,
+				"mini": "res://assets/art/atlas/mini/196.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/197.webp",
+				"name_ru": "Бурильщик",
+				"name_en": "Driller",
+				"kind": "sprite",
+				"id": 197,
+				"mini": "res://assets/art/atlas/mini/197.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/198.webp",
+				"name_ru": "Фаг",
+				"name_en": "Phage",
+				"kind": "sprite",
+				"id": 198,
+				"mini": "res://assets/art/atlas/mini/198.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/199.webp",
+				"name_ru": "Споровая Мать",
+				"name_en": "Spore Mother",
+				"kind": "sprite",
+				"id": 199,
+				"mini": "res://assets/art/atlas/mini/199.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/200.webp",
+				"name_ru": "Споровый мешок",
+				"name_en": "Spore Sac",
+				"kind": "sprite",
+				"id": 200,
+				"mini": "res://assets/art/atlas/mini/200.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/201.webp",
+				"name_ru": "Опухоль",
+				"name_en": "Tumour",
+				"kind": "sprite",
+				"id": 201,
+				"mini": "res://assets/art/atlas/mini/201.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/226.webp",
+				"name_ru": "Клещ в броне",
+				"name_en": "Armoured Mite",
+				"kind": "sprite",
+				"id": 226,
+				"mini": "res://assets/art/atlas/mini/226.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/227.webp",
+				"name_ru": "Скоростной клещ",
+				"name_en": "Swift Mite",
+				"kind": "sprite",
+				"id": 227,
+				"mini": "res://assets/art/atlas/mini/227.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/228.webp",
+				"name_ru": "Делящийся клещ",
+				"name_en": "Splitting Mite",
+				"kind": "sprite",
+				"id": 228,
+				"mini": "res://assets/art/atlas/mini/228.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/229.webp",
+				"name_ru": "Клещ с регенерацией",
+				"name_en": "Regenerating Mite",
+				"kind": "sprite",
+				"id": 229,
+				"mini": "res://assets/art/atlas/mini/229.webp",
+				"cutout": true
+			}
+		]
+	},
+	{
+		"name_ru": "Ресурсы и защита",
+		"name_en": "Resources and defence",
+		"icon": "antibody",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/202.webp",
+				"name_ru": "Эритроцит",
+				"name_en": "Red Blood Cell",
+				"kind": "sprite",
+				"id": 202,
+				"mini": "res://assets/art/atlas/mini/202.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/203.webp",
+				"name_ru": "Глюкоза",
+				"name_en": "Glucose",
+				"kind": "sprite",
+				"id": 203,
+				"mini": "res://assets/art/atlas/mini/203.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/204.webp",
+				"name_ru": "Биомасса",
+				"name_en": "Biomass",
+				"kind": "sprite",
+				"id": 204,
+				"mini": "res://assets/art/atlas/mini/204.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/205.webp",
+				"name_ru": "Кислород",
+				"name_en": "Oxygen",
+				"kind": "sprite",
+				"id": 205,
+				"mini": "res://assets/art/atlas/mini/205.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/206.webp",
+				"name_ru": "Токсины",
+				"name_en": "Toxins",
+				"kind": "sprite",
+				"id": 206,
+				"mini": "res://assets/art/atlas/mini/206.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/207.webp",
+				"name_ru": "ДНК",
+				"name_en": "DNA",
+				"kind": "sprite",
+				"id": 207,
+				"mini": "res://assets/art/atlas/mini/207.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/208.webp",
+				"name_ru": "Мутаген",
+				"name_en": "Mutagen",
+				"kind": "sprite",
+				"id": 208,
+				"mini": "res://assets/art/atlas/mini/208.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/209.webp",
+				"name_ru": "Патоген в крови",
+				"name_en": "Blood Pathogen",
+				"kind": "sprite",
+				"id": 209,
+				"mini": "res://assets/art/atlas/mini/209.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/210.webp",
+				"name_ru": "Лихорадка",
+				"name_en": "Fever",
+				"kind": "sprite",
+				"id": 210,
+				"mini": "res://assets/art/atlas/mini/210.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/211.webp",
+				"name_ru": "Антибиотик",
+				"name_en": "Antibiotic",
+				"kind": "sprite",
+				"id": 211,
+				"mini": "res://assets/art/atlas/mini/211.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/212.webp",
+				"name_ru": "Антитело",
+				"name_en": "Antibody",
+				"kind": "sprite",
+				"id": 212,
+				"mini": "res://assets/art/atlas/mini/212.webp",
+				"cutout": true
+			}
+		]
+	},
+	{
+		"name_ru": "Сосуды и ткани",
+		"name_en": "Vessels and tissue",
+		"icon": "vessel",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/213.webp",
+				"name_ru": "Сосуд",
+				"name_en": "Vessel",
+				"kind": "sprite",
+				"id": 213,
+				"mini": "res://assets/art/atlas/mini/213.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/214.webp",
+				"name_ru": "Артерия",
+				"name_en": "Artery",
+				"kind": "sprite",
+				"id": 214,
+				"mini": "res://assets/art/atlas/mini/214.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/215.webp",
+				"name_ru": "Клапан открыт",
+				"name_en": "Open Valve",
+				"kind": "sprite",
+				"id": 215,
+				"mini": "res://assets/art/atlas/mini/215.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/216.webp",
+				"name_ru": "Клапан закрыт",
+				"name_en": "Closed Valve",
+				"kind": "sprite",
+				"id": 216,
+				"mini": "res://assets/art/atlas/mini/216.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/217.webp",
+				"name_ru": "Рана",
+				"name_en": "Wound",
+				"kind": "sprite",
+				"id": 217,
+				"mini": "res://assets/art/atlas/mini/217.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/218.webp",
+				"name_ru": "Питательная жила",
+				"name_en": "Nutrient Vein",
+				"kind": "sprite",
+				"id": 218,
+				"mini": "res://assets/art/atlas/mini/218.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/219.webp",
+				"name_ru": "Слизь у шлюза",
+				"name_en": "Airlock Mucus",
+				"kind": "sprite",
+				"id": 219,
+				"mini": "res://assets/art/atlas/mini/219.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/220.webp",
+				"name_ru": "Пыльца",
+				"name_en": "Pollen",
+				"kind": "sprite",
+				"id": 220,
+				"mini": "res://assets/art/atlas/mini/220.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/221.webp",
+				"name_ru": "Лиловая плесень",
+				"name_en": "Lilac Mould",
+				"kind": "sprite",
+				"id": 221,
+				"mini": "res://assets/art/atlas/mini/221.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/222.webp",
+				"name_ru": "Сажа",
+				"name_en": "Soot",
+				"kind": "sprite",
+				"id": 222,
+				"mini": "res://assets/art/atlas/mini/222.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/223.webp",
+				"name_ru": "Кристаллы сахара",
+				"name_en": "Sugar Crystals",
+				"kind": "sprite",
+				"id": 223,
+				"mini": "res://assets/art/atlas/mini/223.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/224.webp",
+				"name_ru": "Бляшка",
+				"name_en": "Plaque",
+				"kind": "sprite",
+				"id": 224,
+				"mini": "res://assets/art/atlas/mini/224.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/225.webp",
+				"name_ru": "Тромб",
+				"name_en": "Clot",
+				"kind": "sprite",
+				"id": 225,
+				"mini": "res://assets/art/atlas/mini/225.webp",
+				"cutout": true
+			}
+		]
+	},
+	{
+		"name_ru": "Афиши и обложки",
+		"name_en": "Posters and covers",
+		"icon": "heart_seal",
+		"plates": [
+			{
+				"path": "res://assets/art/atlas/037.webp",
+				"name_ru": "Мир внутри · вертикальная обложка",
+				"name_en": "The World Within · Portrait",
+				"kind": "poster",
+				"id": 37,
+				"mini": "res://assets/art/atlas/mini/037.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/038.webp",
+				"name_ru": "Держать пульс · малая капсула",
+				"name_en": "Keep the Beat · Small Capsule",
+				"kind": "poster",
+				"id": 38,
+				"mini": "res://assets/art/atlas/mini/038.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/040.webp",
+				"name_ru": "Сердце · значок игры",
+				"name_en": "Heart · Game Icon",
+				"kind": "poster",
+				"id": 40,
+				"mini": "res://assets/art/atlas/mini/040.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/041.webp",
+				"name_ru": "Слышишь меня? · афиша",
+				"name_en": "Can You Hear Me? · Poster",
+				"kind": "poster",
+				"id": 41,
+				"mini": "res://assets/art/atlas/mini/041.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/042.webp",
+				"name_ru": "Последняя мембрана · широкая обложка",
+				"name_en": "The Last Membrane · Wide Cover",
+				"kind": "poster",
+				"id": 42,
+				"mini": "res://assets/art/atlas/mini/042.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/230.webp",
+				"name_ru": "Симбионт в полёте",
+				"name_en": "Symbiont in Flight",
+				"kind": "poster",
+				"id": 230,
+				"mini": "res://assets/art/atlas/mini/230.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/231.webp",
+				"name_ru": "Носитель",
+				"name_en": "The Host",
+				"kind": "poster",
+				"id": 231,
+				"mini": "res://assets/art/atlas/mini/231.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/232.webp",
+				"name_ru": "Знак Носителя",
+				"name_en": "Seal of the Host",
+				"kind": "poster",
+				"id": 232,
+				"mini": "res://assets/art/atlas/mini/232.webp",
+				"cutout": true
+			},
+			{
+				"path": "res://assets/art/atlas/233.webp",
+				"name_ru": "Пока бьётся сердце",
+				"name_en": "While the Heart Beats",
+				"kind": "poster",
+				"id": 233,
+				"mini": "res://assets/art/atlas/mini/233.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/234.webp",
+				"name_ru": "Путь через Носителя",
+				"name_en": "Passage through the Host",
+				"kind": "poster",
+				"id": 234,
+				"mini": "res://assets/art/atlas/mini/234.webp"
+			},
+			{
+				"path": "res://assets/art/atlas/235.webp",
+				"name_ru": "HEMOWORKS",
+				"name_en": "HEMOWORKS",
+				"kind": "poster",
+				"id": 235,
+				"mini": "res://assets/art/atlas/mini/235.webp",
+				"cutout": true
 			}
 		]
 	}

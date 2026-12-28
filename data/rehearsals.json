@@ -1,0 +1,79 @@
+[
+	{
+		"id": "airlock",
+		"slot": 101,
+		"study": 64,
+		"objective": "mast_cell",
+		"zoom": 0.88
+	},
+	{
+		"id": "lymph_lagoon",
+		"slot": 102,
+		"study": 65,
+		"objective": "lymph_node",
+		"zoom": 0.88
+	},
+	{
+		"id": "chem_works",
+		"slot": 103,
+		"study": 66,
+		"objective": "liver",
+		"zoom": 0.88
+	},
+	{
+		"id": "thin_air",
+		"slot": 104,
+		"study": 67,
+		"objective": "lung",
+		"zoom": 0.88
+	},
+	{
+		"id": "phage_nest",
+		"slot": 105,
+		"study": 68,
+		"objective": "gut",
+		"zoom": 0.88
+	},
+	{
+		"id": "drill_core",
+		"slot": 106,
+		"study": 69,
+		"objective": "pump",
+		"zoom": 0.88
+	},
+	{
+		"id": "ark_heart",
+		"slot": 107,
+		"study": 70,
+		"objective": "antibody_gland",
+		"zoom": 0.88
+	},
+	{
+		"id": "allergy",
+		"slot": 108,
+		"study": 71,
+		"objective": "stem_cell",
+		"zoom": 0.88
+	},
+	{
+		"id": "thrombosis",
+		"slot": 109,
+		"study": 72,
+		"objective": "nerve_node",
+		"zoom": 0.88
+	},
+	{
+		"id": "tumor",
+		"slot": 110,
+		"study": 73,
+		"objective": "nk_cell",
+		"zoom": 0.88
+	},
+	{
+		"id": "autoimmune",
+		"slot": 111,
+		"study": 74,
+		"objective": "macrophage",
+		"zoom": 0.88
+	}
+]

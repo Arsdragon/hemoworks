@@ -229,7 +229,8 @@ func spawn(enemy_id: String, pos: Vector2) -> Object:
 			e.angle = to_heart.angle()
 			e.faced = true
 	e.vis_angle = e.angle
-	_roll_elite(e)
+	if not _loading:
+		_roll_elite(e)
 	var sprite_path := SPRITE_DIR + str(d.get("sprite", enemy_id)) + ".png"
 	if ResourceLoader.exists(sprite_path):
 		e.sprite = load(sprite_path) as Texture2D
@@ -312,7 +313,13 @@ func _roll_elite(e) -> void:
 		chance *= 0.6
 	if chance <= 0.0 or _rng.randf() >= chance:
 		return
-	e.elite = ELITES[_rng.randi() % ELITES.size()]
+	_make_elite(e, ELITES[_rng.randi() % ELITES.size()])
+
+
+func _make_elite(e: Enemy, variant: String) -> void:
+	if not ELITES.has(variant) or e.behaviour in ["boss", "sac"] or not e.elite.is_empty():
+		return
+	e.elite = variant
 	match e.elite:
 		"armored":
 			e.max_hp *= 1.8
@@ -429,6 +436,12 @@ func count() -> int:
 
 func to_save():
 	var out: Array = []
+	# Compact, save-local references keep a sac's cap correct when some
+	# siblings are already dead. Leave the old array format readable.
+	var slots := {}
+	for e in enemies:
+		if e.alive:
+			slots[e] = slots.size()
 	for e in enemies:
 		if not e.alive:
 			continue
@@ -438,10 +451,23 @@ func to_save():
 			"y": e.pos.y,
 			"hp": e.hp,
 			"max": e.max_hp,
+			"attack_in": e.atk_t,
 		}
-		if e.behaviour == "sac":
+		if out.is_empty():
+			# JSON numbers cannot safely represent a full 64-bit RNG state.
+			rec["rng"] = str(_rng.state)
+		if e.parent_sac != null and slots.has(e.parent_sac):
+			rec["parent"] = slots[e.parent_sac]
+		if e.elite != "":
+			rec["elite"] = e.elite
+		if e.slow_t > 0:
+			rec["slow"] = [e.slow_t, e.slow_mult]
+		if e.vuln_t > 0:
+			rec["vulnerable"] = [e.vuln_t, e.vuln_mult]
+		if e.behaviour in ["sac", "boss"]:
 			rec["spawn_t"] = e.spawn_t
 			rec["creep_t"] = e.creep_t
+		if e.behaviour == "sac":
 			rec["live_kids"] = e.live_kids
 		out.append(rec)
 	return out
@@ -463,21 +489,47 @@ func from_save(d) -> void:
 
 
 func _from_save_items(arr: Array) -> void:
-	for item in arr:
+	var restored := {}
+	var parents := {}
+	for slot in arr.size():
+		var item = arr[slot]
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
 		var rec: Dictionary = item
 		var e: Enemy = spawn(str(rec.get("id", "")), Vector2(float(rec.get("x", 0.0)), float(rec.get("y", 0.0)))) as Enemy
 		if e == null:
 			continue
+		restored[slot] = e
+		var parent_slot := int(rec.get("parent", -1))
+		if parent_slot >= 0:
+			parents[slot] = parent_slot
+		_make_elite(e, str(rec.get("elite", "")))
+		e.atk_t = maxf(0.0, float(rec.get("attack_in", e.atk_t)))
+		var slow = rec.get("slow")
+		if slow is Array and slow.size() == 2:
+			apply_slow(e, clampf(float(slow[1]), 0.0, 1.0), maxf(0.0, float(slow[0])))
+		var vuln = rec.get("vulnerable")
+		if vuln is Array and vuln.size() == 2:
+			apply_vuln(e, maxf(1.0, float(vuln[1])), maxf(0.0, float(vuln[0])))
+		# Saved max already includes elite, difficulty and endless modifiers.
 		e.max_hp = maxf(1.0, float(rec.get("max", e.max_hp)))
-		e.hp = clampf(float(rec.get("hp", e.hp)), 1.0, e.max_hp)
-		if e.behaviour == "sac":
+		e.hp = clampf(float(rec.get("hp", e.hp)), 0.001, e.max_hp)
+		if e.behaviour in ["sac", "boss"]:
 			e.spawn_t = maxf(0.0, float(rec.get("spawn_t", e.spawn_t)))
 			e.creep_t = maxf(0.0, float(rec.get("creep_t", e.creep_t)))
-			# parent links are not saved, so children loaded from a save can never decrement this;
-			# start from 0 to keep the sac spawning (worst case it briefly exceeds max_children)
-			e.live_kids = 0
+	# Legacy saves have no references. Never trust a stale counter, and never
+	# create cycles or refer to a missing slot in a partially recovered save.
+	for slot: int in parents:
+		var parent: Enemy = restored.get(parents[slot])
+		var child: Enemy = restored[slot]
+		if parent != null and parent.behaviour == "sac" and child.behaviour != "sac" \
+				and child.def_id == parent.spawn_enemy and child != parent:
+			child.parent_sac = parent
+			parent.live_kids += 1
+	if not arr.is_empty() and arr[0] is Dictionary:
+		var state := str(arr[0].get("rng", ""))
+		if state.is_valid_int():
+			_rng.state = int(state)
 	queue_redraw()
 
 

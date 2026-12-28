@@ -48,6 +48,11 @@ func setup(w: Node, a: Dictionary) -> void:
 	world = w
 	args = a
 	sim = world.sim
+	# Only the opt-in replay suite fixes enemy rolls. Normal runs keep their
+	# variation and use the unmodified gameplay code for every decision.
+	if args.has("enemy-seed") and world.enemies != null:
+		world.enemies._rng.seed = int(args["enemy-seed"])
+		print("BOT_REPLAY enemy_seed=", world.enemies._rng.seed)
 	_no_lymph = str(args.get("bot", "")).find("nolymph") >= 0
 	Game.settings["tutorial_done"] = true  # memory only; never saved
 	if world.get("tutorial") != null:
@@ -94,7 +99,8 @@ func _on_game_over(victory: bool) -> void:
 	print("HEART_DMG ", Organ.heart_dmg_log)
 	if not sim.meta_result.is_empty():
 		print("META_RESULT ", sim.meta_result)
-	get_tree().quit()
+	set_process(false)
+	ArkShutdown.request(get_tree())
 
 
 func _current_wave() -> int:

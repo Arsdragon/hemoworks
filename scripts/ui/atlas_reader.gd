@@ -2,6 +2,10 @@ extends VBoxContainer
 ## One page at a time. A second TextureRect presents the same GPU texture at full size.
 ## All input stays local to the codex, including the overlay's Escape key.
 
+const Catalog = preload("res://scripts/ui/art_catalogue.gd")
+signal browse(number: int)
+var _down := Vector2.INF
+var _browse: Button
 var _plates: Array
 var _index := 0
 var _pic: TextureRect
@@ -51,7 +55,20 @@ func setup(plates: Array, page: int, height: float) -> void:
 	UITheme.animate_key(expand)
 	controls.add_child(expand)
 	controls.add_child(_arrow(true))
+	_browse = Button.new()
+	_browse.text = Loc.t("PLATES_ALL_TAG", [Catalog.count()])
+	_browse.tooltip_text = Loc.t("PLATES_SHOW") + "   ·   Ctrl+F"
+	_browse.focus_mode = Control.FOCUS_NONE
+	_browse.custom_minimum_size = Vector2(210, 44)
+	_browse.pressed.connect(open_gallery)
+	UITheme.animate_key(_browse)
+	controls.add_child(_browse)
 	_go(page)
+
+
+func open_gallery() -> void:
+	if not _plates.is_empty() and _zoom == null:
+		browse.emit(int(_plates[_index].id))
 
 
 func _heading() -> Label:
@@ -67,7 +84,7 @@ func _heading() -> Label:
 
 func _arrow(next: bool) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(62, 44)
+	b.custom_minimum_size = Vector2(72, 56) if TouchGestures.enabled() else Vector2(62, 44)
 	b.focus_mode = Control.FOCUS_NONE
 	b.text = "›" if next else "‹"
 	b.add_theme_font_size_override("font_size", 26)
@@ -85,7 +102,7 @@ func _go(pos: int) -> void:
 	var path := str(plate.get("path", ""))
 	_pic.texture = load(path) if ResourceLoader.exists(path) else null
 	_title.text = Loc.field(plate, "name")
-	_counter.text = "%02d / %02d" % [_index + 1, _plates.size()]
+	_counter.text = Catalog.caption(plate) + "    /    %02d · %02d" % [_index + 1, _plates.size()]
 	if _zoom != null:
 		_full_pic.texture = _pic.texture
 		_full_title.text = _title.text + "    ·    " + _counter.text
@@ -98,19 +115,24 @@ func turn_page(direction: int) -> void:
 
 
 func _picture_input(event: InputEvent, full: bool) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		match event.button_index:
-			MOUSE_BUTTON_LEFT:
+	if not event is InputEventMouseButton:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_down = event.position
+		elif _down.is_finite():
+			var diff: Vector2 = event.position - _down
+			_down = Vector2.INF
+			if absf(diff.x) > 70 and absf(diff.x) > absf(diff.y):
+				turn_page(-1 if diff.x > 0 else 1)
+			elif diff.length() < 28:
 				if full:
 					_shrink()
 				else:
 					enlarge()
-			MOUSE_BUTTON_WHEEL_UP:
-				turn_page(-1)
-			MOUSE_BUTTON_WHEEL_DOWN:
-				turn_page(1)
-			_:
-				return
+		accept_event()
+	elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		turn_page(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 		accept_event()
 
 

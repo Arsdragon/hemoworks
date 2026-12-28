@@ -1,0 +1,86 @@
+{
+	"DRILL_TITLE": {
+		"ru": "Разведка отсека",
+		"en": "Ward survey"
+	},
+	"DRILL_GO": {
+		"ru": "На тренировку",
+		"en": "Practise"
+	},
+	"DRILL_AGAIN": {
+		"ru": "Загрузить",
+		"en": "Resume drill"
+	},
+	"DRILL_LOCK": {
+		"ru": "Тренировка откроется вместе с отсеком.",
+		"en": "Practice opens when you unlock this ward."
+	},
+	"DRILL_LAB": {
+		"ru": "Тренировка · %s",
+		"en": "Practice · %s"
+	},
+	"DRILL_AIM": {
+		"ru": "Подключите орган «%s» и отбейте волну.",
+		"en": "Connect a %s and repel a wave."
+	},
+	"DRILL_INFO": {
+		"ru": "Волны по вызову. Все органы доступны, запас биомассы увеличен. Свой слот сохранения, без ДНК и медалей.",
+		"en": "Call waves manually. All organs and extra biomass are available. Separate save, no DNA or medals."
+	},
+	"DRILL_PREVIEW": {
+		"ru": "Раны",
+		"en": "Wounds"
+	},
+	"DRILL_FOOD": {
+		"ru": "Питание",
+		"en": "Nutrients"
+	},
+	"DRILL_PLATE": {
+		"ru": "Эскиз",
+		"en": "Concept"
+	},
+	"DRILL_DRAWN": {
+		"ru": "Художественный эскиз. Точная карта показана на вкладках «Раны» и «Питание».",
+		"en": "Concept art. See Wounds and Nutrients for the playable layout."
+	},
+	"DRILL_PLACE": {
+		"ru": "Выберите точку на карте, чтобы изучить ткань.",
+		"en": "Select a point on the map to inspect its tissue."
+	},
+	"DRILL_TERRAIN": {
+		"ru": "%d × %d клеток   ·   Раны %d   ·   Питательные клетки %d",
+		"en": "%d × %d cells   ·   Wounds %d   ·   Nutrient cells %d"
+	},
+	"DRILL_THREATS": {
+		"ru": "Первая волна через %s",
+		"en": "First wave in %s"
+	},
+	"DRILL_LAUNCH": {
+		"ru": "План и тренировка",
+		"en": "Survey and practice"
+	},
+	"DRILL_RESTART": {
+		"ru": "Начать заново",
+		"en": "Start fresh"
+	},
+	"DRILL_LOADED": {
+		"ru": "Ваше сохранение · Волна %d",
+		"en": "Your save · Wave %d"
+	},
+	"DRILL_STORY": {
+		"ru": "Условия отсека",
+		"en": "Ward conditions"
+	},
+	"DRILL_PLAN": {
+		"ru": "К карте",
+		"en": "Ward map"
+	},
+	"DRILL_CAP": {
+		"ru": "Потренироваться",
+		"en": "Practice"
+	},
+	"DRILL_FOLLOW": {
+		"ru": "Цель · %s",
+		"en": "Goal · %s"
+	}
+}

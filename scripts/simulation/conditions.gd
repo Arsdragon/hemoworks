@@ -39,6 +39,9 @@ var _rng := RandomNumberGenerator.new()
 
 const MUCUS_LIFE := 70.0
 
+var _restored := false
+
+
 func setup(s) -> void:
 	sim = s
 	cfg = s.level.get("condition", {})
@@ -59,7 +62,14 @@ func setup(s) -> void:
 	if id == "allergy":
 		_make_clouds()
 	if id == "tumor":
-		_spawn_tumor.call_deferred()
+		_seed_tumor.call_deferred()
+
+
+func _seed_tumor() -> void:
+	# World restores saved enemies synchronously after setup. Starting a fresh
+	# tumour here on every load would multiply them, even after eradication.
+	if not _restored:
+		_spawn_tumor()
 
 # ------------------------------------------------------------------ hooks used by Sim / network
 
@@ -572,7 +582,7 @@ func to_save() -> Dictionary:
 	var cl: Array = []
 	for c in clouds:
 		cl.append([c["c"].x, c["c"].y, c["v"].x, c["v"].y, c["r"]])
-	return {"t": _t, "event_t": _event_t, "stutter": _stutter, "soot": sp, "mucus": mp,
+	return {"t": _t, "rng": str(_rng.state), "event_t": _event_t, "stutter": _stutter, "soot": sp, "mucus": mp,
 		"plaque": plaque.keys().map(func(k): return [int(k), int(plaque[k])]),
 		"clouds": cl, "clots": clots.keys().map(func(k): return [int(k), float(clots[k])]),
 		"rogue": [rogue_id, rogue_t]}
@@ -580,6 +590,10 @@ func to_save() -> Dictionary:
 func from_save(d) -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
+	_restored = true
+	var state := str(d.get("rng", ""))
+	if state.is_valid_int():
+		_rng.state = int(state)
 	_t = float(d.get("t", 0.0))
 	_event_t = float(d.get("event_t", _event_t))
 	_stutter = float(d.get("stutter", 0.0))

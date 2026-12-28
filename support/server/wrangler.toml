@@ -7,7 +7,7 @@ binding = "DB"
 database_name = "hemoworks-support"
 database_id = "b4a727ae-de47-405c-b0a7-c65298237701"
 
-# Optional Steam check of the Supporter DLC (fill in once the game has its Steam app):
+# Required only for Supporter chat. Leave unset for a letters-only worker.
 # [vars]
 # STEAM_APP_ID = "0000000"
 # SUPPORTER_DLC_ID = "0000000"

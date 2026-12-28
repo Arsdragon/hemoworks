@@ -165,7 +165,7 @@ func _start_next_wave() -> void:
 	time_to_next = _delay_for(wave)
 	sim.genes += 1
 	sim.stats["max_wave"] = maxi(int(sim.stats.get("max_wave", 0)), wave)
-	var groups: Array = _groups_for_wave(wave)
+	var groups: Array = forecast(wave)
 	# The HUD banner announces every wave; the explanatory toast is only for the very first one
 	# (and only when it really comes through the rim wounds: inland sacs have their own warning).
 	# the horn sounds before the toast, so the HUD does not add toast_warn on top of it
@@ -175,7 +175,21 @@ func _start_next_wave() -> void:
 	wave_started.emit(wave)
 	_wave_start_fx()
 
-	var mult: float = _hp_multiplier(wave)
+	_pending.append_array(groups)
+	_spawned_all = _pending.is_empty()
+	# Keep Continue for the previous run when trying a prebuilt Petri Dish.
+	if OS.get_cmdline_user_args().is_empty() and PracticeBoards.index(sim) == 0:
+		sim.save_to_file("user://autosave.json")
+
+
+## One source for the HUD, the almanac and the actual spawn queue.
+## Every call returns new dictionaries and never rolls an elite or a spawn position.
+func forecast(n: int) -> Array:
+	var result: Array = []
+	if sim == null or n < 1 or (sim.mode == "campaign" and n > total_waves):
+		return result
+	var groups := _groups_for_wave(n)
+	var mult: float = _hp_multiplier(n)
 	for item in groups:
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
@@ -183,11 +197,11 @@ func _start_next_wave() -> void:
 		var count: int = maxi(0, int(round(float(g.get("count", 1)) * sim.diff("wave_count"))))
 		if sim.mode == "endless":
 			var growth: float = 1.0 + _t("endless_count_growth", 0.12)
-			count = int(ceil(float(count) * pow(growth, float(_extra_cycle(wave)))))
+			count = int(ceil(float(count) * pow(growth, float(_extra_cycle(n)))))
 			count = mini(count, 40)
 		if count <= 0:
 			continue
-		_pending.append({
+		result.append({
 			"enemy": str(g.get("enemy", "spore_mite")),
 			"left": count,
 			"interval": maxf(0.2, float(g.get("interval", 1.0))),
@@ -198,10 +212,20 @@ func _start_next_wave() -> void:
 			"warn_t": 0.0,
 			"warn_pos": Vector2.ZERO,
 		})
-	_spawned_all = _pending.is_empty()
-	# Keep Continue for the previous run when trying a prebuilt Petri Dish.
-	if OS.get_cmdline_user_args().is_empty() and PracticeBoards.index(sim) == 0:
-		sim.save_to_file("user://autosave.json")
+	return result
+
+
+func delay_before(n: int) -> float:
+	if n <= 0 or sim == null or sim.mode in ["sandbox", "tutorial"]:
+		return 0.0
+	return _delay_for(n - 1)
+
+
+func scheduled_count() -> int:
+	var result := 0
+	for entry: Dictionary in _pending:
+		result += int(entry.left)
+	return result
 
 
 static func _has_breach_group(groups: Array) -> bool:
@@ -250,6 +274,8 @@ func _spit_fx(bi: int, pos: Vector2) -> void:
 ## Campaign levels play their own list of authored waves (indices into Defs.waves).
 func _level_index(n: int) -> int:
 	var lw: Array = sim.level_waves() if sim != null else []
+	if not lw.is_empty() and sim.mode == "sandbox" and n >= lw.size():
+		n = n % lw.size()
 	if lw.is_empty() or n < 0 or n >= lw.size():
 		return -1
 	return clampi(int(lw[n]), 0, Defs.waves.size() - 1)
@@ -262,7 +288,9 @@ func _groups_for_wave(n: int) -> Array:
 	if li >= 0:
 		var lrec = Defs.waves[li]
 		return (lrec as Dictionary).get("groups", []) if typeof(lrec) == TYPE_DICTIONARY else []
-	if sim != null and sim.mode == "endless" and n > authored:
+	# Manual Petri waves keep using the final pool after the authored list.
+	# They do not get the endless-mode stat multipliers.
+	if sim != null and sim.mode in ["endless", "sandbox"] and n > authored:
 		var pool: int = clampi(int(_t("endless_pool", 5.0)), 1, authored)
 		var start: int = authored - pool
 		var slot: int = (n - 1 - start) % pool
@@ -496,7 +524,7 @@ func _draw() -> void:
 	var grid: Grid = sim.grid
 	var reduced: bool = UIMotion.reduced()
 	if not grid.breaches.is_empty():
-		var count_down: bool = not (sim.mode in ["sandbox", "tutorial"]) and total_waves > 0 and wave < total_waves and time_to_next <= COUNTDOWN_LABEL_S
+		var count_down: bool = not (sim.mode in ["sandbox", "tutorial"]) and total_waves > 0 and (wave < total_waves or sim.mode == "endless") and time_to_next <= COUNTDOWN_LABEL_S
 		var label := ""
 		if count_down and _font != null:
 			label = Loc.t("WAVE_COUNTDOWN", [maxi(0, int(ceil(time_to_next)))])
@@ -518,7 +546,7 @@ func _draw() -> void:
 			var p: Vector2 = Grid.cell_center(c)
 			var hot: bool = all_active or active.has(bi)
 			var speed: float = 6.0 if hot else 2.6
-			var pulse: float = 0.5 + 0.5 * sin(_pulse * speed + float(c.x + c.y) * 0.35)
+			var pulse: float = 0.5 if reduced else 0.5 + 0.5 * sin(_pulse * speed + float(c.x + c.y) * 0.35)
 			var grow: float = 1.4 if hot else 1.0
 			# the wound contracts for a moment each time it spits something out
 			var since: float = now - float(_breach_spit.get(bi, -10.0))
@@ -540,7 +568,7 @@ func _draw() -> void:
 		if warn_t <= 0.0:
 			continue
 		var wp: Vector2 = g.get("warn_pos", Vector2.ZERO)
-		var pulse: float = 0.5 + 0.5 * sin(_pulse * 5.0)
+		var pulse: float = 0.5 if reduced else 0.5 + 0.5 * sin(_pulse * 5.0)
 		var alpha: float = 0.18 + 0.18 * pulse
 		var col := Color(0.62, 0.34, 0.95, alpha)
 		draw_circle(wp, 18.0 + 8.0 * pulse, Color(0.55, 0.28, 0.90, 0.10 + 0.08 * pulse))

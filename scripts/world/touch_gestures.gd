@@ -38,6 +38,16 @@ func setup(hud, world) -> void:
 	_world = world
 	_tool = world.build_tool
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Standalone --touch opens the regular menu. The world adds its timed
+	# capture helper for every command line flag, even interactive previews.
+	if OS.get_cmdline_user_args() == PackedStringArray(["--touch"]):
+		_keep_preview_open.call_deferred()
+
+func _keep_preview_open() -> void:
+	for child: Node in _world.get_children():
+		if child.get_script() != null and child.get_script().resource_path == "res://scripts/world/debug_shot.gd":
+			child.set_process(false)
+			return
 
 func _blocked() -> bool:
 	return _hud == null or get_tree().paused or _hud.sim.ended or _hud.is_menu_open() \
@@ -124,9 +134,8 @@ func _finish(i: int, pos: Vector2, cancelled: bool) -> void:
 	elif not _moving and pos.distance_to(_start) < SLOP:
 		if not _hud._jump_to_chevron(pos):
 			var c := Grid.world_to_cell(_world_at(pos))
-			_hud._pinned_organ = _hud.sim.organ_at(c)
 			_tool.hover_cell = c
 			_tool._try_toggle_valve(c)
-			_hud._update_inspector()
+			_hud.pin_cell(c)
 	if _touches.is_empty():
 		cancel()

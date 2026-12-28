@@ -178,12 +178,8 @@ func _unlock(id: String) -> void:
 	session_unlocked.append(id)
 	_save()
 	_queue_toast(id)
-	# Steam builds (GodotSteam in the export): mirror the unlock; achievement API names = our ids
-	if Engine.has_singleton("Steam") and OS.get_cmdline_user_args().is_empty():
-		var steam = Engine.get_singleton("Steam")
-		if steam.has_method("setAchievement"):
-			steam.call("setAchievement", id)
-			steam.call("storeStats")
+	if not _debug:
+		preload("res://scripts/ui/steam_bridge.gd").unlock(id)
 
 
 # ------------------------------------------------------------------ checks

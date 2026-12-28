@@ -1,0 +1,174 @@
+{
+	"SCOPE_TITLE": {
+		"ru": "Прогноз волн",
+		"en": "Wave forecast"
+	},
+	"SCOPE_BACK": {
+		"ru": "К игре",
+		"en": "Resume"
+	},
+	"SCOPE_HELP": {
+		"ru": "Состав волн и время до атаки",
+		"en": "Wave groups and attack times"
+	},
+	"SCOPE_NUM": {
+		"ru": "Волна %d",
+		"en": "Wave %d"
+	},
+	"SCOPE_NEXT": {
+		"ru": "Далее",
+		"en": "Next"
+	},
+	"SCOPE_MANUAL": {
+		"ru": "По вызову",
+		"en": "Manual"
+	},
+	"SCOPE_LATER": {
+		"ru": "через %s",
+		"en": "in %s"
+	},
+	"SCOPE_NOW": {
+		"ru": "В бою",
+		"en": "Active"
+	},
+	"SCOPE_OLD": {
+		"ru": "Прошла",
+		"en": "Past"
+	},
+	"SCOPE_OFF": {
+		"ru": "По команде",
+		"en": "On demand"
+	},
+	"SCOPE_EDGE": {
+		"ru": "Из раны",
+		"en": "Rim wound"
+	},
+	"SCOPE_SAC": {
+		"ru": "В ткани",
+		"en": "Inside tissue"
+	},
+	"SCOPE_RISE": {
+		"ru": "Босс через %d с",
+		"en": "Boss in %ds"
+	},
+	"SCOPE_ZOOM": {
+		"ru": "Показать Споровую Мать на карте",
+		"en": "Locate the Spore Mother"
+	},
+	"SCOPE_VITAL": {
+		"ru": "Здоровье",
+		"en": "Health"
+	},
+	"SCOPE_HIT": {
+		"ru": "Урон",
+		"en": "Damage"
+	},
+	"SCOPE_ARRIVAL": {
+		"ru": "Откуда",
+		"en": "Entry"
+	},
+	"SCOPE_BODY": {
+		"ru": "Угроза",
+		"en": "Threat"
+	},
+	"SCOPE_INFO": {
+		"ru": "Поведение",
+		"en": "Behaviour"
+	},
+	"SCOPE_BASE": {
+		"ru": "Показаны базовые параметры без элитных мутаций. Досрочный вызов сдвинет прогноз.",
+		"en": "Stats are shown before elite mutations. Calling a wave early changes the forecast."
+	},
+	"SCOPE_MANUAL_HINT": {
+		"ru": "В чашке Петри волны приходят только по вызову. Элитные мутации в прогноз не входят.",
+		"en": "In a Petri Dish waves arrive only on request. Stats exclude elite mutations."
+	},
+	"SCOPE_PAUSED": {
+		"ru": "Игра на паузе",
+		"en": "Game paused"
+	},
+	"SCOPE_SCAN": {
+		"ru": "Всего целей в волне   %d",
+		"en": "Total targets in this wave   %d"
+	},
+	"SCOPE_BOSS": {
+		"ru": "Споровая Мать через %d с",
+		"en": "Spore Mother in %ds"
+	},
+	"SCOPE_WARNING": {
+		"ru": "Идёт Споровая Мать",
+		"en": "Spore Mother approaching"
+	},
+	"SCOPE_QUEUED": {
+		"ru": "На подходе ещё %d",
+		"en": "%d more incoming"
+	},
+	"SCOPE_LAST": {
+		"ru": "Финал",
+		"en": "Final"
+	},
+	"SCOPE_FUTURE": {
+		"ru": "Вперёд",
+		"en": "Forward"
+	},
+	"SCOPE_PREV": {
+		"ru": "Назад",
+		"en": "Previous"
+	},
+	"SCOPE_OPEN_NEXT": {
+		"ru": "К ближайшей волне",
+		"en": "Jump to next wave"
+	},
+	"PIPE_ALARM": {
+		"ru": "Перегрузка",
+		"en": "Overload"
+	},
+	"PIPE_REINFORCE": {
+		"ru": "Артерия · %s биомассы",
+		"en": "Artery · %s biomass"
+	},
+	"PIPE_PREVIEW": {
+		"ru": "После замены   %s%% → %s%%",
+		"en": "After upgrade   %s%% → %s%%"
+	},
+	"PIPE_PIN": {
+		"ru": "Нажмите на сосуд, чтобы заменить его артерией.",
+		"en": "Select this vessel to upgrade it to an artery."
+	},
+	"PIPE_RELIEF": {
+		"ru": "Проложите второй путь к сердцу, чтобы распределить нагрузку.",
+		"en": "Build a second path to the heart to share the load."
+	},
+	"PIPE_LEAK": {
+		"ru": "Участок перекрыт тромбом.",
+		"en": "A clot is blocking this section."
+	},
+	"PIPE_CUT": {
+		"ru": "Здесь нет тока крови. Проверьте клапаны и соединение с сердцем.",
+		"en": "No blood flow. Check the valves and the connection to the heart."
+	},
+	"PIPE_SNAPSHOT": {
+		"ru": "Расчёт для текущей схемы",
+		"en": "Preview of the current network"
+	},
+	"PIPE_JUMP": {
+		"ru": "Показать перегрузку",
+		"en": "Locate overload"
+	},
+	"PIPE_RATE": {
+		"ru": "Пульс",
+		"en": "Pulse"
+	},
+	"PIPE_SELECTED": {
+		"ru": "Выбранный участок",
+		"en": "Pinned segment"
+	},
+	"PIPE_CAP": {
+		"ru": "Нагрузка",
+		"en": "Load"
+	},
+	"SCOPE_POCKET": {
+		"ru": "Показать оставшуюся цель на карте • %s",
+		"en": "Locate the remaining threat • %s"
+	}
+}

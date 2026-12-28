@@ -17,3 +17,4 @@ tools/__pycache__/
 *.sqlite*
 *.db
 .admin_token
+site/__pycache__/

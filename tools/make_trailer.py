@@ -1,100 +1,98 @@
-"""Assembles the Steam trailer from recorded footage + branding with ffmpeg.
-Inputs: build/trailer/showcase.avi (godot --write-movie, see debug_showcase.gd),
-        assets/branding/{keyart_graded,logo}.png, assets/branding/steam/screenshots/05_evolution.png,
-        assets/audio/music_ambient.ogg, music_tension.ogg (CC0, see CREDITS.md)
-Run:    python tools/make_trailer.py [ru|en]   ->  build/trailer/hemoworks_trailer_<lang>.mp4"""
-import os, subprocess, sys, glob
+"""Edit the localized, unmodified game viewport into a 30 fps Steam trailer.
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FF = glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*\*\bin\ffmpeg.exe"))[0]
-OUT = os.path.join(ROOT, "build", "trailer")
-LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
-FONT = "C\\:/Windows/Fonts/segoeuib.ttf"
-FONT_L = "C\\:/Windows/Fonts/segoeui.ttf"
-W, H, FPS = 1920, 1080, 30
+Run after tools/capture_reel.py. Requires ffmpeg with libx264 and ffprobe.
+The game supplies the effects, title plate and existing CC0 music.
+"""
+from pathlib import Path
+import argparse
+import json
+import re
+import subprocess
 
-T = {
-    "en": ["Deep inside a living ark, an ancient infection wakes.", "You are its immune system.",
-           "Grow vessels. Feed the organs.", "Your blood is their highway.", "Evolve with every wave.",
-           "Wishlist on Steam"],
-    "ru": ["В глубине живого Ковчега просыпается древняя инфекция.", "Ты — его иммунная система.",
-           "Прокладывай сосуды. Корми органы.", "Твоя кровь — их шоссе.", "Эволюционируй с каждой волной.",
-           "Добавь в желаемое в Steam"],
-}[LANG]
+ROOT = Path(__file__).resolve().parents[1]
+FPS, OUTRO = 30, 96
+SHOTS = ['pulse', 'branch', 'plan', 'allergy', 'scan', 'clear', 'tumor']
 
-def esc(t):
-    return t.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’").replace(",", "\\,")
 
-def caption(text, y="h-170", size=54):
-    return (f"drawtext=fontfile='{FONT}':text='{esc(text)}':fontsize={size}:fontcolor=white:"
-            f"x=(w-text_w)/2:y={y}:box=1:boxcolor=0x1b1530@0.55:boxborderw=22:shadowcolor=0x000000@0.5:shadowx=2:shadowy=3")
+def probe(file):
+    args = ['ffprobe','-v','error','-show_entries',
+            'stream=codec_name,codec_type,width,height,avg_frame_rate,duration,nb_frames,channels',
+            '-of','json',str(file)]
+    return {s['codec_type']:s for s in json.loads(subprocess.check_output(args))['streams']}
 
-def run(args):
-    r = subprocess.run([FF, "-y", "-loglevel", "error"] + args, capture_output=True, text=True)
-    if r.returncode != 0:
-        print(r.stderr[-1500:]); sys.exit(1)
 
-def seg_image(name, img, dur, vf_extra=""):
-    path = os.path.join(OUT, name)
-    frames = int(dur * FPS)
-    vf = (f"scale={W*2}:{H*2},zoompan=z='min(zoom+0.0007,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={FPS},"
-          f"fade=in:0:12,fade=out:{frames-12}:12" + ("," + vf_extra if vf_extra else ""))
-    run(["-loop", "1", "-i", img, "-vf", vf, "-t", str(dur), "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", path])
-    return path
+def render(source, target, lang, sample):
+    base = ('sample-' if sample else 'game-') + lang
+    video = source/(base+'.avi')
+    metadata = probe(video)
+    v = metadata['video']
+    if v['avg_frame_rate']!='30/1' or v['width']*9!=v['height']*16 or 'audio' not in metadata:
+        raise ValueError('Expect 16:9 30 fps Movie Writer footage with audio')
+    log = (source/(base+'.log')).read_text(encoding='utf-8',errors='replace')
+    ranges = re.findall(r'^CUT (\w+) (\d+) (\d+)',log,re.M)
+    if [s[0] for s in ranges] != (SHOTS[:2] if sample else SHOTS) or 'REEL DONE '+lang+' true' not in log:
+        raise ValueError('Missing or incomplete source footage')
+    intervals = [(int(start)+1,int(end)-1) for _,start,end in ranges]
+    for a,b in intervals:
+        if not 0<=a<b<=int(v['nb_frames']):
+            raise ValueError('Cut lies outside captured film')
+    count = sum(b-a for a,b in intervals)
+    duration = (count+OUTRO)/FPS
+    plate = ROOT/'assets/branding/boot_splash.png'
+    theme = ROOT/'assets/audio/music_tension.ogg'
+    output = target/(('sample-' if sample else '')+'HEMOWORKS-Gameplay-'+lang.upper()+'.mp4')
+    if output.exists():
+        raise ValueError('Choose a fresh destination for '+output.name)
+    sequence = '+'.join(f'between(n,{a},{b-1})' for a,b in intervals)
+    video_chain = (f"[0:v]select='{sequence}',setpts=N/({FPS}*TB),"
+                   "scale=1920:1080:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709,"
+                   "setsar=1,format=yuv420p,fade=in:0:4,fade=out:" + str(count-8) + ":8[live]")
+    card = (f"[1:v]trim=end_frame={OUTRO},setpts=N/({FPS}*TB),scale=1920:1080:flags=lanczos:out_color_matrix=bt709,"
+            "setsar=1,format=yuv420p,fade=in:0:8,fade=out:79:17[card]")
+    n = len(intervals)
+    audio = [f"[0:a]asplit={n}"+''.join(f"[s{i}]" for i in range(n))]
+    for i,(a,b) in enumerate(intervals):
+        d = (b-a)/FPS
+        audio.append(f"[s{i}]atrim=start={a/FPS:.8f}:end={b/FPS:.8f},asetpts=PTS-STARTPTS,"
+                     f"afade=in:d=0.02,afade=out:st={d-0.045:.5f}:d=0.045[f{i}]")
+    audio.append(''.join(f'[f{i}]' for i in range(n))+f'concat=n={n}:v=0:a=1,aresample=48000,volume=1.10[fx]')
+    # Music is already part of the project. Use the same wave theme as the
+    # game, continuous under cuts. There is no music in the effects track.
+    audio.extend([
+        f'[2:a]atrim=duration={duration:.8f},asetpts=PTS-STARTPTS,aresample=48000,'
+        f'volume=0.78,afade=in:d=0.35,afade=out:st={duration-1.7:.8f}:d=1.7[theme]',
+        '[theme][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.87:level=0:latency=1[out]',
+    ])
+    graph = ';'.join([video_chain,card,'[live][card]concat=n=2:v=1:a=0[v]',*audio])
+    cmd = ['ffmpeg','-hide_banner','-nostats','-loglevel','error','-n','-filter_complex_threads','2',
+           '-i',str(video),'-loop','1','-framerate',str(FPS),'-i',str(plate),'-i',str(theme),
+           '-filter_complex',graph,'-map','[v]','-map','[out]','-t',f'{duration:.8f}',
+           '-r','30','-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','medium',
+           '-crf','16','-maxrate','20M','-bufsize','36M','-g','60','-colorspace','bt709',
+           '-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k',
+           '-ar','48000','-ac','2','-map_metadata','-1','-metadata','title=HEMOWORKS',
+           '-metadata','artist=Arsdrako','-movflags','+faststart',str(output)]
+    subprocess.run(cmd,check=True)
+    encoded = probe(output)
+    v,a = encoded['video'],encoded['audio']
+    if (v['codec_name']!='h264' or v['width']!=1920 or v['height']!=1080
+        or int(v['nb_frames'])!=count+OUTRO or a['codec_name']!='aac' or a['channels']!=2
+        or abs(float(a['duration'])-duration)>0.06):
+        raise ValueError('Encoded video failed length or format checks')
+    print(f'{output}  {duration:.2f}s   {count+OUTRO} frames',flush=True)
 
-def seg_text(name, text, dur):
-    path = os.path.join(OUT, name)
-    frames = int(dur * FPS)
-    vf = (f"drawtext=fontfile='{FONT}':text='{esc(text)}':fontsize=64:fontcolor=0xffd9e0:x=(w-text_w)/2:y=(h-text_h)/2,"
-          f"fade=in:0:12,fade=out:{frames-12}:12")
-    run(["-f", "lavfi", "-i", f"color=c=0x1b1530:s={W}x{H}:d={dur}:r={FPS}", "-vf", vf, "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", path])
-    return path
 
-def seg_clip(name, src, start, dur, text=None):
-    path = os.path.join(OUT, name)
-    frames = int(dur * FPS)
-    vf = f"scale={W}:{H}:flags=lanczos,fade=in:0:10,fade=out:{frames-10}:10"
-    if text:
-        vf += "," + caption(text)
-    run(["-ss", str(start), "-t", str(dur), "-i", src, "-vf", vf, "-r", str(FPS), "-an", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", path])
-    return path
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--source',type=Path,required=True)
+    p.add_argument('--dest',type=Path,required=True)
+    p.add_argument('--lang',choices=['ru','en','both'],default='both')
+    p.add_argument('--sample',action='store_true')
+    args = p.parse_args()
+    args.dest.mkdir(parents=True,exist_ok=True)
+    for language in (['ru','en'] if args.lang=='both' else [args.lang]):
+        render(args.source,args.dest,language,args.sample)
 
-def end_card(name, dur):
-    path = os.path.join(OUT, name)
-    frames = int(dur * FPS)
-    key = os.path.join(ROOT, "assets", "branding", "keyart_graded.png")
-    logo = os.path.join(ROOT, "assets", "branding", "logo.png")
-    fc = (f"[0:v]scale={W}:{H},eq=brightness=-0.12,boxblur=6[bg];[1:v]scale=1100:-1[lg];"
-          f"[bg][lg]overlay=(W-w)/2:(H-h)/2-60,"
-          f"drawtext=fontfile='{FONT_L}':text='{esc(T[5])}':fontsize=46:fontcolor=0x5ee6d0:x=(w-text_w)/2:y=h/2+170:box=1:boxcolor=0x1b1530@0.75:boxborderw=18,"
-          f"fade=in:0:15,fade=out:{frames-20}:20[v]")
-    run(["-loop", "1", "-t", str(dur), "-i", key, "-loop", "1", "-t", str(dur), "-i", logo, "-filter_complex", fc,
-         "-map", "[v]", "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", path])
-    return path
 
-showcase = os.path.join(OUT, "showcase.avi")
-parts = [
-    seg_image("s1.mp4", os.path.join(ROOT, "assets", "branding", "keyart_graded.png"), 4.0, caption(T[0], "h-150", 50)),
-    seg_text("s2.mp4", T[1], 2.8),
-    seg_clip("s3.mp4", showcase, 0.5, 9.0, T[2]),
-    seg_clip("s4.mp4", showcase, 9.5, 9.5),
-    seg_clip("s5.mp4", showcase, 21.0, 10.0, T[3]),
-    seg_image("s6.mp4", os.path.join(ROOT, "assets", "branding", "steam", "screenshots", "05_evolution.png"), 3.5, caption(T[4])),
-    end_card("s7.mp4", 4.5),
-]
-lst = os.path.join(OUT, "list.txt")
-with open(lst, "w", encoding="utf-8") as f:
-    for p in parts:
-        f.write(f"file '{p}'\n")
-video = os.path.join(OUT, "video_only.mp4")
-run(["-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", video])
-total = 4.0 + 2.8 + 9.0 + 9.5 + 10.0 + 3.5 + 4.5
-amb = os.path.join(ROOT, "assets", "audio", "music_ambient.ogg")
-ten = os.path.join(ROOT, "assets", "audio", "music_tension.ogg")
-audio = os.path.join(OUT, "audio.wav")
-run(["-i", amb, "-i", ten, "-filter_complex",
-     f"[0:a]atrim=0:20,afade=t=in:d=1.5[a0];[1:a]atrim=0:{total-17}[a1];[a0][a1]acrossfade=d=3,afade=t=out:st={total-2.5}:d=2.5,aresample=44100[a]",
-     "-map", "[a]", "-ac", "2", audio])
-final = os.path.join(OUT, f"hemoworks_trailer_{LANG}.mp4")
-run(["-i", video, "-i", audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final])
-print("trailer:", final, f"{total:.1f}s")
+if __name__ == '__main__':
+    main()

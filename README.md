@@ -1,5 +1,7 @@
 # HEMOWORKS
 
+[Играть в браузере](https://hemoworks.mysticdough256.chatgpt.site/play/) · [Скачать игру](https://hemoworks.mysticdough256.chatgpt.site/) · [Файлы RC 1 и исходники](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.1) · [Что изменилось](docs/RC1.md)
+
 **Вы управляете иммунной системой живого космического корабля.** Соедините сердце с лёгким и кишечником, чтобы запустить обмен веществ. Укрепите оборону у раны. Когда фаг проникнет в кровоток, придётся выбирать, какую ветвь перекрыть и какие органы временно оставить без питания.
 
 ![Главное меню HEMOWORKS](docs/visual-remake/menu.webp)
@@ -22,6 +24,16 @@
 
 На «Янтарном рифе» можно потренироваться искать питание, на «Кольце» — восстанавливать кровоток за клапаном. У каждого поля свой слот сохранения. [Все три задания и управление картой](docs/visual-remake/README.md#практика-в-чашке-петри).
 
+## Как подготовиться к атаке
+
+На карте кампании выберите отсек и нажмите **M**. На вкладке «Раны» посмотрите, откуда придёт первая волна. На вкладке «Питание» найдите место для кишечника. В открытых отсеках можно перейти к тренировке и вызвать волну, когда оборона готова. У каждой тренировки отдельное сохранение.
+
+В бою нажмите **F2**, чтобы увидеть состав ближайших волн. Если последняя волна закончилась, а в отсеке всё ещё держится споровый мешок, перейдите к нему прямо из прогноза. В обучении **F2** открывает памятку из 40 шагов.
+
+| План отсека | Состав волн |
+|---|---|
+| ![Расположение питательных клеток до старта](docs/visual-remake/survey.webp) | ![Прогноз атаки Споровой Матери](docs/visual-remake/forecast.webp) |
+
 ## Что есть в игре
 
 - **Обучение, кампания и свободная игра.** На карте Носителя 7 основных и 4 побочных отсека. В каждом своё заболевание. Для свободной игры откройте бесконечную «Хроническую лихорадку» или песочницу «Чашка Петри».
@@ -29,7 +41,7 @@
 - **15 органов и клеток.** Сердце, лёгкое, кишечник, печень, мембрана, тучная клетка, железа антител, лимфоузел, нервный узел, стволовая клетка и насосный узел. В геноме можно открыть макрофаг, комплемент, селезёнку и NK-клетку.
 - **6 противников.** Споровый клещ, бурильщик, фаг, споровый мешок, Споровая Мать и опухоль.
 - **Развитие.** За ДНК изучайте 19 генов в четырёх ветвях. Внутри боя выбирайте из 12 мутаций с преимуществами и побочными эффектами. В игре 18 достижений.
-- **Иллюстрированный атлас.** В энциклопедии доступны 102 рисунка в девяти главах. Увеличивайте их и листайте внутри каждой главы.
+- **Иллюстрированный атлас.** В энциклопедии 236 рисунков в 20 главах. Ищите по названию, главе или номеру. Нажмите на рисунок, чтобы рассмотреть детали.
 - **Настройки.** Русский и английский языки, три уровня сложности, высокий контраст, уменьшение движения и помощь гомеостаза.
 
 ## Управление
@@ -42,6 +54,9 @@
 |---|---|
 | Камера | WASD / стрелки, колесо — масштаб, средняя кнопка — перетаскивание |
 | Карта отсека / возврат к сердцу | T / H или Home |
+| Разведка на экране кампании | M |
+| Прогноз волн / памятка в обучении | F2 |
+| Поиск в атласе | Ctrl+F |
 | На карте | Tab меняет режим, 1–4 переносят камеру к цели, колесо меняет масштаб, 0 возвращает общий вид |
 | План подключения | G для выбранного органа без крови, V / R для сравнения, Enter для постройки, Esc для отмены |
 | Сосуд / артерия / клапан | V / R / C, затем тянуть мышью. Щелчок по клапану без инструмента открывает или закрывает его |
@@ -83,6 +98,7 @@ scripts/ui/         ui_theme.gd, hud.gd, main_menu.gd, settings_panel.gd, tutori
                     tactical_map.gd, tactical_scan.gd, tactical_chart.gd, supply_panel.gd
 data/               organs.json, enemies.json, waves.json, mutations.json — баланс
                     practice.json — начальные поля и цели практики
+                    rehearsals.json — цели тренировок на 11 картах кампании
 locale/             core.json + по одному JSON на задачу/экран (ru/en)
 scenes/             main.tscn (меню), world.tscn (игра)
 shaders/            map.gdshader, menu_bg.gdshader, tactical_tissue.gdshader
@@ -99,13 +115,15 @@ Enemies, Defense, Fx, BuildTool, Camera, Waves, HUD — и вызывает у �
 Для тестов нужен Python 3. Если Godot отсутствует в `PATH`, задайте полный путь к консольному исполняемому файлу в переменной окружения `GODOT`. Прогоны `qa.py` используют отдельный временный профиль.
 
 ```sh
-python tools/art_assets.py    # контрольные суммы 165 игровых изображений
+python tools/art_assets.py    # контрольные суммы 535 игровых изображений
 python tools/qa.py --quick    # все режимы, сохранения, переводы, 100 карт, бот-обучение
 python tools/qa.py            # + все сложности и полный прогон кампании ботом
 ```
 
 Отладочные аргументы (после `--`): `--mode=`, `--difficulty=`, `--seed=`, `--demo`, `--enemies`,
 `--sim=`, `--report`, `--shot=PATH`, `--bot`, `--tutbot`, `--stress=N`, `--mapcheck=N`.
+
+Дополнительные проверки и условия прогона описаны в [отчёте RC 1](docs/qa/README.md). Для подготовки материалов Steamworks есть [отдельная инструкция](docs/steam/steam_checklist.md). Публичные сборки запускаются автономно, без Steam. Исходники [сайта загрузки](site/README.md) включены в репозиторий.
 
 ## Исходная графика и звук
 
@@ -119,11 +137,15 @@ python tools/qa.py            # + все сложности и полный пр
 
 ## English
 
+[Play in your browser](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=en) · [Download](https://hemoworks.mysticdough256.chatgpt.site/en/) · [Files and source code](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.1)
+
 **HEMOWORKS** is a factory and tower defense game inside a living starship. Connect organs to a beating heart, keep oxygen and glucose flowing, and defend the vessel network from infection.
 
 Open `project.godot` in **Godot 4.7.2 Standard** and press **F5**. All runtime art is included.
 Choose English in Settings. Start with the tutorial, then pick a ward on the campaign map.
-Open **Codex → Atlas** to explore 102 illustrations in nine chapters.
+Open **Codex → Atlas** to explore 236 illustrations in 20 chapters. Press **Ctrl+F** to search by name, chapter or plate number.
+
+Press **M** on the campaign map to survey wounds and nutrients. Each unlocked ward has a practice mode with a separate save. In combat, **F2** shows the wave forecast. During the tutorial it opens a handbook with all 40 steps. Select a vessel with no tool equipped to preview its load after an artery upgrade.
 
 Try **New game → Petri dish → Twin Wings → Start practice**. Open the ward map with **T**, choose **Blood flow** and press **G** to plan a connection. Compare vessel and artery costs with **V** and **R**. Press **Enter** to build or **Esc** to cancel. In the ward map, **Tab** cycles through threats, blood flow and nutrients. Use **1–4** to jump to a target and **H** to return to the heart. Each practice layout has a separate save slot. Save from the pause menu, then select the same layout and choose **Resume**.
 

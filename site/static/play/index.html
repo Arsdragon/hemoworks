@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>HEMOWORKS · Играть в браузере</title>
+<meta name="theme-color" content="#080b19">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="index.icon.png">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="HEMOWORKS"></canvas>
+<div id="load">
+  <section>
+    <h1 id="title">HEMOWORKS</h1>
+    <div class="info"><span id="notice" role="status">Загрузка игры</span><output id="value"></output></div>
+    <progress id="progress" max="100" aria-label="HEMOWORKS"></progress>
+    <div class="actions">
+      <button id="retry" type="button" hidden>Повторить</button>
+      <a id="back" href="../">К скачиванию</a>
+    </div>
+    <noscript>Для игры нужен JavaScript. This game requires JavaScript.</noscript>
+  </section>
+</div>
+<script src="data-map.js"></script>
+<script src="index.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

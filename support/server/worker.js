@@ -17,7 +17,7 @@
 //              POST /admin/status  {player_id, channel, status: open|closed}   (no channel: both threads)
 //              POST /admin/delete  {player_id}            (a player asked to erase their data: both threads)
 //
-// Optional Steam check of the Supporter DLC (otherwise the game's own flag is trusted):
+// Chat requires fresh verification of the Supporter DLC. Letters always work independently.
 //   secrets STEAM_WEB_API_KEY (publisher key), vars STEAM_APP_ID, SUPPORTER_DLC_ID.
 
 const CHANNELS = ["letter", "chat"];
@@ -30,7 +30,7 @@ export default {
 		try {
 			return await route(request, env);
 		} catch (err) {
-			console.error(err && err.stack || err);
+			console.error("Support request failed");
 			return json({ error: "server_error" }, 500);
 		}
 	},
@@ -82,19 +82,26 @@ async function postMessage(request, env, b) {
 	const named = own.find((t) => t.name);
 	const name = String(b.name || "").trim().slice(0, 40) || (named ? named.name : "");
 
-	let supporter = own.some((t) => t.supporter) ? 1 : 0;
+	let supporter = own.some((t) => t.supporter && t.steam_id) ? 1 : 0;
 	let steamId = (own.find((t) => t.steam_id) || { steam_id: "" }).steam_id;
-	if (channel === "chat" || b.supporter) {
-		const check = await supporterCheck(env, b);
-		if (check.verified) { supporter = check.owns ? 1 : 0; steamId = check.steam_id || steamId; }
-		else if (b.supporter) supporter = 1;   // no Steam keys configured: trust the game
-	}
-	if (channel === "chat" && !supporter) return json({ error: "not_supporter" }, 403);
 
 	const day = Math.floor(now / 86400000);
 	const ip = request.headers.get("CF-Connecting-IP") || "unknown";
 	const ipHash = (await sha256(`${ip}:${day}:${env.ADMIN_TOKEN || ""}`)).slice(0, 16);   // never store raw addresses
 	if (!(await take(env, `ip:${ipHash}:${day}`, LIMITS.ip, day))) return json({ error: "rate_limited" }, 429);
+	if (channel === "chat") {
+		// An old badge or a client-provided boolean is never authorization.
+		const check = await supporterCheck(env, b.steam_ticket);
+		if (check.unavailable) return json({ error: "steam_unavailable" }, 503);
+		if (!check.owns || (steamId && steamId !== check.steam_id))
+			return json({ error: "not_supporter" }, 403);
+		const proof = await sha256(b.steam_ticket.toLowerCase());
+		// Reuse the D1 per-day buckets. Store only a short-lived digest.
+		if (!(await take(env, "ticket:" + proof, 1, day)))
+			return json({ error: "not_supporter" }, 403);
+		steamId = check.steam_id;
+		supporter = 1;
+	}
 	if (!(await take(env, `${pid}:${channel}:${day}`, LIMITS[channel], day))) return json({ error: "rate_limited" }, 429);
 
 	const res = await env.DB.batch([
@@ -273,15 +280,36 @@ async function adminStatus(env, b) {
 
 // ------------------------------------------------------------------ helpers
 
-async function supporterCheck(env, b) {
-	if (!env.STEAM_WEB_API_KEY || !env.STEAM_APP_ID || !env.SUPPORTER_DLC_ID || !b.steam_ticket) return { verified: false };
-	const auth = await fetch(`https://partner.steam-api.com/ISteamUserAuth/AuthenticateUserTicket/v1/?key=${env.STEAM_WEB_API_KEY}&appid=${env.STEAM_APP_ID}&ticket=${encodeURIComponent(String(b.steam_ticket))}&identity=hemoworks-support`);
-	const a = await auth.json().catch(() => ({}));
-	const steamId = a && a.response && a.response.params && a.response.params.steamid;
-	if (!steamId) return { verified: true, owns: false };
-	const own = await fetch(`https://partner.steam-api.com/ISteamUser/CheckAppOwnership/v2/?key=${env.STEAM_WEB_API_KEY}&steamid=${steamId}&appid=${env.SUPPORTER_DLC_ID}`);
-	const o = await own.json().catch(() => ({}));
-	return { verified: true, owns: !!(o && o.appownership && o.appownership.ownsapp), steam_id: steamId };
+async function supporterCheck(env, ticket) {
+	const game = String(env.STEAM_APP_ID || "");
+	const dlc = String(env.SUPPORTER_DLC_ID || "");
+	const valid = (id) => /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 4294967295;
+	if (!env.STEAM_WEB_API_KEY || !valid(game) || !valid(dlc) || game === dlc)
+		return { unavailable: true };
+	if (typeof ticket !== "string" || !/^(?:[a-f0-9]{2}){1,2560}$/i.test(ticket))
+		return { owns: false };
+	const request = async (path, params) => {
+		const url = new URL("https://partner.steam-api.com/" + path + "/");
+		url.search = new URLSearchParams({ key: env.STEAM_WEB_API_KEY, ...params });
+		const answer = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(4500) });
+		if (!answer.ok) throw Error("Steam unavailable");
+		return answer.json();
+	};
+	try {
+		const auth = await request("ISteamUserAuth/AuthenticateUserTicket/v1", {
+			appid: game, ticket, identity: "hemoworks-support",
+		});
+		const player = auth?.response?.params;
+		if (player?.result !== "OK" || typeof player.steamid !== "string" || !/^[1-9][0-9]{16}$/.test(player.steamid))
+			return { owns: false };
+		const dlcInfo = await request("ISteamUser/CheckAppOwnership/v2", {
+			steamid: player.steamid, appid: dlc,
+		});
+		return { owns: dlcInfo?.appownership?.ownsapp === true, steam_id: player.steamid };
+	} catch {
+		// URLs and exceptions can contain a ticket or publisher key. Never log them.
+		return { unavailable: true };
+	}
 }
 
 async function take(env, bucket, limit, day) {
