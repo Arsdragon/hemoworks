@@ -37,26 +37,64 @@
   window.fetchHemoworksAsset = async file => {
     const key = new URL(file,location.href).pathname.split('/').at(-1);
     if (!Object.hasOwn(filesByName,key)) return fetch(file);
-    const {parts,size,mime} = filesByName[key];
-    let index = 0, reader, controller = new AbortController();
+    const {parts,lengths,size,mime} = filesByName[key];
+    let index = 0, canceled = false, active;
+    // Keep at most one compressed part per file in this reader. A broken
+    // connection can retry that part before any of its bytes reach gzip.
+    async function readPart(part, length, attempt) {
+      const controller = active = new AbortController();
+      const stall = () => setTimeout(() => controller.abort(), 45000);
+      let timer = stall();
+      try {
+        const response = await fetch('data/' + part, {
+          signal:controller.signal, cache:attempt ? 'reload' : 'default'
+        });
+        if (!response.ok || !response.body) {
+          throw Object.assign(new Error('HTTP '+response.status+' '+part), {status:response.status});
+        }
+        const data = new Uint8Array(length);
+        const reader = response.body.getReader();
+        let used = 0;
+        for (;;) {
+          clearTimeout(timer);
+          timer = stall();
+          const block = await reader.read();
+          if (block.done) break;
+          if (used + block.value.length > length) throw new Error('Oversized game part: '+part);
+          data.set(block.value,used);
+          used += block.value.length;
+        }
+        if (used !== length) throw new Error('Incomplete game part: '+part);
+        if (globalThis.crypto?.subtle) {
+          const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+          const id = Array.from(hash.subarray(0,8),n=>n.toString(16).padStart(2,'0')).join('');
+          if (!part.endsWith('-'+id+'.bin')) throw new Error('Damaged game part: '+part);
+        }
+        return data;
+      } catch (error) {
+        controller.abort();
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     const compressed = new ReadableStream({
       async pull(out) {
-        while (true) {
-          if (!reader) {
-            if (index === parts.length) {out.close();return;}
-            const part = parts[index++];
-            const response = await fetch('data/' + part, {signal:controller.signal});
-            if (!response.ok || !response.body) throw new Error('HTTP '+response.status+' '+part);
-            reader = response.body.getReader();
+        if (index >= parts.length) {out.close();return;}
+        for (let attempt=0; !canceled; attempt++) {
+          try {
+            const block = await readPart(parts[index],lengths[index],attempt);
+            if (!canceled) {out.enqueue(block);index++;}
+            return;
+          } catch (error) {
+            if (canceled) return;
+            if (attempt >= 2 || [401,403,404,410].includes(error.status)) throw error;
+            await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
           }
-          const block = await reader.read();
-          if (!block.done) {out.enqueue(block.value);return;}
-          reader.releaseLock();
-          reader = undefined;
         }
       },
-      cancel() {controller.abort();}
-    });
+      cancel() {canceled=true;active?.abort();}
+    }, {highWaterMark:0});
     const stream = compressed.pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream,{headers:{'Content-Type':mime, 'Content-Length':String(size)}});
   };

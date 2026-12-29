@@ -1,0 +1,174 @@
+{
+	"RUN_SAVES": {
+		"ru": "Сохранения",
+		"en": "Saved games"
+	},
+	"RUN_RETURN": {
+		"ru": "При выходе",
+		"en": "On exit"
+	},
+	"RUN_MANUAL": {
+		"ru": "Вручную",
+		"en": "Manual save"
+	},
+	"RUN_AUTO": {
+		"ru": "Начало волны",
+		"en": "Wave start"
+	},
+	"RUN_LAB": {
+		"ru": "Практика",
+		"en": "Practice"
+	},
+	"RUN_BUILD": {
+		"ru": "Подготовка",
+		"en": "Preparation"
+	},
+	"RUN_WAVE": {
+		"ru": "Волна %d",
+		"en": "Wave %d"
+	},
+	"RUN_OF": {
+		"ru": "Волна %d из %d",
+		"en": "Wave %d of %d"
+	},
+	"RUN_SEED": {
+		"ru": "Семя карты  ·  %d",
+		"en": "Map seed  ·  %d"
+	},
+	"RUN_BIOMASS": {
+		"ru": "Биомасса",
+		"en": "Biomass"
+	},
+	"RUN_GLUCOSE": {
+		"ru": "Глюкоза",
+		"en": "Glucose"
+	},
+	"RUN_ORGANS": {
+		"ru": "Органы",
+		"en": "Organs"
+	},
+	"RUN_ATTACKERS": {
+		"ru": "Враги",
+		"en": "Enemies"
+	},
+	"RUN_NEW": {
+		"ru": "Начать обучение заново",
+		"en": "Restart tutorial"
+	},
+	"RUN_CONFIRM": {
+		"ru": "Да, начать заново",
+		"en": "Yes, start over"
+	},
+	"RUN_RESTART": {
+		"ru": "Новый урок заменит этот прогресс. Начать с первого шага?",
+		"en": "A new lesson will replace this progress. Start at step one?"
+	},
+	"RUN_COPY": {
+		"ru": "Резервная копия",
+		"en": "Backup"
+	},
+	"RUN_RECOVERED": {
+		"ru": "Основной файл недоступен. Откроется предыдущая копия.",
+		"en": "The main file is unavailable. The previous copy will open."
+	},
+	"RUN_EMPTY": {
+		"ru": "Пока нет сохранений",
+		"en": "No saved games yet"
+	},
+	"RUN_COUNT": {
+		"ru": "Сохранений  ·  %d",
+		"en": "Saved games  ·  %d"
+	},
+	"RUN_CHANGED": {
+		"ru": "Файл изменился. Откройте список ещё раз.",
+		"en": "The file has changed. Reopen this list to refresh it."
+	},
+	"RUN_UNREADABLE": {
+		"ru": "Не удалось прочитать файлов  ·  %d",
+		"en": "Unreadable files  ·  %d"
+	},
+	"RUN_WAVE_FAILED": {
+		"ru": "Не удалось сохранить начало волны. Проверьте свободное место.",
+		"en": "Could not save this wave. Check free space."
+	},
+	"RUN_LESSON_FAILED": {
+		"ru": "Не удалось сохранить урок. Проверьте свободное место.",
+		"en": "Could not save the lesson. Check free space."
+	},
+	"RUN_LEAVE_FAILED": {
+		"ru": "Сохранить не удалось. Выйти без сохранения?",
+		"en": "Save failed. Leave without saving?"
+	},
+	"RUN_LAB_LEAVE": {
+		"ru": "Сохранить изменения в практике «%s» перед выходом?",
+		"en": "Save changes to the practice board “%s” before leaving?"
+	},
+	"RUN_SAVE_EXIT": {
+		"ru": "Сохранить и выйти",
+		"en": "Save and leave"
+	},
+	"RUN_DISCARD": {
+		"ru": "Выйти без сохранения",
+		"en": "Leave without saving"
+	},
+	"RUN_RETRY": {
+		"ru": "Повторить сохранение",
+		"en": "Try saving again"
+	},
+	"RUN_OVERWRITE": {
+		"ru": "Заменить сохранение «%s» от %s? Предыдущая копия останется на этом устройстве.",
+		"en": "Replace “%s” saved on %s? The previous copy will stay on this device."
+	},
+	"RUN_IMPORT": {
+		"ru": "Открыть файл",
+		"en": "Open file"
+	},
+	"RUN_EXPORT": {
+		"ru": "Скачать копию",
+		"en": "Export a copy"
+	},
+	"RUN_READ_ERROR": {
+		"ru": "Не удалось прочитать файл. Выберите копию партии HEMOWORKS в формате JSON.",
+		"en": "Cannot read the file. Choose a HEMOWORKS run exported as JSON."
+	},
+	"RUN_WRITE_ERROR": {
+		"ru": "Записать копию не удалось. Выберите другую папку и проверьте свободное место.",
+		"en": "Could not save this copy. Try a different folder and check free space."
+	},
+	"RUN_DOWNLOAD": {
+		"ru": "Копия отправлена в загрузки браузера. В ней только выбранная партия.",
+		"en": "A copy of this run was sent to your browser downloads."
+	},
+	"RUN_EXPORTED": {
+		"ru": "Копия сохранена. На другом устройстве выберите «Сохранения» → «Открыть файл».",
+		"en": "Copy saved. On another device, use Saved games → Open file."
+	},
+	"RUN_LOCKED": {
+		"ru": "Сначала откройте этот отсек на карте кампании. Данные профиля в файл партии не входят.",
+		"en": "Unlock this ward on the campaign map first. The run file does not include your profile."
+	},
+	"RUN_KEEP": {
+		"ru": "Чтобы оставить партию на этом устройстве, сохраните её в меню паузы.",
+		"en": "To keep this run on this device, save it in the pause menu."
+	},
+	"RUN_TEMP": {
+		"ru": "Копия из файла",
+		"en": "Copy from file"
+	},
+	"RUN_TUTORIAL_IMPORT": {
+		"ru": "Новые шаги урока заменят местный прогресс обучения.",
+		"en": "Completing new steps will replace your local tutorial progress."
+	},
+	"RUN_OPEN": {
+		"ru": "Играть",
+		"en": "Play"
+	},
+	"RUN_IMPORT_READY": {
+		"ru": "Партия прочитана. Сохранения на устройстве пока не изменились.",
+		"en": "Run opened for preview. Your local saves are unchanged."
+	},
+	"RUN_EMPTY_HELP": {
+		"ru": "Игра запомнит начало волны, выход в меню и пройденные шаги обучения.\nУже играли на другом устройстве? Выберите «Открыть файл» и укажите копию партии.",
+		"en": "The game remembers wave starts, returns to the menu and tutorial steps.\nPlayed on another device? Select Open file and choose an exported run."
+	}
+}

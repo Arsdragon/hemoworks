@@ -40,6 +40,7 @@ var _badge: PanelContainer
 var _badge_label: Label
 var _dim: ColorRect
 var _center: CenterContainer
+var _columns: BoxContainer
 var _window: PanelContainer
 var _genes_label: Label
 var _status: Label
@@ -208,6 +209,11 @@ func _build() -> void:
 	_root.theme = ArkArt.theme()
 	add_child(_root)
 	_build_window()
+	if TouchGestures.enabled():
+		if not get_viewport().size_changed.is_connected(_fit_evolution):
+			get_viewport().size_changed.connect(_fit_evolution, CONNECT_DEFERRED)
+		_window.resized.connect(_fit_evolution, CONNECT_DEFERRED)
+		_fit_evolution()
 	_build_button()
 	_dim.visible = is_open
 	_center.visible = is_open
@@ -323,7 +329,8 @@ func _build_window() -> void:
 	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(sep)
 
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_columns = body
 	body.add_theme_constant_override("separation", 21)
 	vb.add_child(body)
 	# Horizontal tracks with links behind the nodes.
@@ -360,12 +367,19 @@ func _build_window() -> void:
 	vb.add_child(_status)
 
 	var hint := Label.new()
-	hint.text = Loc.t("EVO_HINT") + "    ·    " + Loc.t("ARK_EVOLUTION_KEYS")
+	hint.text = Loc.t("EVO_HINT") + "    ·    " + TouchGestures.phrase("ARK_EVOLUTION_KEYS")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 	hint.add_theme_font_size_override("font_size", 14)
 	vb.add_child(hint)
 
+
+
+func _fit_evolution() -> void:
+	if not is_inside_tree() or not is_instance_valid(_window):
+		return
+	_columns.vertical = PhoneLayout.portrait(get_viewport().get_visible_rect().size)
+	PhoneLayout.dialog(_center, _window)
 
 
 func _build_tree() -> void:
@@ -725,8 +739,8 @@ func _draw_connectors(canvas: Control) -> void:
 			var cb: Control = _cards[pb]["card"]
 			if ca == null or cb == null or ca.size.y <= 0.0:
 				continue
-			var p1: Vector2 = inv * (ca.global_position + Vector2(ca.size.x + 1.0, ca.size.y * 0.5))
-			var p2: Vector2 = inv * (cb.global_position + Vector2(-1.0, cb.size.y * 0.5))
+			var p1: Vector2 = inv * ca.get_global_transform() * Vector2(ca.size.x + 1.0, ca.size.y * 0.5)
+			var p2: Vector2 = inv * cb.get_global_transform() * Vector2(-1.0, cb.size.y * 0.5)
 			var parent_owned: bool = sim.mutations.has(pa)
 			var child_owned: bool = sim.mutations.has(pb)
 			var col := Color(bc, 0.2)

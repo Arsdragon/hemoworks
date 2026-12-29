@@ -81,6 +81,7 @@ func call_next_wave() -> void:
 	if bonus > 0.0:
 		sim.add_biomass(bonus)
 	_start_next_wave()
+	_checkpoint()
 
 
 func to_save():
@@ -150,12 +151,18 @@ func _on_tick() -> void:
 	if automatic:
 		if total_waves <= 0 or (sim.mode == "campaign" and wave >= total_waves):
 			automatic = false
+	var first_tick := false
 	if automatic:
 		time_to_next -= dt
 		if time_to_next <= 0.0:
 			_start_next_wave()
+			first_tick = true
 	_update_pending(dt)
 	_check_victory()
+	# The first group can already have spawned in this tick. Saving
+	# earlier would silently spend a second tick on that first spawn.
+	if first_tick and not sim.ended:
+		_checkpoint()
 
 
 func _start_next_wave() -> void:
@@ -177,9 +184,13 @@ func _start_next_wave() -> void:
 
 	_pending.append_array(groups)
 	_spawned_all = _pending.is_empty()
-	# Keep Continue for the previous run when trying a prebuilt Petri Dish.
-	if OS.get_cmdline_user_args().is_empty() and PracticeBoards.index(sim) == 0:
-		sim.save_to_file("user://autosave.json")
+
+
+func _checkpoint() -> void:
+	# Sandbox practice has a private slot. Lessons have their own clock.
+	if OS.get_cmdline_user_args().is_empty() and sim.mode != "tutorial" and PracticeBoards.index(sim) == 0:
+		if not RunFiles.write(sim, RunFiles.AUTO):
+			sim.notify.emit(Loc.t("RUN_WAVE_FAILED"), "warn")
 
 
 ## One source for the HUD, the almanac and the actual spawn queue.

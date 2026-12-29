@@ -20,6 +20,13 @@ var _hud
 var _world
 var _tool
 var _dock: PanelContainer
+var _rows: VBoxContainer
+var _row: HBoxContainer
+var _actions: HBoxContainer
+var _portrait := false
+var _sheet_close: Button
+var _sheet_title: Label
+var _help_cards: Array[Control] = []
 var _modal: CanvasLayer
 var _sheet: Panel
 var _items: Array = []
@@ -53,6 +60,7 @@ func setup(hud, world) -> void:
 	_tool.selection_changed.connect(_selected)
 	Loc.language_changed.connect(_translate)
 	_translate()
+	get_viewport().size_changed.connect(_layout_sheet, CONNECT_DEFERRED)
 
 func _key(parent: Control, size_hint: Vector2, color: Color, cb: Callable, points: int = 20) -> Button:
 	var b := Button.new()
@@ -72,8 +80,20 @@ func _key(parent: Control, size_hint: Vector2, color: Color, cb: Callable, point
 	parent.add_child(b)
 	return b
 
+func _cell(key: Button, ink: Color, seed_v: int) -> void:
+	for state: String in ["normal", "hover", "pressed"]:
+		var box := UITheme.organic_box(ink, 5, 23.0, 0.1 if state == "normal" else 0.9, seed_v)
+		box.body = INK
+		key.add_theme_stylebox_override(state, box)
+	var dim := UITheme.organic_box(MUTED.darkened(0.65), 5, 23.0, 0.0, seed_v)
+	dim.body = INK
+	dim.animate = false
+	key.add_theme_stylebox_override("disabled", dim)
+	_hud._organic_panels.append(key)
+
 func _menu_button() -> void:
 	menu = _key(self, Vector2(84, 84), AQUA, _pause)
+	_cell(menu, AQUA, 10)
 	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	menu.offset_left = -98
 	menu.offset_right = -14
@@ -86,16 +106,26 @@ func _menu_button() -> void:
 func _build_dock() -> void:
 	_dock = PanelContainer.new()
 	_dock.mouse_filter = Control.MOUSE_FILTER_STOP
-	_dock.add_theme_stylebox_override("panel", UITheme.kbox(Color("#10192e"), 13, Color(AQUA, 0.55), 2, 8))
+	_dock.add_theme_stylebox_override("panel", UITheme.organic_box(AQUA, 8, 32, 0.2, 21))
+	_hud._organic_panels.append(_dock)
 	add_child(_dock)
 	_dock.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_dock.offset_left = -516
 	_dock.offset_right = 516
 	_dock.offset_top = -112
 	_dock.offset_bottom = -10
+	_rows = VBoxContainer.new()
+	_rows.add_theme_constant_override("separation", 10)
+	_dock.add_child(_rows)
 	var row := HBoxContainer.new()
+	_row = row
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 8)
-	_dock.add_child(row)
+	_rows.add_child(row)
+	_actions = HBoxContainer.new()
+	_actions.add_theme_constant_override("separation", 10)
+	_actions.visible = false
+	_rows.add_child(_actions)
 	catalog = _key(row, Vector2(214, 82), AQUA, open_catalog, 19)
 	catalog.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	catalog.add_theme_constant_override("icon_max_width", 48)
@@ -111,6 +141,32 @@ func _build_dock() -> void:
 		row.add_child(b)
 	undo = _key(row, Vector2(114, 82), GOLD, _undo, 18)
 	clear_tool = _key(row, Vector2(114, 82), SALMON, _cancel, 18)
+	_cell(catalog, AQUA, 5)
+	_cell(undo, GOLD, 15)
+	_cell(clear_tool, SALMON, 23)
+
+## Reuse the same buttons, focus, callbacks and undo state in both layouts.
+func fit_dock(tall: bool, area: Rect2, factor: float) -> float:
+	if tall != _portrait:
+		_portrait = tall
+		for b: Button in [catalog, undo, clear_tool]:
+			b.reparent(_actions if tall else _row, false)
+		_actions.visible = tall
+		if not tall:
+			_row.move_child(catalog, 0)
+		for id in QUICK:
+			if _hud._build_buttons.has(id):
+				var tool: Button = _hud._build_buttons[id]
+				tool.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tall else Control.SIZE_FILL
+				tool.custom_minimum_size = Vector2(92, 94) if tall else Vector2(82, 82)
+		for b: Button in [undo, clear_tool]:
+			b.custom_minimum_size.x = 150 if tall else 114
+	_dock.scale = Vector2.ONE * factor
+	var bar := Vector2(floorf((area.size.x - 48.0) / factor), 204.0) if tall else Vector2(1032, 102)
+	_dock.pivot_offset = Vector2(bar.x / 2.0, bar.y)
+	_dock.size = bar
+	_dock.position = Vector2(area.get_center().x - bar.x * 0.5, area.end.y - bar.y - (24 if tall else 10))
+	return area.end.y - (bar.y * factor + (52 if tall else 24))
 
 func _translate() -> void:
 	menu.accessibility_name = Loc.t("TOUCH_MENU")
@@ -160,11 +216,15 @@ func _process(_delta: float) -> void:
 		undo.disabled = _tool._undo.is_empty() or _hud.sim.time - float(_tool._undo[-1].time) > _tool.UNDO_WINDOW
 
 func over_ui(p: Vector2) -> bool:
-	var parts := [_dock, menu, _hud._inspector_panel, _hud._wave_stack]
+	var parts := [_dock, menu, _hud._inspector_panel, _hud._wave_stack, _hud._vitals_panel, _hud._ability_box, _hud._goal_panel]
+	var evo = _hud._evolution_panel()
+	if evo != null:
+		parts.append(evo._btn)
 	if _hud.tactical != null:
 		parts.append(_hud.tactical.radar)
 	if _hud.scope != null:
 		parts.append(_hud.scope.target)
+		parts.append(_hud.scope.strip)
 	if _world.has_node("Tutorial"):
 		parts.append(_world.get_node("Tutorial").get("_card"))
 	for c in parts:
@@ -215,10 +275,12 @@ func _show_sheet(title: String) -> void:
 	_sheet.offset_bottom = SHEET_SIZE.y * 0.5
 	_sheet.theme = ArkArt.theme()
 	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
-	_sheet.add_theme_stylebox_override("panel", UITheme.kbox(Color("#0b182e"), 20, AQUA, 2, 8))
+	_sheet.add_theme_stylebox_override("panel", UITheme.window_box(8, AQUA))
+	MonitorBox.animate(_sheet)
 	_put(_sheet, ArkArt.glyph("symbiont", 68), Rect2(30, 19, 68, 68))
-	_label(_sheet, title, Rect2(122, 14, 960, 74), 35, PAPER, 740)
+	_sheet_title = _label(_sheet, title, Rect2(122, 14, 960, 74), 35, PAPER, 740)
 	var close := _key(_sheet, Vector2(210, 70), MUTED, close_sheet, 22)
+	_sheet_close = close
 	close.position = Vector2(1192, 18)
 	close.text = Loc.t("TOUCH_BACK")
 	Audio.play_sfx("panel_open")
@@ -226,6 +288,7 @@ func _show_sheet(title: String) -> void:
 func close_sheet() -> void:
 	if not is_open():
 		return
+	_help_cards.clear()
 	_modal.queue_free()
 	_modal = null
 	_sheet = null
@@ -279,6 +342,7 @@ func open_catalog() -> void:
 	ArkArt.primary(_accept, 24)
 	_accept.text = Loc.t("TOUCH_SELECT")
 	_choose(str(_tool.selected) if _cards.has(_tool.selected) else "vessel")
+	_layout_sheet()
 
 func _choose(id: String) -> void:
 	_candidate = id
@@ -310,9 +374,47 @@ func open_help() -> void:
 	var icons := ["heart", "symbiont", "lung", "vessel", "stem_cell", "biomass", "valve", "nerve_node"]
 	for i in entries.size():
 		var card := Panel.new()
+		_help_cards.append(card)
 		card.add_theme_stylebox_override("panel", UITheme.sbox(INK, 12, Color(AQUA, 0.28), 1, 6))
 		_put(_sheet, card, Rect2(28 + i % 2 * 695, 110 + floori(i / 2.0) * 174, 680, 157))
 		_put(card, ArkArt.glyph(icons[i], 88), Rect2(23, 33, 88, 88))
 		var topic: String = entries[i]
 		_label(card, Loc.t("TOUCH_H_" + topic), Rect2(133, 12, 526, 40), 23, AQUA, 690)
 		_label(card, Loc.t("TOUCH_P_" + topic), Rect2(133, 53, 520, 90), 19, PAPER, 520)
+	_layout_sheet()
+
+## In portrait the catalogue fits in three columns with a larger detail
+## card. Rotation while browsing keeps the candidate and the pause intact.
+func _layout_sheet() -> void:
+	if not is_open() or not is_instance_valid(_sheet):
+		return
+	var screen := get_viewport_rect().size
+	var tall := PhoneLayout.portrait(screen)
+	var help := not _help_cards.is_empty()
+	var cols := 3 if tall else 5
+	var rows := ceili(float(_cards.size()) / cols)
+	var window := SHEET_SIZE
+	if tall:
+		window = Vector2(736, 1510) if help else Vector2(878, 462 + rows * 123)
+	PhoneLayout.sheet(_sheet, window, tall)
+	_sheet_close.position = Vector2(window.x - 240, 18)
+	_sheet_title.size.x = window.x - 370
+	if help:
+		for i in _help_cards.size():
+			_help_cards[i].position = Vector2(28, 110 + i * 174) if tall else Vector2(28 + i % 2 * 695, 110 + floori(i / 2.0) * 174)
+		return
+	for i in _items.size():
+		var card: Button = _cards[_items[i]]
+		card.position = Vector2(29 + (i % cols) * 277, 112 + floori(float(i) / cols) * 123)
+	var base := _preview.get_parent() as Panel
+	base.position.y = window.y - 332 if tall else 617
+	base.size = Vector2(820, 305) if tall else Vector2(1374, 174)
+	_preview.position = Vector2(22, 16) if tall else Vector2(22, 35)
+	_name.size.x = 650 if tall else 420
+	_cost.position = Vector2(146, 60) if tall else Vector2(576, 15)
+	_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if tall else HORIZONTAL_ALIGNMENT_RIGHT
+	_detail.position = Vector2(22, 106) if tall else Vector2(146, 58)
+	_detail.size = Vector2(776, 95) if tall else Vector2(899, 101)
+	_accept.position = Vector2(22, 205) if tall else Vector2(1084, 39)
+	_accept.custom_minimum_size = Vector2(776, 80) if tall else Vector2(264, 95)
+	_accept.size = _accept.custom_minimum_size

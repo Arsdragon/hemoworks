@@ -14,6 +14,7 @@ const MAP_MARGIN_CELLS := 6        # how far the camera centre may leave the map
 
 var sim: Sim
 
+var restored := false
 var _drag := false
 var _shake := 0.0                 # current shake strength in px, decays quickly
 var _zoom_target := 1.0
@@ -24,11 +25,32 @@ var _zoom_anchored := false
 
 func setup(s: Sim) -> void:
 	sim = s
-	zoom = Vector2.ONE
-	_zoom_target = 1.0
-	_zoom_shown = 1.0
+	s.systems["camera"] = self
+	# Leave the shoreline and nearby nutrition in view on a fresh ward.
+	# Practice boards, saves and lesson staging each own their own framing.
+	var opening := 1.0
+	if s.mode in ["campaign", "endless", "sandbox"]:
+		var size := get_viewport_rect().size
+		opening = clampf(size.x / (float(s.grid.w) * Grid.CELL) * 0.94, 0.64, 0.79)
+		if TouchGestures.enabled():
+			opening = maxf(opening, 0.72)
+	zoom = Vector2.ONE * opening
+	_zoom_target = opening
+	_zoom_shown = opening
 	position = _start_position()
 	make_current()
+
+func to_save() -> Dictionary:
+	return {"position": [position.x, position.y], "zoom": zoom.x}
+
+
+func from_save(d: Variant) -> void:
+	if not d is Dictionary or not RunFiles.vector(d.get("position"), 2) or not RunFiles.number(d.get("zoom")):
+		return
+	zoom = Vector2.ONE * clampf(float(d.zoom), ZOOM_MIN, ZOOM_MAX)
+	focus_world(Vector2(d.position[0], d.position[1]))
+	restored = true
+
 
 ## A radar jump cancels any old wheel anchor or middle drag. Otherwise the
 ## remaining zoom interpolation would move us back to the old cursor position.

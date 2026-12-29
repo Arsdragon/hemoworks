@@ -34,6 +34,10 @@ var _finger := Vector2.INF
 var _finger_item := ""
 var _finger_start := Vector2i.ZERO
 var _touch_mode := false
+# The touch magnifier reads these after the preview draw. It renders text
+# at screen size instead of enlarging tiny glyphs along with the tile.
+var touch_labels := PackedStringArray()
+var touch_ink := Color.WHITE
 ## Organ ghost: the real sprite glides after the cursor and settles on the snapped footprint.
 var _ghost_pos := Vector2.INF
 var _ghost_item := ""
@@ -139,6 +143,8 @@ func touch_commit(at: Vector2) -> void:
 	touch_cancel()
 
 func touch_cancel() -> void:
+	touch_labels.clear()
+	touch_ink = UITheme.TEXT
 	if _finger.is_finite():
 		_drag_kind = ""
 		_finger = Vector2.INF
@@ -641,6 +647,8 @@ func _draw() -> void:
 	Sim.prof["  frame:build_tool.gd._draw"] = int(Sim.prof.get("  frame:build_tool.gd._draw", 0)) + Time.get_ticks_usec() - __t
 
 func _prof_draw() -> void:
+	touch_labels.clear()
+	touch_ink = UITheme.TEXT
 	if selected == "" and sim != null and sim.grid != null and not sim.ended and sim.grid.in_bounds(pinned_vessel) \
 			and sim.grid.get_vessel(pinned_vessel) != Grid.V_NONE:
 		var center := Grid.cell_center(pinned_vessel)
@@ -836,7 +844,7 @@ func _draw_vessel_preview(font: Font) -> void:
 			part = maxf(0.0, unit - sim.vessel_cost(VesselNetwork.vessel_key(cur)))
 		var tint: Color
 		if reason == "":
-			if part > 0.0:
+			if part > 0.0 and cur != Grid.V_NONE:
 				upgrades += 1
 				tint = Color(UITheme.AMBER.r, UITheme.AMBER.g, UITheme.AMBER.b, 0.65)
 			else:
@@ -919,6 +927,11 @@ func _draw_round_rect_outline(r: Rect2, radius: float, color: Color, width: floa
 
 ## Cost label: a small biomass-coloured dot followed by the localised cost text.
 func _draw_cost(pos: Vector2, amount: int, font: Font, color: Color) -> void:
+	if _touch_mode and _finger.is_finite():
+		touch_labels.insert(0, Loc.t("B_COST", [amount]))
+		if color == UITheme.BAD or amount > sim.biomass:
+			touch_ink = UITheme.BAD
+		return
 	var dot := pos + Vector2(5.0, -4.0)
 	draw_circle(dot, 4.0, Color(UITheme.BIOMASS.r, UITheme.BIOMASS.g, UITheme.BIOMASS.b, 0.9))
 	draw_arc(dot, 4.0, 0.0, TAU, 16, Color(0.05, 0.03, 0.09, 0.6), 1.0, true)
@@ -926,6 +939,11 @@ func _draw_cost(pos: Vector2, amount: int, font: Font, color: Color) -> void:
 
 ## Small dark shadow under the text keeps it readable on any tissue colour.
 func _draw_labels(pos: Vector2, lines: Array, font: Font, color: Color) -> void:
+	if _touch_mode and _finger.is_finite():
+		touch_labels.append_array(PackedStringArray(lines))
+		if color == UITheme.BAD or color == UITheme.AMBER:
+			touch_ink = color
+		return
 	var y: float = 0.0
 	for item in lines:
 		var txt: String = str(item)

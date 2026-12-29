@@ -11,6 +11,8 @@ const LINE_W := 220.0
 
 var sim
 var _root: Control
+var _column: VBoxContainer
+var _wash: TextureRect
 var _done := false
 var _was_paused := false
 var _art: TextureRect
@@ -85,6 +87,8 @@ func _build() -> void:
 	_fade_nodes.append(shade)
 
 	var col := VBoxContainer.new()
+	_column = col
+	_wash = shade
 	col.anchor_top = 0.5
 	col.anchor_bottom = 0.5
 	col.offset_left = 78.0
@@ -148,13 +152,30 @@ func _build() -> void:
 		_log_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 		lb.add_child(_log_text)
 	_hint = _label("WI_START", 17, ArkArt.BRIGHT)
+	_hint.text = TouchGestures.phrase("WI_START")
 	_hint.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_hint.add_theme_stylebox_override("normal", UITheme.key_box(ArkArt.INK, ArkArt.AQUA, 1, 12))
 	col.add_child(_hint)
 	for n in _fade_nodes:
 		n.modulate.a = 0.0
+	if TouchGestures.enabled():
+		get_viewport().size_changed.connect(_fit_intro, CONNECT_DEFERRED)
+		_fit_intro()
 	_play_entrance()
 	Audio.play_sfx("panel_open")
+
+func _fit_intro() -> void:
+	var area := PhoneLayout.usable(get_viewport())
+	var tall := PhoneLayout.portrait(area.size)
+	var factor := minf(2.07, minf((area.size.x - 170.0) / 644.0, area.size.y / 1150.0)) if tall else 1.0
+	var gradient := _wash.texture as GradientTexture2D
+	gradient.fill_from = Vector2.DOWN if tall else Vector2.ZERO
+	gradient.fill_to = Vector2.ZERO if tall else Vector2.RIGHT
+	_column.scale = Vector2.ONE * factor
+	var column_h := maxf(_column.get_combined_minimum_size().y, 580.0)
+	var pos := Vector2(area.get_center().x - factor * 322.0, area.end.y - column_h * factor - 105.0) if tall else Vector2(area.position.x + 78, area.get_center().y - 300)
+	_column.position = pos
+	_art.pivot_offset = _art.size * 0.5
 
 ## The card fades in; kicker, title, line, description, waves, the log (typed out) and the hint
 ## arrive in turn, while the painting slowly drifts closer (Ken Burns). Reduced motion: the fade only.

@@ -83,6 +83,9 @@ var _final_box: HBoxContainer
 var _campaign_button: Button
 var _menu_button: Button
 var _confirm: Control
+var _question: Label
+var _was_paused := false
+var _saving_failed := false
 var _sprite_cache := {}
 
 
@@ -96,6 +99,7 @@ func setup(s) -> void:
 		queue_free()
 		return
 	sim = s
+	s.systems["lesson"] = self
 	_steps = _build_steps()
 	_build_ui()
 	if not sim.ticked.is_connected(_on_sim_tick):
@@ -113,6 +117,10 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _confirm != null and _confirm.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_on_exit_cancel()
+		get_viewport().set_input_as_handled()
+		return
 	if manual == null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
 		_open_book()
 		if manual != null:
@@ -143,7 +151,7 @@ func _process(delta: float) -> void:
 		_plan_layer.visible = not menu_open   # its own canvas layer: it does not follow `visible`
 	if menu_open and manual != null:
 		manual.close(false)
-	if menu_open or manual != null:
+	if menu_open or manual != null or _confirm.visible:
 		return
 	_pulse_time += delta
 	_step_time += delta
@@ -415,7 +423,10 @@ func _build_ui() -> void:
 	_card.offset_bottom = CARD_BOTTOM
 	_card.custom_minimum_size = Vector2(350.0, 0.0)
 	_card.theme = ArkArt.theme()
-	_card.add_theme_stylebox_override("panel", UITheme.sbox(UITheme.BG, 16, UITheme.BORDER, 1, 14))
+	_card.add_theme_stylebox_override("panel", UITheme.window_box(14, UITheme.ACCENT))
+	MonitorBox.animate(_card)
+	_card.resized.connect(func() -> void:
+		_card.pivot_offset = Vector2(0, _card.size.y))
 	add_child(_card)
 
 	var content := VBoxContainer.new()
@@ -564,6 +575,7 @@ func _build_confirm() -> void:
 	col.add_theme_constant_override("separation", 12)
 	panel.add_child(col)
 	var question := _make_label(17, UITheme.TEXT)
+	_question = question
 	question.text = Loc.t("TL_EXIT_CONFIRM")
 	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	question.custom_minimum_size = Vector2(320.0, 0.0)
@@ -618,6 +630,55 @@ func _enter_step(index: int) -> void:
 	_refresh_buttons()
 	_refresh_live()
 	_redraw_marks()
+	if index > 0 and index < _steps.size() - 1:
+		_save_progress()
+
+
+func _save_progress() -> bool:
+	if not is_inside_tree() or _step == 0 or _step >= _steps.size() - 1 or not OS.get_cmdline_user_args().is_empty():
+		return true
+	var ok := RunFiles.write(sim, RunFiles.LESSON)
+	if not ok and not _saving_failed:
+		sim.notify.emit(Loc.t("RUN_LESSON_FAILED"), "warn")
+	_saving_failed = not ok
+	return ok
+
+
+func to_save() -> Dictionary:
+	var queue := []
+	for e: Dictionary in _spawn_queue:
+		queue.append({"id": e.id, "t": e.t, "at": [e.pos.x, e.pos.y]})
+	return {"step": _step, "key": _steps[_step].title, "elapsed": _step_time, "done": _done_time,
+		"clock": _spawn_clock, "count": _spawned_count, "pending": queue, "pathogen": _pathogen_clock,
+		"origin": [_camera_start.x, _camera_start.y], "zoom": _zoom_start.x}
+
+
+func from_save(record: Variant) -> void:
+	if not RunFiles._lesson_ok(record):
+		return
+	# Do not replay entrance callbacks. That could repeat a wave, grant
+	# genes a second time, or wound a cell that the player just healed.
+	_step = int(record.step)
+	_step_time = maxf(0.0, record.get("elapsed", 0.0))
+	_done_time = float(record.get("done", -1.0))
+	_spawn_clock = float(record.get("clock", 0.0))
+	_spawned_count = int(record.get("count", 0))
+	_pathogen_clock = float(record.get("pathogen", 0.0))
+	_camera_start = Vector2(record.origin[0], record.origin[1])
+	_zoom_start = Vector2.ONE * float(record.get("zoom", 1.0))
+	_spawn_queue.clear()
+	for e: Dictionary in record.pending:
+		_queue_spawn(float(e.t), str(e.id), Vector2(e.at[0], e.at[1]))
+	var data: Dictionary = _steps[_step]
+	sim.paused = data.type == "info"
+	if data.type == "build" and _done_time < 0.0:
+		_select_tool(_tool_for_plan(str(data.plan)))
+	else:
+		_clear_tool()
+	_refresh_text()
+	_refresh_buttons()
+	_refresh_live()
+	_redraw_marks()
 
 
 func _check_step(_delta: float) -> void:
@@ -641,6 +702,7 @@ func _check_step(_delta: float) -> void:
 
 func _complete_step() -> void:
 	_done_time = _step_time
+	_save_progress.call_deferred()
 	if str(_steps[_step].get("type", "")) == "build":
 		_clear_tool()
 	Audio.play_sfx("notify_good")
@@ -708,17 +770,25 @@ func _on_back_pressed() -> void:
 
 func _on_exit_pressed() -> void:
 	Audio.play_sfx("click")
-	if _confirm != null:
+	if _confirm != null and not _confirm.visible:
+		_was_paused = sim.paused
+		sim.paused = true
+		_question.text = Loc.t("TL_EXIT_CONFIRM")
 		_confirm.visible = true
 
 
 func _on_exit_cancel() -> void:
 	Audio.play_sfx("click")
-	if _confirm != null:
+	if _confirm != null and _confirm.visible:
+		sim.paused = _was_paused
 		_confirm.visible = false
 
 
 func _on_exit_confirm() -> void:
+	var warned := _question.text == Loc.t("RUN_LEAVE_FAILED")
+	if not warned and not _save_progress():
+		_question.text = Loc.t("RUN_LEAVE_FAILED")
+		return
 	Game.go_to_menu()
 
 
@@ -1049,6 +1119,8 @@ func _ready_ability(id: String) -> void:
 
 
 func _enter_final() -> void:
+	if OS.get_cmdline_user_args().is_empty():
+		RunFiles.clear_matching(RunFiles.LESSON, sim)
 	Game.set_setting("tutorial_done", true)
 	var w = _world()
 	if w == null or not ("camera" in w) or w.get("camera") == null or sim == null:

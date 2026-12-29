@@ -1,4 +1,16 @@
 {
+	"TOUCH_CM_HINT": {
+		"ru": "Коснитесь отсека на карте, чтобы выбрать его",
+		"en": "Tap a ward on the map to select it"
+	},
+	"TOUCH_WI_START": {
+		"ru": "Коснитесь экрана, чтобы начать",
+		"en": "Tap to begin"
+	},
+	"TOUCH_ARK_EVOLUTION_KEYS": {
+		"ru": "Выберите мутацию и нажмите «Применить»",
+		"en": "Choose a mutation and tap Apply"
+	},
 	"TOUCH_MENU": {
 		"ru": "Открыть меню",
 		"en": "Open menu"
@@ -56,8 +68,8 @@
 		"en": "Choose an organ"
 	},
 	"TOUCH_P_BUILD": {
-		"ru": "Нажмите на большую кнопку слева внизу. Выберите карточку, проверьте цену и нажмите «Выбрать». На поле отпустите палец в нужном месте.",
-		"en": "Open the large button on the left of the toolbar. Tap a card, check its cost and tap Select. Release your finger on the field to build."
+		"ru": "Откройте «Постройки», нажмите на карточку и «Выбрать». Задержите палец на поле, чтобы появилась лупа. Отпустите, чтобы построить.",
+		"en": "Open Build, tap a card and choose Select. Hold your finger on the field to magnify the tile. Lift it to build."
 	},
 	"TOUCH_H_PIPE": {
 		"ru": "Проложить сосуд",
@@ -88,8 +100,8 @@
 		"en": "Ward map"
 	},
 	"TOUCH_P_MAP": {
-		"ru": "Вне обучения нажмите «Карта» внизу слева. В разделе «Кровоток» можно рассчитать путь к органу без крови и сравнить цену.",
-		"en": "Outside the tutorial, tap Map at bottom left. In Blood flow you can plan a route to an isolated organ and compare costs."
+		"ru": "«Карта» → «Кровоток» покажет путь и цену подключения. Рамка рядом с сердцем покажет весь отсек. Нажмите ещё раз, чтобы вернуться.",
+		"en": "Map → Blood flow shows the route and cost. Tap the frame beside the heart to see the whole ward. Tap again to return."
 	},
 	"TOUCH_H_SAVE": {
 		"ru": "Пауза и сохранение",

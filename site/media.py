@@ -7,7 +7,7 @@ import subprocess
 from zipfile import ZipFile
 
 PROJECT = Path(__file__).resolve().parents[1]
-POSTERS = ("01-airlock", "09-tumor", "08-route", "12-forecast", "11-arrhythmia")
+POSTERS = ("07-wings", "01-airlock", "09-tumor", "08-route", "11-arrhythmia")
 
 
 def digest(path):

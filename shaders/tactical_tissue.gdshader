@@ -6,6 +6,7 @@ render_mode unshaded;
 uniform sampler2D cells : filter_linear, repeat_disable;
 uniform vec2 grid_size;
 uniform vec3 tissue : source_color = vec3(1.0, 0.65, 0.63);
+uniform vec3 rim_hue : source_color;
 uniform int lens = 0;
 uniform bool mini = false;
 uniform bool contrast = false;
@@ -27,7 +28,7 @@ void fragment() {
 	float inside = smoothstep(0.34, 0.59, mask.r);
 	float rim = 1.0 - smoothstep(0.48, 0.98, mask.r);
 	float warm = 0.5 + 0.22 * sin(p.x * 0.24 + p.y * 0.16) + 0.22 * sin(p.y * 0.37 - p.x * 0.12);
-	vec3 base = mix(tissue * vec3(0.95,0.74,0.85), vec3(1.0,0.84,0.76), warm);
+	vec3 base = mix(tissue * 0.87, mix(tissue, vec3(1.0,0.96,0.97), 0.42), warm);
 	if (lens == 1) {
 		base = mix(vec3(0.10,0.19,0.31), vec3(0.20,0.38,0.48), warm);
 	}
@@ -49,7 +50,7 @@ void fragment() {
 	if (contrast && lens != 0) {
 		base *= 0.78;
 	}
-	vec3 contour = lens == 1 ? vec3(0.32,0.95,0.98) : vec3(1.0,0.57,0.72);
+	vec3 contour = lens == 1 ? vec3(0.32,0.95,0.98) : rim_hue;
 	vec3 ink = mix(contour, base, inside);
 	COLOR = vec4(ink, smoothstep(0.0,0.41,mask.r));
 }

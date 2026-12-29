@@ -22,6 +22,38 @@ TARGETS = {
 NOTICE_FILES = ["CREDITS.md", "assets/fonts/Onest-OFL.txt", "licenses/music_cc0.txt"]
 
 
+def web_loader(raw):
+    """Propagate loader failures to the HTML shell in the 4.7.2 Standard export.
+
+    Godot's generated glue drops the result of the stream reader and of
+    several promises during WASM setup. A reset connection can then leave
+    the progress indicator on screen indefinitely. Only edit the packaged
+    JavaScript, and reject unexpected export templates.
+    """
+    source = raw.decode("utf-8").replace("\r\n", "\n")
+    changes = [
+        ("onloadprogress(reader, controller).then(function () {\n\t\t\t\t\tcontroller.close();\n\t\t\t\t});",
+         "return onloadprogress(reader, controller).then(function () {\n\t\t\t\t\tcontroller.close();\n"
+         "\t\t\t\t}, function (err) { load_status.done = true; controller.error(err); });"),
+        ("Config.prototype.getModuleConfig = function (loadPath, response) {",
+         "Config.prototype.getModuleConfig = function (loadPath, response, reject) {"),
+        ("WebAssembly.instantiateStreaming(Promise.resolve(r), imports).then(done);",
+         "WebAssembly.instantiateStreaming(Promise.resolve(r), imports).then(done).catch(reject);"),
+        ("WebAssembly.instantiate(buffer, imports).then(done);\n\t\t\t\t\t});",
+         "return WebAssembly.instantiate(buffer, imports).then(done);\n\t\t\t\t\t}).catch(reject);"),
+        ("Godot(me.config.getModuleConfig(loadPath, cloned)).then(function (module) {",
+         "return Godot(me.config.getModuleConfig(loadPath, cloned, reject)).then(function (module) {"),
+        ("module['initFS'](paths).then(function (err) {", "return module['initFS'](paths).then(function (err) {"),
+        ("\t\t\t\t\t\t});\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t\tpreloader.setProgressFunc",
+         "\t\t\t\t\t\t}).catch(reject);\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t\tpreloader.setProgressFunc"),
+    ]
+    for before, after in changes:
+        if source.count(before) != 1:
+            raise ValueError(f"Unexpected Godot loader. Review the hook for {before.splitlines()[0]}")
+        source = source.replace(before, after)
+    return source.encode("utf-8")
+
+
 def pack(name, folder, dest, engine_notice):
     platform, files, rus, eng = TARGETS[name]
     root = "HEMOWORKS-" + platform
@@ -37,8 +69,15 @@ Arsdrako   ·   Внутри Носителя
 Нажмите T, выберите «Кровоток» и нажмите G для расчёта пути к стволовой клетке.
 V и R меняют тип сосуда. Enter строит ветвь. Ctrl+Z отменяет её в течение 15 секунд игры.
 На карте Tab меняет режим, 1–4 переносят камеру к цели, H возвращает к сердцу.
-Сохраните практику вручную в меню паузы. Выберите то же поле и нажмите «Продолжить».
+Сохраните практику в меню паузы. В главном меню откройте «Сохранения» и выберите нужную карту.
+Для переноса одной партии нажмите «Скачать копию». На другом устройстве выберите «Сохранения» → «Открыть файл».
+Проверьте карту и нажмите «Играть». Чтобы оставить партию на устройстве, сохраните её в меню паузы.
+Профиль, ДНК и достижения остаются на исходном устройстве. Сначала откройте нужный отсек в кампании.
+Обучение запоминает пройденные шаги отдельно. В браузере скачайте копию перед очисткой данных сайта.
 F1 открывает управление. Пробел ставит игру на паузу. Esc открывает меню.
+Во время боя нажмите End или рамку у сердца на мини-карте, чтобы увидеть весь отсек. Повторите, чтобы вернуться.
+Вертикально и горизонтально можно играть в одной партии. При повороте незаконченная постройка отменяется.
+Задержите палец над клеткой во время строительства, чтобы рассмотреть её через лупу.
 На сенсорном экране выберите «Постройки» и проведите сосуд пальцем. Двумя пальцами двигайте и масштабируйте карту. В меню паузы есть инструкция по жестам.
 Откройте «Энциклопедия → Атлас». Ctrl+F ищет среди 236 рисунков по названию или номеру.
 Язык можно сменить в настройках.
@@ -52,8 +91,15 @@ Try New game → Petri dish → Twin Wings → Start practice.
 Press T, choose Blood flow and press G to plan a route to the stem cell.
 Compare V and R, then press Enter to build. Ctrl+Z undoes the branch within 15 seconds of game time.
 On the map, Tab switches views, 1–4 jump to targets and H returns to the heart.
-Save practice in the pause menu. Choose the same layout and select Resume.
+Save practice in the pause menu. Open Saved games on the main menu and choose a map.
+To transfer a single run, choose Export a copy. On your other device choose Saved games → Open file.
+Check the map and press Play. Save in the pause menu to keep the run there.
+Profile, DNA and achievements stay on the original device. Unlock the corresponding campaign ward first.
+The tutorial tracks completed steps separately. Export a copy before clearing your browser's site data.
 F1 shows controls. Space pauses the simulation. Esc opens the menu.
+Press End or tap the frame by the heart on the minimap to see the entire ward. Repeat to return.
+Turn between portrait and landscape in the same game. Rotation cancels unfinished strokes.
+Hold your finger over a tile while building to magnify it.
 On a touchscreen, choose Build and draw a vessel with one finger. Use two fingers to pan and zoom. Find the gesture guide in the pause menu.
 Open Codex → Atlas and press Ctrl+F to search 236 illustrations by name or number.
 Choose English or Russian in Settings.
@@ -73,6 +119,9 @@ https://github.com/Arsdragon/hemoworks
             info.create_system = 3
             info.external_attr = (0o100755 if name in {"linux", "arm64"} else 0o100644) << 16
             info.compress_type = zipfile.ZIP_DEFLATED
+            if name == "web" and file == "index.js":
+                z.writestr(info, web_loader((folder / file).read_bytes()))
+                continue
             with (folder / file).open("rb") as src, z.open(info, "w") as dst:
                 for part in iter(lambda: src.read(1 << 20), b""):
                     dst.write(part)

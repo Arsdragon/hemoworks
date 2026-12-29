@@ -8,7 +8,7 @@ static var closing := false
 
 
 static func watch(tree: SceneTree) -> void:
-	var close := request.bind(tree)
+	var close := _window_close.bind(tree)
 	if not tree.root.close_requested.is_connected(close):
 		tree.root.close_requested.connect(close)
 	tree.auto_accept_quit = false
@@ -17,6 +17,16 @@ static func watch(tree: SceneTree) -> void:
 	var mixer := tree.root.get_node_or_null("Audio")
 	if not OS.has_feature("web") and mixer != null and not mixer.tree_exiting.is_connected(_direct_exit):
 		mixer.tree_exiting.connect(_direct_exit.bind(mixer), CONNECT_ONE_SHOT)
+
+
+static func _window_close(tree: SceneTree) -> void:
+	if closing:
+		return
+	var hud: Node = tree.current_scene.get_node_or_null("HUD") if tree.current_scene != null else null
+	if hud and hud.has_method("_quit_game"):
+		hud.call("_quit_game")
+	else:
+		request(tree)
 
 
 static func _direct_exit(mixer: Node) -> void:

@@ -29,9 +29,15 @@ var _sim: Sim
 var _radar_open: Button
 var _fold: Button
 var _home: Button
+var overview := preload("res://scripts/ui/ward_view.gd").new()
 var _total: Label
 var _cover: Control
 var _frame: Panel
+var _sidebar: Control
+var _back: Button
+var _close: Button
+var _plus: Button
+var _minus: Button
 var _planner: SupplyPanel
 var _plan_button: Button
 var _tabs: Array[Button] = []
@@ -70,6 +76,8 @@ func setup(s: Sim, parent_hud, world) -> void:
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_hud = parent_hud
+	if _hud.touch != null:
+		get_viewport().size_changed.connect(_fit_chart_screen, CONNECT_DEFERRED)
 	_world = world
 	_sim = s
 	scan = TacticalScan.new(s)
@@ -136,6 +144,7 @@ func _key(parent: Node, rect: Rect2, text: String, cb: Callable, ink: Color = SE
 
 func _build_radar() -> void:
 	radar = Panel.new()
+	_hud._organic_panels.append(radar)
 	radar.name = "Radar"
 	radar.theme = ArkArt.theme()
 	radar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -149,29 +158,40 @@ func _build_radar() -> void:
 	_hud._root.add_child(radar)
 	var finger: bool = _hud.touch != null
 	if finger:
-		_radar_open = _key(radar, Rect2(8, 7, 118, 64), "", open, SEA, 18)
-		_radar_open.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_image(radar, "spore_mite", Rect2(70, 27, 24, 24))
-		_total = _label(radar, Rect2(93, 7, 31, 64), 16, PAPER, 735, HORIZONTAL_ALIGNMENT_CENTER)
+		_radar_open = _key(radar, Rect2(8, 7, 57, 64), "", open, SEA, 16)
+		LivingRim.inset(_radar_open, SEA, 2, 28)
+		_image(radar, "spore_mite", Rect2(12, 39, 22, 23))
+		_total = _label(radar, Rect2(32, 36, 32, 28), 16, PAPER, 735, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		_radar_open = _key(radar, Rect2(8, 7, 108, 35), "", open, SEA, 16)
-		_radar_open.icon = ArkArt.icon("heart_seal")
-		_radar_open.add_theme_constant_override("icon_max_width", 23)
-		_image(radar, "spore_mite", Rect2(121, 12, 23, 24))
-		_total = _label(radar, Rect2(144, 8, 31, 34), 16, PAPER, 735, HORIZONTAL_ALIGNMENT_CENTER)
-	_home = _key(radar, Rect2(131, 7, 56, 64) if finger else Rect2(175, 7, 35, 35), "", _heart, HUES[0])
+		_radar_open = _key(radar, Rect2(8, 7, 75, 35), "", open, SEA, 15)
+		LivingRim.inset(_radar_open, SEA)
+		_image(radar, "spore_mite", Rect2(86, 12, 23, 24))
+		_total = _label(radar, Rect2(106, 8, 29, 34), 16, PAPER, 735, HORIZONTAL_ALIGNMENT_CENTER)
+	_home = _key(radar, Rect2(70, 7, 56, 64) if finger else Rect2(136, 7, 35, 35), "", _heart, HUES[0])
 	_home.icon = ArkArt.icon("heart")
 	_home.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_home.add_theme_constant_override("icon_max_width", 34 if finger else 25)
+	LivingRim.inset(_home, HUES[0])
+	radar.add_child(overview)
+	overview.setup(_hud, _world, Vector2(131 if finger else 175, 7), Vector2(56, 64) if finger else Vector2(35, 35))
 	_fold = _key(radar, Rect2(192, 7, 56, 64) if finger else Rect2(214, 7, 34, 35), "", _toggle_radar, MUTED, 26 if finger else 21)
+	LivingRim.inset(_fold, MUTED)
 	small = TacticalChart.new()
 	_slot(radar, small, Rect2(8, 48 + (TOUCH_EXTRA if finger else 0.0), 240, 177))
 	small.setup(scan, _world.camera, true)
 	small.gui_input.connect(_radar_input)
 	_fold_radar()
 
+func fit_radar(area: Rect2, bottom: float, factor: float, tall: bool) -> void:
+	radar.offset_left = area.position.x + (24.0 if tall else 14.0)
+	radar.offset_right = radar.offset_left + 256.0
+	radar.offset_bottom = (bottom if tall else area.end.y - 14.0) - get_viewport().get_visible_rect().size.y
+	radar.scale = Vector2.ONE * factor
+	_fold_radar()
+
 func _fold_radar() -> void:
-	radar.offset_top = -14.0 - (RADAR_SMALL if _folded else RADAR_H) - (TOUCH_EXTRA if _hud.touch != null else 0.0)
+	radar.offset_top = radar.offset_bottom - (RADAR_SMALL if _folded else RADAR_H) - (TOUCH_EXTRA if _hud.touch != null else 0.0)
+	radar.pivot_offset = Vector2(0, radar.size.y)
 	small.visible = not _folded
 	_fold.text = "+" if _folded else "–"
 	_fold.tooltip_text = Loc.t("SCAN_SHOW" if _folded else "SCAN_HIDE")
@@ -269,6 +289,7 @@ func _build_cover() -> void:
 	_frame.offset_bottom = BOX.y * 0.5
 	_frame.add_theme_stylebox_override("panel", UITheme.window_box(0, SEA))
 	_cover.add_child(_frame)
+	MonitorBox.animate(_frame)
 	_image(_frame, "heart_seal", Rect2(23, 14, 61, 61))
 	_label(_frame, Rect2(98, 12, 309, 62), 34, PAPER, 780).text = Loc.t("SCAN_MAP")
 	var finger: bool = _hud.touch != null
@@ -281,16 +302,19 @@ func _build_cover() -> void:
 		b.add_theme_constant_override("icon_max_width", 34)
 		_tabs.append(b)
 	var back := _key(_frame, Rect2(1101, top, 209, height), Loc.t("SCAN_HEART") + ("" if _hud.touch != null else "   H"), _heart, HUES[0])
+	_back = back
 	back.icon = ArkArt.icon("heart")
 	back.add_theme_constant_override("icon_max_width", 31)
-	_key(_frame, Rect2(1322, top, 172, height), Loc.t("SCAN_CLOSE") + ("" if _hud.touch != null else "   Esc"), close, MUTED)
+	_close = _key(_frame, Rect2(1322, top, 172, height), Loc.t("SCAN_CLOSE") + ("" if _hud.touch != null else "   Esc"), close, MUTED)
 	chart = TacticalChart.new()
 	_slot(_frame, chart, Rect2(24, 87, 962, 669))
 	chart.setup(scan, _world.camera, false)
 	chart.gui_input.connect(_chart_input)
 	chart.mouse_exited.connect(_clear_probe)
-	_key(_frame, Rect2(32, 97, 62, 62) if finger else Rect2(32, 97, 48, 44), "+", _zoom.bind(1.33), SEA, 24).tooltip_text = TouchGestures.phrase("SCAN_ZOOM_IN")
-	_key(_frame, Rect2(32, 166, 62, 62) if finger else Rect2(32, 146, 48, 44), "–", _zoom.bind(1.0 / 1.33), SEA, 24).tooltip_text = TouchGestures.phrase("SCAN_ZOOM_OUT")
+	_plus = _key(_frame, Rect2(32, 97, 62, 62) if finger else Rect2(32, 97, 48, 44), "+", _zoom.bind(1.33), SEA, 24)
+	_plus.tooltip_text = TouchGestures.phrase("SCAN_ZOOM_IN")
+	_minus = _key(_frame, Rect2(32, 166, 62, 62) if finger else Rect2(32, 146, 48, 44), "–", _zoom.bind(1.0 / 1.33), SEA, 24)
+	_minus.tooltip_text = TouchGestures.phrase("SCAN_ZOOM_OUT")
 	_fit_button = _key(_frame, Rect2(32, 235, 62, 62) if finger else Rect2(32, 195, 48, 44), "1×", _fit_chart, MUTED, 17)
 	_fit_button.tooltip_text = TouchGestures.phrase("SCAN_ZOOM_RESET")
 	_coord = _label(_frame, Rect2(28, 765, 92, 48), 17, SEA, 690, HORIZONTAL_ALIGNMENT_CENTER)
@@ -300,10 +324,44 @@ func _build_cover() -> void:
 	_legend.add_theme_constant_override("separation", 14)
 	_slot(_frame, _legend, Rect2(518, 762, 466, 52))
 	_build_sidebar()
+	if finger:
+		_fit_chart_screen()
+
+func _fit_chart_screen() -> void:
+	# Interrupted pans and pinches are cancelled, without resetting
+	# the selected lens, zoom level or route under consideration.
+	_pinch.clear()
+	_pinching = false
+	_pan_origin = Vector2.INF
+	_panning = false
+	_drag = false
+	if not is_instance_valid(_cover) or _cover.is_queued_for_deletion():
+		return
+	var tall := PhoneLayout.portrait(get_viewport().get_visible_rect().size)
+	PhoneLayout.sheet(_frame, Vector2(1010, 1982) if tall else BOX, tall)
+	for i in _tabs.size():
+		_tabs[i].position = Vector2(24 + i * 324, 94) if tall else Vector2(410 + i * 190, 11)
+		_tabs[i].size.x = 314 if tall else 180
+	_back.position.x = 590 if tall else 1101
+	_close.position.x = 812 if tall else 1322
+	var drop := 88 if tall else 0
+	chart.position.y = 87 + drop
+	_plus.position.y = 97 + drop
+	_minus.position.y = 166 + drop
+	_fit_button.position.y = 235 + drop
+	_coord.position.y = 765 + drop
+	_info.position.y = 765 + drop
+	_legend.position.y = 762 + drop
+	_sidebar.pivot_offset = Vector2(1250, 87)
+	_sidebar.position = Vector2(505 - 1250, 921 - 87) if tall else Vector2.ZERO
+	_sidebar.scale = Vector2.ONE * (1.4 if tall else 1.0)
 
 func _build_sidebar() -> void:
+	_sidebar = Control.new()
+	_sidebar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_sidebar)
 	_banner = ArkArt.picture(null, Vector2.ZERO, true)
-	_slot(_frame, _banner, Rect2(1006, 87, 488, 157))
+	_slot(_sidebar, _banner, Rect2(1006, 87, 488, 157))
 	var gradient := GradientTexture2D.new()
 	gradient.gradient = Gradient.new()
 	gradient.fill_from = Vector2(0.5, 0.0)
@@ -318,14 +376,14 @@ func _build_sidebar() -> void:
 	_time = _label(_banner, Rect2(19, 115, 453, 34), 17, PAPER, 595)
 	for i in 2:
 		var left := 1016 + 245 * i
-		_icons.append(_image(_frame, "", Rect2(left, 263, 45, 45)))
-		_stats.append(_label(_frame, Rect2(left + 58, 248, 175, 43), 30, PAPER, 755))
-		_names.append(_label(_frame, Rect2(left + 58, 289, 178, 27), 16, MUTED))
-	_caption = _label(_frame, Rect2(1007, 329, 304, 40), 22, SEA, 710)
-	_label(_frame, Rect2(1280, 330, 213, 40), 15, MUTED, 580,
+		_icons.append(_image(_sidebar, "", Rect2(left, 263, 45, 45)))
+		_stats.append(_label(_sidebar, Rect2(left + 58, 248, 175, 43), 30, PAPER, 755))
+		_names.append(_label(_sidebar, Rect2(left + 58, 289, 178, 27), 16, MUTED))
+	_caption = _label(_sidebar, Rect2(1007, 329, 304, 40), 22, SEA, 710)
+	_label(_sidebar, Rect2(1280, 330, 213, 40), 15, MUTED, 580,
 			HORIZONTAL_ALIGNMENT_RIGHT).text = TouchGestures.phrase("SCAN_PICK")
 	for i in 4:
-		var row := _key(_frame, Rect2(1006, 377 + i * 79, 488, 71), "", _go_to.bind(i))
+		var row := _key(_sidebar, Rect2(1006, 377 + i * 79, 488, 71), "", _go_to.bind(i))
 		_places.append(row)
 		var num := _label(row, Rect2(10, 16, 34, 39), 20, SEA, 730, HORIZONTAL_ALIGNMENT_CENTER)
 		num.name = "Key"
@@ -338,18 +396,18 @@ func _build_sidebar() -> void:
 		row.mouse_exited.connect(_blur.bind(i))
 	_empty_art = Control.new()
 	_empty_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_slot(_frame, _empty_art, Rect2(1073, 407, 360, 118))
+	_slot(_sidebar, _empty_art, Rect2(1073, 407, 360, 118))
 	_image(_empty_art, "heart", Rect2(19, 5, 112, 108))
 	_image(_empty_art, "vessel", Rect2(130, 6, 110, 106))
 	_image(_empty_art, "lung", Rect2(241, 8, 101, 102))
-	_empty = _label(_frame, Rect2(1042, 528, 408, 128), 21, MUTED, 540, HORIZONTAL_ALIGNMENT_CENTER)
+	_empty = _label(_sidebar, Rect2(1042, 528, 408, 128), 21, MUTED, 540, HORIZONTAL_ALIGNMENT_CENTER)
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint = _label(_frame, Rect2(1007, 696, 485, 65), 17, PAPER)
+	_hint = _label(_sidebar, Rect2(1007, 696, 485, 65), 17, PAPER)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(_frame, Rect2(1007, 766, 487, 44), 17, SEA, 635).text = TouchGestures.phrase("SCAN_CYCLE")
-	_plan_button = _key(_frame, Rect2(1226, 761, 267, 58) if _hud.touch != null else Rect2(1226, 769, 267, 42), TouchGestures.phrase("PLAN_PATH"), _open_first_plan, SEA, 17)
+	_label(_sidebar, Rect2(1007, 766, 487, 44), 17, SEA, 635).text = TouchGestures.phrase("SCAN_CYCLE")
+	_plan_button = _key(_sidebar, Rect2(1226, 761, 267, 58) if _hud.touch != null else Rect2(1226, 769, 267, 42), TouchGestures.phrase("PLAN_PATH"), _open_first_plan, SEA, 17)
 	_planner = SupplyPanel.new()
-	_slot(_frame, _planner, Rect2(1002, 251, 496, 566))
+	_slot(_sidebar, _planner, Rect2(1002, 251, 496, 566))
 	_planner.setup(self, _sim, _world.build_tool)
 	_planner.cancelled.connect(_leave_plan)
 	_planner.placed.connect(_after_build)
@@ -705,10 +763,12 @@ func _input(event: InputEvent) -> void:
 	if key.physical_keycode in [KEY_T, KEY_H, KEY_G, KEY_V, KEY_R]:
 		code = key.physical_keycode
 	if not is_open:
-		if code not in [KEY_T, KEY_H, KEY_HOME, KEY_G] or _blocked():
+		if code not in [KEY_T, KEY_H, KEY_HOME, KEY_G, KEY_END] or _blocked():
 			return
 		if code == KEY_T:
 			open()
+		elif code == KEY_END:
+			overview.toggle_view()
 		elif code == KEY_G:
 			var o: Organ = _hud._pinned_organ
 			if o == null:

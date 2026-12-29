@@ -13,6 +13,7 @@ const VOL_DEFAULTS := {
 	"vol_ui": 0.7,
 }
 
+var _body: BoxContainer
 var _title: Label
 var _fps_btn: Button
 var _fps_label: Label
@@ -33,9 +34,19 @@ func _ready() -> void:
 	theme = ArkArt.theme()
 	custom_minimum_size = Vector2(1172, 0)
 	_build()
+	if TouchGestures.enabled():
+		get_viewport().size_changed.connect(_fit_settings, CONNECT_DEFERRED)
+		_fit_settings()
 	Game.settings_changed.connect(_sync_toggles)
 	if not Loc.language_changed.is_connected(_rebuild_texts):
 		Loc.language_changed.connect(_rebuild_texts)
+
+
+func _fit_settings() -> void:
+	var tall := PhoneLayout.portrait(get_viewport_rect().size)
+	_body.vertical = tall
+	custom_minimum_size.x = 652.0 if tall else 1172.0
+	_close_key.custom_minimum_size = Vector2(65, 65) if tall else Vector2(44, 44)
 
 
 func _build() -> void:
@@ -60,7 +71,8 @@ func _build() -> void:
 	head.add_child(_close_key)
 
 	page.add_child(_sep())
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_body = body
 	body.add_theme_constant_override("separation", 32)
 	page.add_child(body)
 	var switches := VBoxContainer.new()

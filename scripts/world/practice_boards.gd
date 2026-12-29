@@ -75,27 +75,39 @@ static func slot(n: int) -> String:
 		return ""
 	return "user://practice_%s.json" % BOARDS[n]
 
-static func saved(n: int) -> Dictionary:
+static func slots() -> Array:
+	if _rehearsals.is_empty():
+		rehearsal("")
+	var ids := range(1, BOARDS.size())
+	ids.append_array(_rehearsals.keys())
+	return ids
+
+static func lookup(n: int) -> Dictionary:
 	var path := slot(n)
 	if path.is_empty():
 		return {}
-	var d := Sim.read_save_file(path)
+	var item := RunFiles.resolve(path, true)
+	var d: Dictionary = item.get("data", {})
 	if d.get("mode") != "sandbox" or bool(d.get("ended", false)) or not d.get("stats") is Dictionary:
 		return {}
 	if is_rehearsal(n) and d.get("level_id", "") != entry(n).art:
 		return {}
 	if int(d.stats.get(MARK, 0)) != n or not Sim.is_valid_save(d):
 		return {}
-	return d
+	return item
+
+static func saved(n: int) -> Dictionary:
+	return lookup(n).get("data", {})
 
 static func resume(n: int) -> bool:
 	if is_rehearsal(n) and not Meta.level_unlocked(entry(n).art):
 		return false
-	var d := saved(n)
-	if d.is_empty():
+	var item := lookup(n)
+	if item.is_empty():
 		return false
+	var d: Dictionary = item.data
 	Game.sim_started.connect(_started.bind(null), CONNECT_ONE_SHOT)
-	Game.start_game("sandbox", int(d.get("seed", 0)), slot(n), str(d.get("difficulty", "normal")))
+	Game.start_game("sandbox", int(d.get("seed", 0)), str(item.path), str(d.get("difficulty", "normal")))
 	return true
 
 static func _line(line: Array) -> Array[Vector2i]:
@@ -192,8 +204,9 @@ static func _started(s, _temporary: FileAccess) -> void:
 		return
 	var world = s.get_parent()
 	var cam: Camera2D = world.camera
-	cam.zoom = Vector2.ONE * float(entry(n).zoom)
-	cam.call("focus_world", s.heart.center())
+	if not cam.get("restored"):
+		cam.zoom = Vector2.ONE * float(entry(n).zoom)
+		cam.call("focus_world", s.heart.center())
 	var greeting := title(n) if is_rehearsal(n) else Loc.t("LAB_WELCOME", [title(n)])
 	s.notify.emit.call_deferred(greeting, "info")
 

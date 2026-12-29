@@ -1,16 +1,26 @@
 # HEMOWORKS
 
-[Играть в браузере](https://hemoworks.mysticdough256.chatgpt.site/play/) · [Скачать игру](https://hemoworks.mysticdough256.chatgpt.site/) · [Файлы RC 1 и исходники](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.1) · [Что изменилось](docs/RC1.md)
+[Играть в браузере](https://hemoworks.mysticdough256.chatgpt.site/play/) · [Скачать игру](https://hemoworks.mysticdough256.chatgpt.site/) · [Файлы RC 2 и исходники](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.2) · [Что изменилось](docs/RC2.md)
 
 **Вы управляете иммунной системой живого космического корабля.** Соедините сердце с лёгким и кишечником, чтобы запустить обмен веществ. Укрепите оборону у раны. Когда фаг проникнет в кровоток, придётся выбирать, какую ветвь перекрыть и какие органы временно оставить без питания.
 
-![Главное меню HEMOWORKS](docs/visual-remake/menu.webp)
+![Два крыла и действующая сеть сосудов в игре](docs/visual-remake/wings.webp)
+
+У каждого из 11 отсеков свой фон и оттенок ткани. Свет проходит по сосудам в такт пульсу. **End** или рамка возле сердца на мини-карте показывает всё поле. Повторное нажатие возвращает прежний ракурс. [Посмотреть все отсеки](docs/visual-remake/wards.md).
 
 [Android и Linux](docs/visual-remake/README.md#android-и-linux) · [Все скриншоты и сборка](docs/visual-remake/README.md) · [Управление](#управление) · [Запуск из исходников](#запуск-и-сборка) · [English](#english)
 
 | Кровообращение и оборона | Карта Носителя |
 |---|---|
 | ![Сердце и работающие органы](docs/visual-remake/game.webp) | ![Выбор отсека кампании](docs/visual-remake/campaign.webp) |
+
+## Как вернуться в игру
+
+В главном меню откройте **Сохранения**. Выберите партию по карте, времени и волне. Справа видны работающие ветви, органы, запасы и враги. Обучение помнит последний шаг, у каждого поля практики своя ячейка.
+
+Чтобы перейти с компьютера на телефон, выберите **Скачать копию**. Передайте файл JSON на телефон, откройте **Сохранения → Открыть файл** и проверьте карту. Нажмите **Играть**, затем сохранитесь в меню паузы. [Что переносится и как восстановить партию](docs/RC2.md).
+
+![Список сохранений и схема кровотока выбранной партии](docs/visual-remake/saves.webp)
 
 ## Как попробовать карту отсека
 
@@ -20,7 +30,7 @@
 
 | Где прорывается инфекция | Как вернуть питание клетке |
 |---|---|
-| ![Угрозы в отсеке «Аллергия»](docs/visual-remake/tactical.webp) | ![План подключения стволовой клетки](docs/visual-remake/planner.webp) |
+| ![Угрозы в отсеке «Простуда»](docs/visual-remake/tactical.webp) | ![План подключения стволовой клетки](docs/visual-remake/planner.webp) |
 
 На «Янтарном рифе» можно потренироваться искать питание, на «Кольце» — восстанавливать кровоток за клапаном. У каждого поля свой слот сохранения. [Все три задания и управление картой](docs/visual-remake/README.md#практика-в-чашке-петри).
 
@@ -46,7 +56,9 @@
 
 ## Управление
 
-**Сенсорный экран.** Нажмите **Постройки**, выберите карточку и коснитесь поля. Сосуды начинайте вести от сердца или подключённой ветви. Два пальца сдвигают и масштабируют поле. Нажмите **Снять**, затем коснитесь органа для осмотра. В правом верхнем углу откройте **☰ → Управление касаниями**.
+**Сенсорный экран.** На Android включите системный автоповорот. Играть можно вертикально, горизонтально и в обоих перевёрнутых положениях. При повороте сбрасывается только незаконченный жест. Инструмент остаётся выбранным.
+
+Нажмите **Постройки**, выберите карточку и коснитесь поля. Сосуды начинайте вести от сердца или подключённой ветви. Задержите палец на поле, чтобы рассмотреть клетку под лупой и проверить цену. Отпустите палец, чтобы построить. Два пальца сдвигают и масштабируют поле. Нажмите **Снять**, затем коснитесь органа для осмотра. В правом верхнем углу откройте **☰ → Управление касаниями**.
 
 ![Панель выбора построек на сенсорном экране](docs/visual-remake/mobile.webp)
 
@@ -54,6 +66,7 @@
 |---|---|
 | Камера | WASD / стрелки, колесо — масштаб, средняя кнопка — перетаскивание |
 | Карта отсека / возврат к сердцу | T / H или Home |
+| Весь отсек / вернуться к прежнему ракурсу в бою | End |
 | Разведка на экране кампании | M |
 | Прогноз волн / памятка в обучении | F2 |
 | Поиск в атласе | Ctrl+F |
@@ -123,7 +136,7 @@ python tools/qa.py            # + все сложности и полный пр
 Отладочные аргументы (после `--`): `--mode=`, `--difficulty=`, `--seed=`, `--demo`, `--enemies`,
 `--sim=`, `--report`, `--shot=PATH`, `--bot`, `--tutbot`, `--stress=N`, `--mapcheck=N`.
 
-Дополнительные проверки и условия прогона описаны в [отчёте RC 1](docs/qa/README.md). Для подготовки материалов Steamworks есть [отдельная инструкция](docs/steam/steam_checklist.md). Публичные сборки запускаются автономно, без Steam. Исходники [сайта загрузки](site/README.md) включены в репозиторий.
+Дополнительные проверки и условия прогона описаны в [отчёте RC 2](docs/qa/RC2.md). Для подготовки материалов Steamworks есть [отдельная инструкция](docs/steam/steam_checklist.md). Публичные сборки запускаются автономно, без Steam. Исходники [сайта загрузки](site/README.md) включены в репозиторий.
 
 ## Исходная графика и звук
 
@@ -137,7 +150,7 @@ python tools/qa.py            # + все сложности и полный пр
 
 ## English
 
-[Play in your browser](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=en) · [Download](https://hemoworks.mysticdough256.chatgpt.site/en/) · [Files and source code](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.1)
+[Play in your browser](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=en) · [Download](https://hemoworks.mysticdough256.chatgpt.site/en/) · [Files and source code](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.2)
 
 **HEMOWORKS** is a factory and tower defense game inside a living starship. Connect organs to a beating heart, keep oxygen and glucose flowing, and defend the vessel network from infection.
 
@@ -145,11 +158,15 @@ Open `project.godot` in **Godot 4.7.2 Standard** and press **F5**. All runtime a
 Choose English in Settings. Start with the tutorial, then pick a ward on the campaign map.
 Open **Codex → Atlas** to explore 236 illustrations in 20 chapters. Press **Ctrl+F** to search by name, chapter or plate number.
 
+Open **Saved games** for a map preview and a choice of checkpoints. Select **Export a copy** to move one run to another device. Choose **Saved games → Open file**, check the preview and press **Play**. Save in the pause menu to keep it. Campaign wards must be unlocked on the destination device. Your profile, DNA and achievements stay on the original device.
+
 Press **M** on the campaign map to survey wounds and nutrients. Each unlocked ward has a practice mode with a separate save. In combat, **F2** shows the wave forecast. During the tutorial it opens a handbook with all 40 steps. Select a vessel with no tool equipped to preview its load after an artery upgrade.
 
 Try **New game → Petri dish → Twin Wings → Start practice**. Open the ward map with **T**, choose **Blood flow** and press **G** to plan a connection. Compare vessel and artery costs with **V** and **R**. Press **Enter** to build or **Esc** to cancel. In the ward map, **Tab** cycles through threats, blood flow and nutrients. Use **1–4** to jump to a target and **H** to return to the heart. Each practice layout has a separate save slot. Save from the pause menu, then select the same layout and choose **Resume**.
 
-On Android 7 or later with OpenGL ES 3.0, install the preview APK and play in landscape. Tap **Build** to choose a tool, drag to draw vessels and use two fingers to pan and zoom. Tap **Deselect** before inspecting an organ. The pause menu includes a gesture guide. Linux builds support both x86-64 and ARM64.
+On Android 7 or later with OpenGL ES 3.0, install the APK over the previous preview to keep local saves. Enable system auto-rotate to play in either portrait or landscape orientation. Rotating cancels an unfinished gesture and keeps your tool selected. Tap **Build** to choose a tool, drag to draw vessels and use two fingers to pan and zoom. Hold over a tile to see the magnifier and price. Tap **Deselect** before inspecting an organ. The pause menu includes a gesture guide. Linux builds support both x86-64 and ARM64.
+
+Each of the 11 wards has its own painted scenery, tissue palette and coral fringe. In battle press **End** or tap the frame beside the minimap heart for an overview. Repeat to return to the same position and zoom.
 
 Use **WASD** to move, the **mouse wheel** to zoom, **1–9, 0** for organs, **V** for vessels, **R** for arteries and **C** for valves. **Space** pauses, **E** opens evolution, the **arrow keys** select a mutation and **Enter** applies it. **F1** shows controls and **Esc** opens the menu or cancels a selection.
 

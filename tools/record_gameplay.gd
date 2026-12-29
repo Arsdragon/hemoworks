@@ -85,10 +85,10 @@ func run() -> void:
 	load("res://scripts/ui/ark_shutdown.gd").request(self, 1 if failed else 0)
 
 func opening() -> void:
-	await replay("airlock-02",Vector2(1128,925),1.87)
+	await replay("airlock-02",Vector2(1184,884),0.445)
 	clip("pulse")
 	for i in (45 if short else 108):
-		frame(Vector2(1128,925),Vector2(911,919),1.87,1.46,i/99.0)
+		frame(Vector2(1184,884),Vector2(936,919),0.445,1.62,i/103.0)
 		if i == 35:
 			w.sim.use_ability("fever")
 		await process_frame
@@ -114,7 +114,7 @@ func grow() -> void:
 	var next := 6
 	clip("branch")
 	for i in (36 if short else 174):
-		frame(heart,heart+Vector2(-38,-36),2.48,1.51,i/158.0)
+		frame(heart,heart+Vector2(-38,-36),2.48,0.94,i/158.0)
 		if t<todo.size() and i >= next:
 			var job: Array = todo[t]
 			var cell: Vector2i = job[1]
@@ -140,7 +140,7 @@ func connect_wings() -> void:
 	if not labs.start(2,"normal"):
 		fail("practice unavailable")
 		return
-	await ready_scene(Vector2(1168,912),0.93)
+	await ready_scene(Vector2(1198,849),0.434)
 	var m = w.hud.tactical
 	clip("plan")
 	await step(15)
@@ -166,7 +166,7 @@ func raid() -> void:
 	await replay("allergy-01",Vector2(1358,691),2.1)
 	clip("allergy")
 	for i in 96:
-		frame(Vector2(1358,691),Vector2(1124,864),2.1,1.18,i/95.0)
+		frame(Vector2(1358,691),Vector2(1124,864),2.1,0.59,i/95.0)
 		await process_frame
 	end_clip()
 
@@ -201,10 +201,10 @@ func clot() -> void:
 	end_clip()
 
 func finale() -> void:
-	await replay("tumor-04",Vector2(1122,903),1.18)
+	await replay("tumor-04",Vector2(1307,706),1.81)
 	clip("tumor")
 	for i in 168:
-		frame(Vector2(1122,903),Vector2(1307,706),1.18,1.91,i/128.0)
+		frame(Vector2(1307,706),Vector2(1168,872),1.81,0.44,i/154.0)
 		if i==69:
 			w.sim.use_ability("fever")
 		await process_frame

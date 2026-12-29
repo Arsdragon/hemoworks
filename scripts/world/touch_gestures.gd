@@ -11,6 +11,7 @@ var _touches: Dictionary[int, Vector2] = {}
 var _start := Vector2.ZERO
 var _multi := false
 var _moving := false
+var lens := preload("res://scripts/ui/inspection_lens.gd").new()
 
 static func enabled() -> bool:
 	return OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() \
@@ -37,6 +38,12 @@ func setup(hud, world) -> void:
 	_hud = hud
 	_world = world
 	_tool = world.build_tool
+	hud._root.add_child(lens)
+	hud._root.move_child(lens, 0)
+	lens.setup(hud, _tool)
+	# A release sent in the old screen coordinates must never complete a
+	# stroke after a rotation. Leave the selected tool and real grid intact.
+	world.get_viewport().size_changed.connect(cancel)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Standalone --touch opens the regular menu. The world adds its timed
 	# capture helper for every command line flag, even interactive previews.
@@ -54,15 +61,19 @@ func _blocked() -> bool:
 			or _hud._controls_open or _hud._evo_open() or _world.has_node("WardIntro")
 
 func cancel() -> void:
+	if is_instance_valid(lens):
+		lens.dismiss()
 	if _tool != null:
 		_tool.touch_cancel()
 	_touches.clear()
 	_multi = false
 	_moving = false
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not _touches.is_empty() and _blocked():
 		cancel()
+	elif not _multi and _touches.size() == 1:
+		lens.update_stroke(delta)
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
@@ -88,6 +99,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tool.touch_begin(_world_at(pos))
 	else:
 		_tool.touch_cancel()
+		lens.dismiss()
 		_multi = true
 	_touches[i] = pos
 	get_viewport().set_input_as_handled()

@@ -5,6 +5,7 @@ belong to apksigner and are never passed to Godot or copied into the project.
 """
 import argparse
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,6 +28,13 @@ def stage(project, godot):
     # Import mobile textures only in this disposable copy, without changing
     # desktop imports or the project's shared renderer configuration.
     config = (ROOT / "project.godot").read_text(encoding="utf-8")
+    # Let Android use both portrait and landscape positions, including
+    # their reverse variants. Keep the desktop editor at its normal size.
+    key = "window/handheld/orientation"
+    if "[display]" not in config:
+        raise ValueError("Missing display section in project.godot")
+    config = "\n".join(line for line in config.split("\n") if not line.startswith(key + "="))
+    config = config.replace("[display]", f"[display]\n{key}=6", 1)  # Godot SCREEN_SENSOR
     section = "[rendering]"
     if section not in config:
         raise ValueError("Missing rendering section in project.godot")
@@ -95,6 +103,8 @@ def inspect(apk):
         for entry in ["AndroidManifest.xml", "assets/project.binary",
                       "assets/data/practice.json", "assets/locale/touch.json",
                       "assets/scripts/ui/touch_dock.gd.remap",
+                      "assets/scripts/ui/phone_layout.gd.remap",
+                      "assets/scripts/ui/living_rim.gd.remap",
                       "assets/assets/notices/Godot.txt", "assets/assets/fonts/Onest-OFL.txt",
                       *[f"lib/{abi}/libgodot_android.so" for abi in ABIS]]:
             if not bundle.getinfo(entry).file_size:
@@ -103,6 +113,16 @@ def inspect(apk):
         if broken:
             raise ValueError(f"Bad APK member {broken}")
     subprocess.run(["zipalign", "-c", "-P", "16", "4", apk], check=True)
+    manifest = subprocess.check_output(["aapt2", "dump", "xmltree", apk, "--file", "AndroidManifest.xml"],
+                                       text=True, errors="replace")
+    # Godot 4.7.2 maps SCREEN_SENSOR to Android FULL_USER. All four
+    # rotations are available when the device allows automatic rotation.
+    if not re.search(r":screenOrientation\(0x[0-9a-f]+\)=(?:13|0x0*d)\s", manifest, re.I):
+        raise ValueError("Android build must allow all four rotations (FULL_USER)")
+    changes = re.search(r":configChanges\(0x[0-9a-f]+\)=(0x[0-9a-f]+|[0-9]+)", manifest, re.I)
+    if not changes or (int(changes[1], 0) & 0x480) != 0x480:
+        raise ValueError("Android activity must handle orientation and screen size changes")
+    print("Android FULL_USER rotation and live resizing verified")
     info = subprocess.check_output(["aapt2", "dump", "badging", apk], text=True, errors="replace")
     for line in info.splitlines():
         if line.startswith(("package:", "minSdkVersion:", "targetSdkVersion:", "native-code:")):

@@ -116,7 +116,11 @@ def check(dest, files):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dom",action="store_true",help="Run offline DOM checks after npm ci --ignore-scripts --prefix site/tests")
     parser.add_argument("--files",type=Path,required=True)
     parser.add_argument("--site",type=Path,required=True)
     args=parser.parse_args()
     check(args.site.resolve(), args.files.resolve())
+    if args.dom:
+        subprocess.run(["node",Path(__file__).with_name("tests")/"client.mjs",
+                        args.site.resolve(),args.files.resolve()],check=True)

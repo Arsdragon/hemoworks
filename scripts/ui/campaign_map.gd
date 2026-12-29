@@ -7,6 +7,7 @@ extends PanelContainer
 ## Keyboard: Esc closes, arrows/Tab move between wards, Enter starts the selected one.
 
 signal closed
+signal tutorial_requested
 
 const Survey = preload("res://scripts/ui/ward_plan.gd")
 var survey: Survey
@@ -463,6 +464,7 @@ var _view: ArkMapView
 var _card_box: VBoxContainer
 var _actions: VBoxContainer
 var _card_scroll: ScrollContainer
+var _columns: BoxContainer
 var _title: Label
 var _dna_label: Label
 var _genome_btn: Button
@@ -488,6 +490,8 @@ func _ready() -> void:
 	if not DIFFS.has(_difficulty):
 		_difficulty = "normal"
 	_build()
+	if TouchGestures.enabled():
+		get_viewport().size_changed.connect(_fit_map, CONNECT_DEFERRED)
 	_select_initial()
 	_reveal_new_wards()
 	if not Loc.language_changed.is_connected(_on_language_changed):
@@ -541,7 +545,8 @@ func _build() -> void:
 	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(sep)
 
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_columns = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	root.add_child(body)
@@ -556,9 +561,11 @@ func _build() -> void:
 	body.add_child(_view)
 
 	body.add_child(_build_card())
+	if TouchGestures.enabled():
+		_fit_map()
 
 	_hint = Label.new()
-	_hint.text = Loc.t("CM_HINT")
+	_hint.text = TouchGestures.phrase("CM_HINT")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint.add_theme_font_size_override("font_size", 13)
@@ -567,6 +574,17 @@ func _build() -> void:
 
 	_build_genome_layer()
 	_rebuild_texts()
+
+
+func _fit_map() -> void:
+	var vp := get_viewport_rect().size
+	var tall := PhoneLayout.portrait(vp)
+	_columns.vertical = tall
+	custom_minimum_size = Vector2(942, 1560) if tall else Vector2(
+		clampf(vp.x * 0.947, 1060.0, 1536.0),
+		clampf(vp.y * 0.927, 700.0, 896.0))
+	_view.size_flags_stretch_ratio = 0.85 if tall else 1.0
+	_back_btn.custom_minimum_size = Vector2(63, 63) if tall else Vector2(44, 44)
 
 
 func _build_header() -> HBoxContainer:
@@ -937,7 +955,7 @@ func _rebuild_card() -> void:
 		tut.custom_minimum_size = Vector2(0, 38)
 		tut.focus_mode = Control.FOCUS_NONE
 		tut.mouse_entered.connect(_hover_sfx)
-		tut.pressed.connect(func(): Game.start_game("tutorial"))
+		tut.pressed.connect(tutorial_requested.emit)
 		_style_button(tut, UITheme.ACCENT)
 		_card_box.add_child(tut)
 
@@ -1180,7 +1198,7 @@ func _rebuild_texts() -> void:
 	_title.text = Loc.t("CM_TITLE")
 	_genome_btn.text = Loc.t("CM_GENOME")
 	_back_btn.tooltip_text = Loc.t("UIP_CLOSE_ESC")
-	_hint.text = Loc.t("CM_HINT")
+	_hint.text = TouchGestures.phrase("CM_HINT")
 	_refresh_header()
 
 

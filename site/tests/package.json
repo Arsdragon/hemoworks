@@ -1,0 +1,9 @@
+{
+  "name": "hemoworks-site-tests",
+  "private": true,
+  "type": "module",
+  "description": "Offline DOM regression tests for the HEMOWORKS download pages",
+  "dependencies": {
+    "jsdom": "26.1.0"
+  }
+}

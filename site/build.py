@@ -46,23 +46,30 @@ def assemble_player(archive, play):
                 if data.count(hook) != 1:
                     raise ValueError("The Godot loader changed. Review the preload hook.")
                 data = data.replace(hook,b"return window.fetchHemoworksAsset(file).then(function (response)")
+                # The site retries each individual part. Never repeat an entire
+                # multi-part download after the failed part exhausted retries.
+                retries = b"const DOWNLOAD_ATTEMPTS_MAX = 4;"
+                if data.count(retries) != 1 or b"load_status.done = true; controller.error(err)" not in data:
+                    raise ValueError("Repackage the Web build with tools/package_game.py")
+                data = data.replace(retries, b"const DOWNLOAD_ATTEMPTS_MAX = 1;")
             (play/file).parent.mkdir(parents=True, exist_ok=True)
             (play/file).write_bytes(data)
         for ext in ("wasm","pck"):
             name = "index."+ext
             raw = z.read("HEMOWORKS-Web/"+name)
             compressed = gzip.compress(raw, compresslevel=8, mtime=0)
-            parts = []
+            parts, lengths = [], []
             for offset in range(0, len(compressed), CHUNK):
                 blob = compressed[offset:offset+CHUNK]
                 digest = hashlib.sha256(blob).hexdigest()[:16]
                 part = f"{ext}-{len(parts)}-{digest}.bin"
                 (chunks/part).write_bytes(blob)
                 parts.append(part)
+                lengths.append(len(blob))
             restored = gzip.decompress(b"".join((chunks/f).read_bytes() for f in parts))
             if raw != restored:
                 raise ValueError("Invalid browser payload for "+name)
-            table[name] = dict(parts=parts,size=len(raw),mime="application/wasm" if ext=="wasm" else "application/octet-stream")
+            table[name] = dict(parts=parts,lengths=lengths,size=len(raw),mime="application/wasm" if ext=="wasm" else "application/octet-stream")
             print(name,len(raw),"bytes verified",flush=True)
     (play/"data-map.js").write_text("const filesByName = " + json.dumps(table, indent=2) + ";\n", encoding="utf-8")
     index = play / "index.html"
@@ -84,10 +91,12 @@ def build(files, dest, cache):
         with TemporaryDirectory() as tmp:
             media.prepare(files,Path(tmp))
             media.reuse(files,Path(tmp),dest)
+    assemble_player(files/"HEMOWORKS-Web.zip",dest/"play")
     for en in (False,True):
+        preview = "saves-en.webp" if en else "saves.webp"
+        shutil.copyfile(HERE.parent/"docs"/"visual-remake"/preview, dest/"img"/preview)
         pages.page(dest,info,en)
         pages.gallery(dest,info,en)
-    assemble_player(files/"HEMOWORKS-Web.zip",dest/"play")
     print(f"Generated {sum(f.is_file() for f in dest.rglob('*'))} static files in {dest}")
 
 

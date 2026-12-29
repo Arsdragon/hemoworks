@@ -97,6 +97,19 @@ func _exercise(w) -> void:
 	var start: float = s.time
 	var items: int = s.organs.size()
 	var biomass: float = s.biomass
+	var view := [cam.position, cam.zoom]
+	await _key(KEY_0)
+	_check(not m.overview._active and cam.position.is_equal_approx(view[0]), "pump shortcut never moves camera")
+	if tool._hotkeys.has("0"):
+		_check(tool.selected == str(tool._hotkeys["0"]), "pump still selected by zero")
+	tool.select("vessel")
+	await _key(KEY_END)
+	await _step(20)
+	_check(m.overview._active and cam.zoom.x < view[1].x, "fit ward shortcut")
+	_check(tool.selected == "vessel" and s.paused and s.speed == 3.0, "live overview preserves build mode and tempo")
+	await _click(m.overview.get_global_rect().get_center())
+	await _step(20)
+	_check(view[0].is_equal_approx(cam.position) and view[1].is_equal_approx(cam.zoom), "restore previous view")
 	cam._zoom_at(Vector2(179, 86), 1.12)
 	await _click(m.small.global_position + m.small.project(wound))
 	await _step(5)

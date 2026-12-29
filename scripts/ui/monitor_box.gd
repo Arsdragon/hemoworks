@@ -1,7 +1,7 @@
 class_name MonitorBox
 extends StyleBox
-## Shared chamfered instrument glass. Windows use an illuminated outer line,
-## readouts inherit the colour of their metric, and text surfaces stay opaque.
+## Instruments and dialogs are wrapped in a living rim. Inner screens,
+## graphs and tooltips keep still, opaque surfaces for clear text.
 
 @export var bg_color := Color(0.025, 0.05, 0.075, 0.92)
 @export var border_color := Color(0.36, 0.92, 0.95, 0.32)
@@ -48,7 +48,7 @@ class Breather extends Node:
 
 
 func _get_draw_rect(rect: Rect2) -> Rect2:
-	var g: float = flesh_w + 6.0 if flesh else 4.0
+	var g: float = flesh_w + 15.0 if flesh else (9.0 if top_line > 0 else 4.0)
 	return rect.grow(g)
 
 
@@ -57,9 +57,10 @@ func _draw(ci: RID, rect: Rect2) -> void:
 		return
 	var t: float = 0.0 if UIMotion.reduced() else float(Time.get_ticks_msec()) * 0.001
 	var c: float = minf(cut, minf(rect.size.x, rect.size.y) * 0.3)
-	if flesh:
-		_draw_flesh(ci, rect, c, t)
-	elif halo > 0.0:
+	if flesh or (solid and top_line > 0.0):
+		_draw_membrane(ci, rect, t)
+		return
+	if halo > 0.0:
 		var hp := _octagon(rect.grow(3.0), c + 1.5)
 		RenderingServer.canvas_item_add_polygon(ci, hp, PackedColorArray([Color(border_color, 0.16 * halo)]))
 		var hp2 := _octagon(rect.grow(1.5), c + 0.7)
@@ -75,13 +76,7 @@ func _draw(ci: RID, rect: Rect2) -> void:
 		base = base.lerp(Color(0.027, 0.059, 0.144, base.a), 0.56)
 	var top_c := Color(base.lightened(0.044), base.a)
 	var bot_c := Color(base.darkened(0.22), base.a)
-	if solid and top_line > 0.0:
-		top_c = base.lerp(Color(accent, base.a), 0.215)
-		bot_c = base.lerp(Color(accent, base.a), 0.042)
-	elif flesh:
-		top_c = Color("#0b1a36")
-		bot_c = Color("#070e21")
-	elif not solid and base.a > 0.6 and base.v > 0.42:
+	if not solid and base.a > 0.6 and base.v > 0.42:
 		top_c = Color(base.lightened(0.18), base.a)
 		bot_c = Color(base.darkened(0.37), base.a)
 	var cols := PackedColorArray()
@@ -92,17 +87,6 @@ func _draw(ci: RID, rect: Rect2) -> void:
 
 	if grid > 0.0 and not solid and rect.size.x > grid * 2.0 and rect.size.y > grid * 2.0:
 		_draw_grid(ci, rect, c)
-	if flesh and not solid:
-		# a slow refresh sweep travelling down the screen
-		var period := 7.0
-		var y: float = rect.position.y + fmod(t + float(seed_value % 7), period) / period * (rect.size.y + 80.0) - 40.0
-		var band := Rect2(rect.position.x + 2.0, clampf(y, rect.position.y + c, rect.end.y - c - 1.0), rect.size.x - 4.0, 0.0)
-		band.size.y = minf(40.0, rect.end.y - c - band.position.y)
-		if band.size.y > 2.0:
-			var bp := PackedVector2Array([band.position, Vector2(band.end.x, band.position.y), band.end, Vector2(band.position.x, band.end.y)])
-			var bc := PackedColorArray([Color(accent, 0.0), Color(accent, 0.0), Color(accent, 0.035), Color(accent, 0.035)])
-			RenderingServer.canvas_item_add_polygon(ci, bp, bc)
-
 	if glare and not solid:
 		var gw: float = minf(rect.size.x * 0.42, 360.0)
 		var gh: float = minf(rect.size.y * 0.55, 300.0)
@@ -121,7 +105,7 @@ func _draw(ci: RID, rect: Rect2) -> void:
 	# bezel hairline, with the heartbeat blip in the bottom edge
 	var line := _octagon(rect, c)
 	line.append(line[0])
-	var beat_on: bool = (flesh or heartbeat) and rect.size.x > 220.0 and not flatline
+	var beat_on: bool = heartbeat and rect.size.x > 220.0 and not flatline
 	if beat_on:
 		line = _with_heartbeat(line, rect, c)
 	RenderingServer.canvas_item_add_polyline(ci, line, PackedColorArray([border_color]), border_w, true)
@@ -187,7 +171,7 @@ func _draw_grid(ci: RID, r: Rect2, c: float) -> void:
 
 func _draw_brackets(ci: RID, r: Rect2, c: float) -> void:
 	var L: float = minf(bracket_len, minf(r.size.x, r.size.y) * 0.22)
-	var col := Color(accent, 0.98 if flesh else minf(0.84, accent.a))
+	var col := Color(accent, minf(0.84, accent.a))
 	var x0 := r.position.x
 	var y0 := r.position.y
 	var x1 := r.end.x
@@ -201,7 +185,7 @@ func _draw_brackets(ci: RID, r: Rect2, c: float) -> void:
 	for s in sets:
 		var pts := PackedVector2Array(s)
 		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([Color(col, 0.12 * col.a)]), 5.0, true)
-		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([col]), 2.15 if flesh else 1.45, true)
+		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([col]), 1.45, true)
 
 
 ## Where the heartbeat sits on the bottom edge and its P-QRS-T shape (x offset, y offset).
@@ -236,12 +220,35 @@ func _draw_blip_glow(ci: RID, r: Rect2, t: float) -> void:
 	RenderingServer.canvas_item_add_polyline(ci, beat, PackedColorArray([Color(accent.lightened(0.4), 0.55 + 0.45 * glow)]), 1.6, true)
 
 
-## A quiet edge light leaves space for the illustration inside each window.
-func _draw_flesh(ci: RID, r: Rect2, c: float, t: float) -> void:
-	var rim := _octagon(r.grow(3.0), c + 1.5)
-	rim.append(rim[0])
-	var shade := _octagon(Rect2(r.position + Vector2(0, 9), r.size).grow(6.0), c + 4.0)
-	RenderingServer.canvas_item_add_polygon(ci, shade, PackedColorArray([Color(0.005, 0.009, 0.035, 0.36)]))
-	RenderingServer.canvas_item_add_polyline(ci, rim, PackedColorArray([Color(accent, 0.062)]), 11.0, true)
-	RenderingServer.canvas_item_add_polyline(ci, rim, PackedColorArray([Color(accent, 0.08)]), 5.0, true)
-	RenderingServer.canvas_item_add_polyline(ci, rim, PackedColorArray([Color(accent, 0.20 + 0.055 * sin(t * 2.1))]), 1.1, true)
+## Two layers on large windows. Preserve the ECG and the defeat flatline,
+## leaving the inner field opaque even against a bright map.
+func _draw_membrane(ci: RID, rect: Rect2, t: float) -> void:
+	var size_min := minf(rect.size.x, rect.size.y)
+	var phase := t * 1.55 + float(seed_value) * 1.67 + accent.h * 8.3
+	var width := minf(flesh_w if flesh else 4.1, size_min * 0.095)
+	var radius := minf(38.0 if flesh else 18.0, size_min * 0.35)
+	var wave := minf(size_min * 0.032, 2.45 if flesh else 1.25)
+	var r := rect.grow(4.0 if flesh else -1.6)
+	var rim := LivingRim.outline(r, radius, phase, wave)
+	var loop := LivingRim.close_loop(rim)
+	var tint := flesh_tint.lerp(accent, 0.20) if flesh else accent
+	var glare_alpha := 0.075 + halo * 0.082 + 0.026 * sin(phase)
+	if flesh:
+		var shadow := LivingRim.outline(Rect2(r.position + Vector2(0, 7), r.size).grow(4.0), radius, phase, wave)
+		RenderingServer.canvas_item_add_polygon(ci, shadow, PackedColorArray([Color("#05042699")]))
+	RenderingServer.canvas_item_add_polyline(ci, loop, PackedColorArray([Color(tint, glare_alpha)]), width * 3.25, true)
+	var ink := SOLID_BASE.blend(bg_color)
+	var top := Color("#0c1a36") if flesh else ink.lerp(Color(accent, 1.0), 0.225)
+	var bottom := Color("#080d21") if flesh else ink.lerp(Color(accent, 1.0), 0.052)
+	LivingRim.shade(ci, r, rim, top, bottom)
+	LivingRim.draw(ci, r, rim, tint, phase, width, 0.48 if flesh else 0.16, 5 if flesh else 3)
+	if not flesh:
+		return
+	var inner := LivingRim.outline(rect.grow(-2.0), radius - 7.0, phase + 0.42, wave * 0.62)
+	RenderingServer.canvas_item_add_polyline(ci, LivingRim.close_loop(inner), PackedColorArray([Color(accent, 0.82)]), 1.5, true)
+	if flatline:
+		var line := PackedVector2Array([Vector2(rect.position.x + radius, rect.end.y), Vector2(rect.end.x - radius, rect.end.y)])
+		RenderingServer.canvas_item_add_polyline(ci, line, PackedColorArray([Color(UITheme.BAD, 0.97)]), 2.2, true)
+	elif rect.size.x > 220.0:
+		RenderingServer.canvas_item_add_polyline(ci, _beat_shape(rect), PackedColorArray([Color("#160d27")]), 6.2, true)
+		_draw_blip_glow(ci, rect, t)

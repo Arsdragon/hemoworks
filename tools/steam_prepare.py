@@ -91,7 +91,8 @@ def scripts(dest, values):
 
 def review(dest):
     # Use a narrow allowlist. A wildcard JSON pattern would sync the support secret.
-    slots = ['profile.json','achievements.json','autosave.json','save_manual.json']
+    slots = ['profile.json','achievements.json','autosave.json','save_manual.json',
+             'save_lesson.json','save_return.json']
     slots.extend(f'practice_{key}.json' for key in read('data/practice.json'))
     for row in read('data/rehearsals.json'):
         if not re.fullmatch('[a-z_]+',row['id']):

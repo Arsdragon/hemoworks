@@ -3,7 +3,7 @@ extends CanvasLayer
 
 const TacticalMap = preload("res://scripts/ui/tactical_map.gd")
 const Widgets = preload("res://scripts/ui/hud_widgets.gd")
-const SAVE_PATH := "user://save_manual.json"
+const SAVE_PATH := RunFiles.MANUAL
 const TOAST_HOLD := 5.0
 const TOAST_MAX := 5
 const TOAST_W := 326.0
@@ -47,6 +47,10 @@ var _pulse_box: VBoxContainer
 var _ecg
 var _bpm_slider: HSlider
 var _vitals := {}
+var _vitals_panel: PanelContainer
+var _vitals_grid: GridContainer
+var _target_top := 133.0
+var _banner_zoom := 1.0
 var _wave_label: Label
 var _call_wave_button: Button
 var _pause_button: Button
@@ -128,7 +132,9 @@ var _result_medals: VBoxContainer
 var _result_medal_delay := 0.0
 var _save_button: Button
 var _load_button: Button
-var _load_confirm := false
+var _confirming := false
+var _visible_slot := {}
+var _own_manual := ""
 var _heart_last := -1.0            # heart bar value last frame (detects damage for the ghost)
 var _last_genes := -1
 var _chevron_clock := 0.0
@@ -151,6 +157,9 @@ func setup(s: Sim) -> void:
 	if OS.has_feature("android"):
 		get_tree().quit_on_go_back = false
 	sim = s
+	s.systems["session"] = RunState.new(s)
+	if Game.pending.get("load_path", "") == _manual_path() and FileAccess.file_exists(_manual_path()):
+		_own_manual = FileAccess.get_sha256(_manual_path())
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
 	if sim.mode == "tutorial":
@@ -257,8 +266,8 @@ func _build_countdown_chip() -> void:
 	_countdown_chip.offset_right = 118.0
 	_countdown_chip.offset_top = 160.0
 	_countdown_chip.offset_bottom = 204.0
-	_countdown_chip.add_theme_stylebox_override("panel", UITheme.sbox(
-		Color(UITheme.BG, 0.88), 14, Color(UITheme.AMBER, 0.55), 1, 8))
+	_countdown_chip.add_theme_stylebox_override("panel", UITheme.organic_box(UITheme.AMBER, 8, 16.0, 0.22, 38))
+	_organic_panels.append(_countdown_chip)
 	_root.add_child(_countdown_chip)
 	_countdown_label = _label("", 15, UITheme.AMBER)
 	_countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -284,6 +293,7 @@ func _build_controls() -> void:
 	_controls_button.add_theme_stylebox_override("normal", UITheme.kbox(UITheme.BG_LIGHT, 10, Color(UITheme.ACCENT, 0.42), 1, 4))
 	_controls_button.add_theme_stylebox_override("pressed", UITheme.key_box(Color(0.08, 0.32, 0.31, 1.0), UITheme.ACCENT, 2, 4, 0.0, 6.0))
 	_controls_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	LivingRim.inset(_controls_button, UITheme.ACCENT)
 	_controls_button.pressed.connect(_toggle_controls)
 	_bind_motion(_controls_button, false)
 	_root.add_child(_controls_button)
@@ -453,6 +463,22 @@ func _build_ui() -> void:
 		scope = preload("res://scripts/ui/wave_scope.gd").new()
 		add_child(scope)
 		scope.setup(self, get_parent())
+	if touch != null:
+		get_viewport().size_changed.connect(_fit_touch, CONNECT_DEFERRED)
+		_menu_panel.resized.connect(_fit_pause_dialog, CONNECT_DEFERRED)
+		_goal_panel.visibility_changed.connect(_fit_touch, CONNECT_DEFERRED)
+		_wave_box.resized.connect(_fit_touch, CONNECT_DEFERRED)
+		_fit_touch.call_deferred()
+
+
+func _fit_pause_dialog() -> void:
+	if is_inside_tree() and is_instance_valid(_menu_panel):
+		PhoneLayout.dialog(_menu_panel.get_parent(), _menu_panel)
+
+
+func _fit_touch() -> void:
+	if is_inside_tree() and touch != null and not is_queued_for_deletion():
+		PhoneLayout.fit_hud(self)
 
 
 func _build_vitals() -> void:
@@ -468,8 +494,12 @@ func _build_vitals() -> void:
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_root.add_child(panel)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	_vitals_panel = panel
+	var row := GridContainer.new()
+	_vitals_grid = row
+	row.columns = 6
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(row)
 
@@ -478,6 +508,7 @@ func _build_vitals() -> void:
 	pulse_panel.add_theme_stylebox_override("panel", UITheme.monitor_box(UITheme.PINK, 8))
 	pulse_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.add_child(pulse_panel)
+	_organic_panels.append(pulse_panel)
 	_pulse_box = VBoxContainer.new()
 	_pulse_box.custom_minimum_size.x = 258.0
 	_pulse_box.add_theme_constant_override("separation", 0)
@@ -592,9 +623,10 @@ static func _knob_texture(col: Color) -> Texture2D:
 	return tex
 
 
-func _make_vital(parent: HBoxContainer, id: String, key: String, glyph: String, color: Color, width: float, fmt: String = "%d") -> void:
+func _make_vital(parent: Container, id: String, key: String, glyph: String, color: Color, width: float, fmt: String = "%d") -> void:
 	var panel := PanelContainer.new()
 	var box_style := UITheme.monitor_box(color, 8)
+	_organic_panels.append(panel)
 	panel.add_theme_stylebox_override("panel", box_style)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(panel)
@@ -657,7 +689,8 @@ func _build_goal() -> void:
 	_goal_panel.offset_right = 385.0
 	_goal_panel.offset_top = 126.0
 	_goal_panel.offset_bottom = 159.0
-	_goal_panel.add_theme_stylebox_override("panel", UITheme.sbox(Color(UITheme.BG, 0.86), 10, Color(UITheme.ACCENT, 0.32), 1, 5))
+	_goal_panel.add_theme_stylebox_override("panel", UITheme.organic_box(UITheme.ACCENT, 5, 14.0, 0.0, 23))
+	_organic_panels.append(_goal_panel)
 	_root.add_child(_goal_panel)
 	_goal_label = _label("", 14, UITheme.TEXT)
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -680,6 +713,7 @@ func _build_wave_panel() -> void:
 	panel.add_theme_stylebox_override("panel", UITheme.monitor_box(UITheme.ACCENT, 10))
 	_wave_stack.add_child(panel)
 	_wave_box = panel
+	_organic_panels.append(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 7)
 	panel.add_child(column)
@@ -692,12 +726,14 @@ func _build_wave_panel() -> void:
 	_wave_status.visible = false
 	column.add_child(_wave_status)
 	_call_wave_button = _button("HUD_CALL_NOW", _call_next_wave, false, false)
-	_call_wave_button.custom_minimum_size.y = 30.0
+	_call_wave_button.custom_minimum_size.y = 32.0
+	LivingRim.inset(_call_wave_button, UITheme.ACCENT)
 	column.add_child(_call_wave_button)
 	var speed_row := HBoxContainer.new()
 	speed_row.add_theme_constant_override("separation", 5)
 	column.add_child(speed_row)
 	_pause_button = _button("HUD_PAUSE", _toggle_pause, false, false)
+	LivingRim.inset(_pause_button, UITheme.ACCENT)
 	_pause_button.add_theme_font_size_override("font_size", 14)
 	_pause_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if TouchGestures.enabled():
@@ -709,7 +745,8 @@ func _build_wave_panel() -> void:
 		var button := _button("HUD_SPEED_" + str(speed), Callable(), false, false)
 		button.toggle_mode = true
 		button.button_group = _speed_group
-		button.custom_minimum_size.x = 37.0
+		button.custom_minimum_size.x = 46.0 if TouchGestures.enabled() else 39.0
+		LivingRim.inset(button, UITheme.ACCENT)
 		button.add_theme_font_size_override("font_size", 15)
 		button.pressed.connect(_on_speed_pressed.bind(float(speed)))
 		speed_row.add_child(button)
@@ -806,6 +843,7 @@ func _build_palette() -> void:
 func _make_build_button(id: String, width: float = 70.0) -> Button:
 	var button := _plain_button("", _on_build_button_pressed.bind(id))
 	button.custom_minimum_size = Vector2(width, 71.0)
+	_organic_panels.append(button)
 	var seed_v: int = id.hash() % 97
 	var cell_n := UITheme.organic_box(Color(1.0, 0.62, 0.72), 3, 16.0, 0.0, seed_v)
 	cell_n.body = Color(0.16, 0.05, 0.12, 0.82)
@@ -940,6 +978,7 @@ func _build_inspector() -> void:
 	panel.add_theme_stylebox_override("panel", UITheme.monitor_box(UITheme.ACCENT, 12))
 	_root.add_child(panel)
 	_inspector_panel = panel
+	_organic_panels.append(panel)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1025,6 +1064,8 @@ func _on_tick() -> void:
 func _rebuild_texts() -> void:
 	if _root == null or sim == null:
 		return
+	if touch != null:
+		_fit_touch.call_deferred()
 	for id in _vitals:
 		var entry: Dictionary = _vitals[id]
 		var title: Label = entry["title"]
@@ -1303,6 +1344,8 @@ func _show_wave_banner(n: int) -> void:
 	_fill_wave_banner(n)
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
+	if touch == null:
+		_banner_target_y = maxf(132.0, _goal_panel.get_global_rect().end.y + 10.0) if _goal_panel.visible else 132.0
 	_wave_banner.visible = true
 	_wave_banner.modulate.a = 1.0
 	_banner_age = 0.0
@@ -1310,7 +1353,7 @@ func _show_wave_banner(n: int) -> void:
 	if reduced:
 		_wave_banner.position.y = _banner_target_y
 		return
-	_wave_banner.position.y = _banner_target_y - 46.0
+	_wave_banner.position.y = _banner_target_y + 16.0
 	_banner_tween = create_tween()
 	_banner_tween.tween_property(_wave_banner, "position:y", _banner_target_y, 0.42) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -1368,7 +1411,7 @@ func _fade_out_banner() -> void:
 func _hide_wave_banner() -> void:
 	if _wave_banner != null:
 		_wave_banner.visible = false
-		_wave_banner.scale = Vector2.ONE
+		_wave_banner.scale = Vector2.ONE * _banner_zoom
 		if _banner_warning != null:
 			_banner_warning.modulate.a = 1.0
 
@@ -1601,6 +1644,8 @@ func _fit_inspector() -> void:
 		return
 	var h: float = _inspector_content.get_combined_minimum_size().y + 26.0
 	_inspector_panel.offset_top = _inspector_panel.offset_bottom - clampf(h, 70.0, INSPECTOR_MAX_H)
+	if touch != null:
+		_inspector_panel.pivot_offset = _inspector_panel.size
 
 func _update_inspector() -> void:
 	_fit_inspector.call_deferred()
@@ -2313,6 +2358,7 @@ func _process(delta: float) -> void:
 	Sim.prof["  frame:hud.gd._process"] = int(Sim.prof.get("  frame:hud.gd._process", 0)) + Time.get_ticks_usec() - __t
 
 var _organic_panels: Array = []
+var _membrane_time := 0.0
 
 func _prof_process(delta: float) -> void:
 	var reduced: bool = UIMotion.reduced()
@@ -2321,11 +2367,15 @@ func _prof_process(delta: float) -> void:
 	var toasts_on := true
 	if _toast_box != null and _menu_overlay != null:
 		toasts_on = not is_menu_open() and not _menu_overlay.visible and not _controls_overlay.visible and not _evo_open() and not _support_open()
+		if touch != null and touch.gestures != null and touch.gestures.lens.visible:
+			toasts_on = false
 		_toast_box.visible = toasts_on
 	_ui_clock += delta
-	if not reduced:
+	_membrane_time -= delta
+	if not reduced and _membrane_time <= 0.0:
+		_membrane_time = 1.0 / 20.0
 		for p in _organic_panels:
-			if is_instance_valid(p) and p.visible:
+			if is_instance_valid(p) and p.is_visible_in_tree():
 				p.queue_redraw()
 	_update_feedback(delta)
 	_update_abilities_ui()
@@ -2519,10 +2569,10 @@ func _update_feedback(delta: float) -> void:
 	if _banner_warning.visible and not reduced:
 		_banner_warning.modulate.a = 0.62 + 0.38 * (0.5 + 0.5 * sin(_ui_clock * 7.0))
 		var swell: float = 1.0 + 0.014 * (0.5 + 0.5 * sin(_ui_clock * 6.2))
-		_wave_banner.scale = Vector2(swell, swell)
+		_wave_banner.scale = Vector2(swell, swell) * _banner_zoom
 	else:
 		_banner_warning.modulate.a = 1.0
-		_wave_banner.scale = Vector2.ONE
+		_wave_banner.scale = Vector2.ONE * _banner_zoom
 
 
 # ------------------------------------------------------------------ active abilities
@@ -2597,8 +2647,13 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		if is_instance_valid(touch) and touch.is_open():
 			touch.close_sheet()
-		if sim != null and not sim.ended and _menu_kind == "" and OS.get_cmdline_user_args().is_empty():
-			_open_pause_menu()
+		if is_instance_valid(sim) and not sim.ended and OS.get_cmdline_user_args().is_empty() and is_instance_valid(_menu_content):
+			# The intro and Evolution already pause the simulation and draw
+			# above the HUD. A second menu would be hidden under them.
+			if _menu_kind == "" and get_parent().get_node_or_null("WardIntro") == null and not _evo_open():
+				_open_pause_menu()
+			if not checkpoint():
+				_add_toast(Loc.t("HUD_SAVE_FAILED"), "bad")
 
 
 func _open_pause_menu() -> void:
@@ -2613,7 +2668,7 @@ func _open_pause_menu() -> void:
 	get_tree().paused = true
 	var was_open: bool = _menu_kind != ""
 	_menu_kind = "pause"
-	_load_confirm = false
+	_confirming = false
 	_menu_overlay.visible = true
 	_tooltip_panel.visible = false
 	_tooltip_id = ""
@@ -2625,10 +2680,13 @@ func _open_pause_menu() -> void:
 
 
 func _close_menu() -> void:
+	if _confirming:
+		_show_pause_content()
+		return
 	if _menu_kind == "gameover" or _menu_kind == "":
 		return
 	_menu_kind = ""
-	_load_confirm = false
+	_confirming = false
 	get_tree().paused = false
 	# UIMotion plays panel_close (Resume key or Esc alike)
 	UIMotion.close(_menu_panel, _menu_shade, func() -> void:
@@ -2639,6 +2697,7 @@ func _close_menu() -> void:
 
 
 func _show_pause_content() -> void:
+	_confirming = false
 	var switching: bool = _menu_kind == "settings"
 	_menu_kind = "pause"
 	_clear(_menu_content)
@@ -2656,22 +2715,20 @@ func _show_pause_content() -> void:
 	header.add_child(caption)
 	_menu_content.add_child(_button(Loc.t("HUD_RESUME"), _close_menu, true, false))
 	if sim.mode != "tutorial":
-		# the lesson state is not saved: no Save / Load in the tutorial
-		_save_button = _button(Loc.t("HUD_SAVE"), _save_game, false, false)
+		# The lesson checkpoints itself. Practice has one slot per layout.
+		_save_button = _button(Loc.t("HUD_SAVE"), _ask_save, false, false)
 		_menu_content.add_child(_save_button)
-		var slot: Dictionary = _slot_header()
-		_load_button = _button(_slot_label(slot), _load_game)
-		_load_button.disabled = slot.is_empty()
+		_visible_slot = _slot_header()
+		_load_button = _button(_slot_label(_visible_slot), _load_game)
+		_load_button.disabled = _visible_slot.is_empty()
 		_menu_content.add_child(_load_button)
-		if _load_confirm and not slot.is_empty():
-			_menu_content.add_child(_load_confirm_row(slot))
 	if touch != null:
 		_menu_content.add_child(_button(Loc.t("TOUCH_GUIDE"), touch.open_help))
 	_menu_content.add_child(_button(Loc.t("HUD_SETTINGS"), _show_settings))
 	# no click: the support window plays its own panel_open
 	if not OS.has_feature("offline_preview"):
 		_menu_content.add_child(_button(Loc.t("HUD_SUPPORT"), _open_support, false, false))
-	_menu_content.add_child(_button(Loc.t("HUD_MAIN_MENU"), Game.go_to_menu))
+	_menu_content.add_child(_button(Loc.t("HUD_MAIN_MENU"), _leave.bind(false)))
 	if not OS.has_feature("web"):
 		_menu_content.add_child(_button(Loc.t("HUD_QUIT"), _quit_game))
 	for control in _menu_content.get_children():
@@ -2691,8 +2748,55 @@ func _show_pause_content() -> void:
 		UIMotion.refresh(_menu_content, 0.0)
 
 
+## A return point never owns the wave, manual or laboratory slot.
+func checkpoint() -> bool:
+	if not is_instance_valid(sim) or sim.ended or not OS.get_cmdline_user_args().is_empty():
+		return true
+	if sim.mode == "tutorial":
+		var lesson = get_parent().get_node_or_null("Tutorial")
+		return lesson == null or lesson._save_progress()
+	if PracticeBoards.index(sim) != 0:
+		return true
+	return RunFiles.write(sim, RunFiles.RETURN)
+
+
 func _quit_game() -> void:
-	ArkShutdown.request(get_tree())
+	_leave(true)
+
+
+func _leave(quit: bool) -> void:
+	if not is_instance_valid(sim) or sim.ended or not OS.get_cmdline_user_args().is_empty():
+		_finish_leave(quit)
+		return
+	if PracticeBoards.index(sim) > 0:
+		var slot := _slot_header()
+		if _already_saved(slot):
+			_finish_leave(quit)
+			return
+		var question := Loc.t("RUN_LAB_LEAVE", [PracticeBoards.title(PracticeBoards.index(sim))])
+		if not slot.is_empty() and not _same_run(slot):
+			question = Loc.t("RUN_OVERWRITE", [RunLibrary.title(slot), RunLibrary.date(slot)])
+		_confirm(question, "RUN_SAVE_EXIT", _save_lab_exit.bind(quit, slot), _finish_leave.bind(quit))
+	elif checkpoint():
+		_finish_leave(quit)
+	else:
+		_confirm(Loc.t("RUN_LEAVE_FAILED"), "RUN_RETRY", _leave.bind(quit), _finish_leave.bind(quit))
+
+
+func _save_lab_exit(quit: bool, slot: Dictionary) -> void:
+	if _slot_header() != slot:
+		_slot_changed()
+	elif RunFiles.write(sim, _manual_path(), {}, true):
+		_finish_leave(quit)
+	else:
+		_confirm(Loc.t("RUN_LEAVE_FAILED"), "RUN_RETRY", _save_lab_exit.bind(quit, slot), _finish_leave.bind(quit))
+
+
+func _finish_leave(quit: bool) -> void:
+	if quit:
+		ArkShutdown.request(get_tree())
+	else:
+		Game.go_to_menu()
 
 
 ## The support window (letters to the developer, Supporter chat) opens over the pause menu with
@@ -2798,7 +2902,13 @@ func _toggle_language() -> void:
 ## Save answers inside the pause card (the toast column is hidden behind it): the key says
 ## "Saved" for a moment and the Load key shows the new slot.
 func _save_game() -> void:
-	var ok: bool = sim.save_to_file(_manual_path())
+	if _confirming:
+		_show_pause_content()
+	# A second click while paused must not replace the recovery file
+	# with another copy of the exact same moment.
+	var ok := _already_saved(_slot_header()) or RunFiles.write(sim, _manual_path(), {}, true)
+	if ok:
+		_own_manual = FileAccess.get_sha256(_manual_path())
 	Audio.play_sfx("notify_good" if ok else "notify_bad")
 	if _save_button == null or not is_instance_valid(_save_button) or _menu_kind != "pause":
 		_add_toast(Loc.t("HUD_SAVE_OK") if ok else Loc.t("HUD_SAVE_FAILED"), "good" if ok else "bad")
@@ -2812,14 +2922,12 @@ func _save_game() -> void:
 		if is_instance_valid(b):
 			b.text = Loc.t("HUD_SAVE")
 			b.disabled = false)
-	_slot_cache = {}
 	if _load_button != null and is_instance_valid(_load_button):
-		var slot: Dictionary = _slot_header()
-		_load_button.text = _slot_label(slot)
-		_load_button.disabled = slot.is_empty()
+		_visible_slot = _slot_header()
+		_load_button.text = _slot_label(_visible_slot)
+		_load_button.disabled = _visible_slot.is_empty()
 
 
-var _slot_cache := {}
 var _pace_label: Label
 var _hp_title: Label
 
@@ -2828,120 +2936,105 @@ func _manual_path() -> String:
 	return PracticeBoards.slot(lab) if lab > 0 else SAVE_PATH
 
 
-## What the manual save slot holds: mode, ward, wave and when it was written (cached by file time).
 func _slot_header() -> Dictionary:
-	var path := _manual_path()
-	if not FileAccess.file_exists(path):
-		return {}
-	var mt: int = int(FileAccess.get_modified_time(path))
-	if not _slot_cache.is_empty() and int(_slot_cache.get("mtime", -1)) == mt:
-		return _slot_cache
-	var lab := PracticeBoards.index(sim)
-	var d: Dictionary = PracticeBoards.saved(lab) if lab > 0 else Sim.read_save_file(path)
-	if d.is_empty():
-		return {}
-	var wave: int = 0
-	var systems = d.get("systems", {})
-	if typeof(systems) == TYPE_DICTIONARY:
-		var wv = (systems as Dictionary).get("waves", {})
-		if typeof(wv) == TYPE_DICTIONARY:
-			wave = int((wv as Dictionary).get("wave", 0))
-	_slot_cache = {"mode": str(d.get("mode", "")), "level_id": str(d.get("level_id", "")), "wave": wave, "mtime": mt}
-	return _slot_cache
+	return RunLibrary.inspect(_manual_path(), PracticeBoards.index(sim))
 
 
-func _slot_name(slot: Dictionary) -> String:
-	var lab := PracticeBoards.index(sim)
-	if lab > 0:
-		return PracticeBoards.title(lab)
-	var lid: String = str(slot.get("level_id", ""))
-	if lid != "":
-		var l: Dictionary = Meta.level(lid)
-		if not l.is_empty():
-			return Loc.field(l, "name")
-	match str(slot.get("mode", "")):
-		"endless":
-			return Loc.t("MENU_ENDLESS")
-		"sandbox":
-			return Loc.t("MENU_SANDBOX")
-		"tutorial":
-			return Loc.t("MENU_TUTORIAL")
-	return Loc.t("MENU_CAMPAIGN")
-
-
-## "Load: Common cold · wave 3 · 12:41" (the date too when the save is not from today).
 func _slot_label(slot: Dictionary) -> String:
 	if slot.is_empty():
 		return Loc.t("HUD_LOAD")
-	var bias: int = int(Time.get_time_zone_from_system().get("bias", 0)) * 60
-	var when: Dictionary = Time.get_datetime_dict_from_unix_time(int(slot.get("mtime", 0)) + bias)
-	var today: Dictionary = Time.get_datetime_dict_from_unix_time(int(Time.get_unix_time_from_system()) + bias)
-	var stamp := "%02d:%02d" % [int(when.get("hour", 0)), int(when.get("minute", 0))]
-	if int(when.get("day", 0)) != int(today.get("day", 0)) or int(when.get("month", 0)) != int(today.get("month", 0)):
-		stamp = "%02d.%02d %s" % [int(when.get("day", 0)), int(when.get("month", 0)), stamp]
-	return Loc.t("HUDP_LOAD_SLOT", [_slot_name(slot), int(slot.get("wave", 0)), stamp])
+	var t := RunLibrary.date(slot).right(5)
+	var action := Loc.t("RUN_COPY" if slot.backup else "HUD_LOAD")
+	return "%s  ·  %s  ·  %s" % [action, RunLibrary.title(slot), t]
+
+
+func _same_run(slot: Dictionary) -> bool:
+	# Two games on a fixed campaign map or practice layout have the same
+	# seed, difficulty and level. Only trust the file actually loaded or
+	# written by this world. Imported runs must confirm any replacement.
+	return not _own_manual.is_empty() and not slot.backup and FileAccess.get_sha256(slot.path) == _own_manual
+
+
+func _already_saved(slot: Dictionary) -> bool:
+	if slot.is_empty() or not _same_run(slot):
+		return false
+	var state: Dictionary = sim.to_save()
+	state.saved_msec = int(slot.stamp)
+	return JSON.stringify(state, "", true, true).sha256_text() == _own_manual
+
+
+func _ask_save() -> void:
+	var slot := _slot_header()
+	if not slot.is_empty() and (not _same_run(slot) or slot.backup or sim.time < float(slot.data.get("time", 0))):
+		_confirm(Loc.t("RUN_OVERWRITE", [RunLibrary.title(slot), RunLibrary.date(slot)]),
+			"HUD_SAVE", _save_checked.bind(slot))
+	else:
+		_save_game()
+
+
+func _save_checked(slot: Dictionary) -> void:
+	if _slot_header() == slot:
+		_save_game()
+	else:
+		_slot_changed()
 
 
 func _load_game() -> void:
-	var slot: Dictionary = _slot_header()
-	if slot.is_empty():
+	var slot := _slot_header()
+	if slot.is_empty() or slot != _visible_slot:
+		_slot_changed()
 		return
-	var same: bool = str(slot.get("mode", "")) == sim.mode and str(slot.get("level_id", "")) == sim.level_id
-	if not same and not _load_confirm:
-		# another mode or ward is in the slot: ask first instead of switching games silently
-		_load_confirm = true
-		_show_pause_content()
-		return
-	_do_load()
+	if slot.backup or not _same_run(slot):
+		var message := Loc.t("RUN_RECOVERED") if slot.backup else Loc.t("HUDP_LOAD_CONFIRM", [RunLibrary.title(slot)])
+		_confirm(message, "HUDP_LOAD_YES", _do_load.bind(slot))
+	else:
+		_do_load(slot)
 
 
-func _do_load() -> void:
-	var slot: Dictionary = _slot_header()
-	if slot.is_empty():
-		return
-	_load_confirm = false
-	var lab := PracticeBoards.index(sim)
-	if lab > 0:
-		if not PracticeBoards.resume(lab):
-			_slot_cache = {}
-			_show_pause_content()
-			Audio.play_sfx("error")
-		return
-	Game.start_game(str(slot.get("mode", sim.mode)), 0, SAVE_PATH)
+func _do_load(slot: Dictionary) -> void:
+	if not RunLibrary.resume(slot):
+		_slot_changed()
 
 
-func _cancel_load() -> void:
-	_load_confirm = false
+func _slot_changed() -> void:
 	_show_pause_content()
+	_add_toast(Loc.t("RUN_CHANGED"), "warn")
+	Audio.play_sfx("error")
 
 
-func _load_confirm_row(slot: Dictionary) -> Control:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	var q := _label(Loc.t("HUDP_LOAD_CONFIRM", [_slot_name(slot)]), 13, UITheme.WARN)
-	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	q.custom_minimum_size.x = 380.0
-	box.add_child(q)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
-	var yes := _button(Loc.t("HUDP_LOAD_YES"), _do_load, true)
-	yes.custom_minimum_size.x = 140.0
-	row.add_child(yes)
-	var no := _button(Loc.t("HUDP_LOAD_NO"), _cancel_load)
-	no.custom_minimum_size.x = 140.0
-	row.add_child(no)
-	box.add_child(row)
-	return box
+## Replace the pause actions while asking so a double tap cannot bypass
+## confirmation or overflow the screen. Escape and Back always cancel.
+func _confirm(question: String, yes: String, accept: Callable, discard: Callable = Callable()) -> void:
+	if _menu_kind != "pause":
+		_open_pause_menu()
+	_confirming = true
+	_clear(_menu_content)
+	_save_button = null
+	_load_button = null
+	var message := _centered_title(question, 19, UITheme.WARN)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.custom_minimum_size.x = 392.0
+	_menu_content.add_child(message)
+	_menu_content.add_child(_button(Loc.t(yes), accept, true))
+	if discard.is_valid():
+		_menu_content.add_child(_button(Loc.t("RUN_DISCARD"), discard))
+	var cancel := _button(Loc.t("HUDP_LOAD_NO"), _show_pause_content)
+	_menu_content.add_child(cancel)
+	for control in _menu_content.get_children():
+		if control is Button:
+			control.custom_minimum_size.y = 56.0
+			control.focus_mode = Control.FOCUS_ALL
+	cancel.grab_focus()
 
 
 func _on_game_over(victory: bool) -> void:
+	if OS.get_cmdline_user_args().is_empty() and PracticeBoards.index(sim) == 0:
+		RunFiles.clear_matching(RunFiles.RETURN, sim)
 	_last_victory = victory
 	var was_menu: bool = _menu_kind != ""
 	_pause_signal.hide()
 	_menu_kind = "gameover"
-	_load_confirm = false
+	_confirming = false
 	_menu_overlay.visible = true
 	_goal_panel.visible = false
 	if _countdown_chip != null:

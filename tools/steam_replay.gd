@@ -2,6 +2,9 @@ extends SceneTree
 ## Produce real combat saves for local screenshots. Never unlock wards, edit
 ## health, place free units or share this replay profile with a player.
 const LEVELS := {"airlock":4, "allergy":5, "tumor":4, "thrombosis":5, "ark_heart":8}
+# Side wards for the in-game art gallery. The default trailer workflow
+# still needs only the five levels above.
+const EXTRA := {"lymph_lagoon":4, "chem_works":4, "thin_air":5, "phage_nest":5, "drill_core":5, "autoimmune":5}
 var failed := false
 
 func _initialize() -> void:
@@ -14,7 +17,10 @@ func run() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(folder)
 	var game = root.get_node("Game")
-	for id: String in LEVELS:
+	var requested := LEVELS.duplicate()
+	if "--gallery" in OS.get_cmdline_user_args():
+		requested.merge(EXTRA)
+	for id: String in requested:
 		if not OS.get_environment("WARD").is_empty() and OS.get_environment("WARD") != id:
 			continue
 		game.start_level(id, "normal")
@@ -29,7 +35,7 @@ func run() -> void:
 			await process_frame
 			if w.sim.ended:
 				break
-			if w.waves.wave < LEVELS[id] or w.enemies.count() < 3 or w.sim.time - last < 4.0:
+			if w.waves.wave < requested[id] or w.enemies.count() < 3 or w.sim.time - last < 4.0:
 				continue
 			var nearby := 0
 			for unit in w.enemies.enemies:

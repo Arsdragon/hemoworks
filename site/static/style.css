@@ -145,6 +145,9 @@ h2{font-size:clamp(1.91rem,2.43vw,2.67rem);line-height:1.16;letter-spacing:-.04e
 .answer{padding:0 .8rem 1.4rem 2.66rem}
 code{background:#d2d6fc0f;padding:.03rem .25rem;border-radius:.25rem;color:#e0edff;overflow-wrap:anywhere;font:500 .92em/1.6 ui-monospace,monospace}
 .answer p{font-size:1rem;margin:0 0 .85rem}
+.save-preview{display:block;border:1px solid var(--fine);border-radius:.7rem;overflow:hidden;margin:1.2rem 0;cursor:zoom-in}
+.save-preview:hover{border-color:var(--tint)}
+.save-preview img{display:block;width:100%;height:auto}
 .answer-actions{gap:1.5rem;flex-wrap:wrap}
 .answer-actions a{color:#ff9aad;font-weight:600}
 footer{border-top:1px solid var(--fine)}

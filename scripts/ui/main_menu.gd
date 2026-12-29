@@ -3,7 +3,6 @@ extends Control
 ## and modal dialogs (new game / settings / credits).
 ## CI / smoke-test behaviour: any user args after "--" auto-start a campaign.
 
-const AUTOSAVE_PATH := "user://autosave.json"
 const BG_SHADER := preload("res://shaders/menu_bg.gdshader")
 const BEAT_BPM := 70.0
 const REDUCED_MOTION_SCALE := 0.0
@@ -11,6 +10,7 @@ const REDUCED_MOTION_SCALE := 0.0
 var _bg: ColorRect
 var _bg_mat: ShaderMaterial
 var _main_col: VBoxContainer
+var _logo_inset: MarginContainer
 var _overlay: Control
 var _dim: ColorRect
 var _center: CenterContainer
@@ -19,6 +19,7 @@ var _version_label: Label
 var _tutorial_hint: Label
 var _continue_info: Label
 var _continue_save := {}
+var _lesson_save := {}
 var _first_button: Button
 var _refocus: Button
 var _buttons: Array[Button] = []
@@ -74,6 +75,9 @@ func _ready() -> void:
 		_debug_shot.call_deferred(_menushot, _menupanel)
 	theme = ArkArt.theme()
 	_build_ui()
+	if TouchGestures.enabled():
+		get_viewport().size_changed.connect(_fit_phone, CONNECT_DEFERRED)
+		_fit_phone()
 	Audio.play_music("music_menu")
 	if not Loc.language_changed.is_connected(_rebuild_texts):
 		Loc.language_changed.connect(_rebuild_texts)
@@ -104,9 +108,18 @@ var _art_mat: ShaderMaterial
 var _record: Label
 var _art: TextureRect
 
+func _fit_phone() -> void:
+	if is_inside_tree() and not is_queued_for_deletion():
+		PhoneLayout.fit_menu(self)
+
+
+var _rim_timer := 0.0
+
 func _process(delta: float) -> void:
 	# the menu buttons are living cells: let their membranes breathe
-	if not bool(Game.settings.get("reduced_motion", false)):
+	_rim_timer -= delta
+	if _rim_timer <= 0.0 and not UIMotion.reduced():
+		_rim_timer = 1.0 / 24.0
 		for b in _buttons:
 			if is_instance_valid(b) and b.is_visible_in_tree():
 				b.queue_redraw()
@@ -176,6 +189,7 @@ func _build_ui() -> void:
 		logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var inset := MarginContainer.new()
+		_logo_inset = inset
 		inset.add_theme_constant_override("margin_left", -31)
 		_main_col.add_child(inset)
 		inset.add_child(logo)
@@ -215,22 +229,24 @@ func _build_ui() -> void:
 		_main_col.add_child(_record)
 	_main_col.add_child(_spacer(12))
 
-	# Continue only for a run that can really be resumed (not one that already ended), and it says
-	# what it resumes. It comes first; returning players get New game next, newcomers the tutorial.
-	_continue_save = _resumable_autosave()
+	# Continue is a shortcut for the latest ordinary run. Never hide a
+	# practice board, recovery copy or a lesson behind that shortcut.
+	var library := RunLibrary.scan()
+	_continue_save = library.latest
+	_lesson_save = library.lesson
 	if not _continue_save.is_empty():
 		_main_col.add_theme_constant_override("separation", 6)
-		_add_button("MENU_CONTINUE")
+		_add_file_row("MENU_CONTINUE")
 		_continue_info = _hint_label(UITheme.AMBER)
 		_main_col.add_child(_continue_info)
 	var tutorial_done := bool(Game.settings.get("tutorial_done", false))
 	if tutorial_done:
-		_add_button("MENU_NEW_GAME")
+		_add_new_game_button()
 	_add_button("MENU_TUTORIAL")
 	_tutorial_hint = _hint_label(UITheme.ACCENT)
 	_main_col.add_child(_tutorial_hint)
 	if not tutorial_done:
-		_add_button("MENU_NEW_GAME")
+		_add_new_game_button()
 	_add_button("MENU_CODEX")
 	_add_button("MENU_GENOME")
 	_add_button("MENU_ACHIEVEMENTS")
@@ -282,33 +298,48 @@ func _build_ui() -> void:
 const CELL_TINT := Color(1.0, 0.42, 0.56)        # UITheme.PINK: a resting cell
 const CELL_TINT_HOT := ArkArt.AQUA
 
-func _add_button(key: String) -> void:
+func _add_new_game_button() -> void:
+	if _continue_save.is_empty():
+		_add_file_row("MENU_NEW_GAME")
+	else:
+		_add_button("MENU_NEW_GAME")
+
+
+func _add_file_row(first: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_main_col.add_child(row)
+	_add_button(first, row)
+	_add_button("RUN_SAVES", row)
+
+
+func _add_button(key: String, row: HBoxContainer = null) -> void:
 	var b := Button.new()
 	b.text = Loc.t(key)
-	b.custom_minimum_size = Vector2(356, 50)
+	b.custom_minimum_size = Vector2(198 if row else 356, 50)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.add_theme_font_override("font", ArkArt.font(625))
-	b.add_theme_font_size_override("font_size", 23)
+	b.add_theme_font_size_override("font_size", 19 if row else 23)
 	var seed_v: int = key.hash() % 89
 	# one living cell per key for normal and hover: hover blends its glow and tint (no hard swap);
 	# focus is only an extra teal rim around the same cell
 	var cell := UITheme.organic_box(CELL_TINT, 10, 22.0, 0.0, seed_v) as OrganicBox
 	cell.menu_key = true
-	cell.content_margin_left = 56
+	cell.content_margin_left = 47 if row else 56
 	cell.content_margin_top = 5
 	cell.content_margin_bottom = 5
 	b.add_theme_stylebox_override("normal", cell)
 	b.add_theme_stylebox_override("hover", cell)
 	var pressed := UITheme.organic_box(UITheme.ACCENT, 10, 22.0, 1.0, seed_v) as OrganicBox
 	pressed.menu_key = true
-	pressed.content_margin_left = 56
+	pressed.content_margin_left = 47 if row else 56
 	pressed.content_margin_top = 5
 	pressed.content_margin_bottom = 5
 	b.add_theme_stylebox_override("pressed", pressed)
 	var ring := UITheme.organic_box(UITheme.ACCENT, 10, 22.0, 0.7, seed_v) as OrganicBox
 	ring.outline_only = true
-	ring.content_margin_left = 56
+	ring.content_margin_left = 47 if row else 56
 	ring.content_margin_top = 5
 	ring.content_margin_bottom = 5
 	b.add_theme_stylebox_override("focus", ring)
@@ -333,7 +364,10 @@ func _add_button(key: String) -> void:
 		create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(b, "scale", Vector2.ONE, 0.18) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 	b.pressed.connect(_on_menu_button.bind(key))
-	_main_col.add_child(b)
+	if row:
+		row.add_child(b)
+	else:
+		_main_col.add_child(b)
 	_buttons.append(b)
 	_button_keys.append(key)
 	if _first_button == null:
@@ -374,38 +408,10 @@ func _hint_label(color: Color) -> Label:
 	return l
 
 
-## The autosave, only when it is a run that can still be resumed ({} otherwise): a valid save that
-## was not written after the run ended (a lost or won run must not come back as "Continue").
-func _resumable_autosave() -> Dictionary:
-	var d: Dictionary = Sim.read_save_file(AUTOSAVE_PATH)
-	if d.is_empty() or bool(d.get("ended", false)):
-		return {}
-	if not d.has("organs") or not d.has("w"):
-		return {}
-	return d
-
-
-## What Continue resumes: "Ward name · wave 3 of 6" or "Endless · wave 12".
 func _continue_text() -> String:
 	if _continue_save.is_empty():
 		return ""
-	var wave := 0
-	var sys = _continue_save.get("systems", {})
-	if typeof(sys) == TYPE_DICTIONARY:
-		var wv = (sys as Dictionary).get("waves", {})
-		if typeof(wv) == TYPE_DICTIONARY:
-			wave = int((wv as Dictionary).get("wave", 0))
-	var mode := str(_continue_save.get("mode", "campaign"))
-	var lid := str(_continue_save.get("level_id", ""))
-	if lid != "":
-		var lv: Dictionary = Meta.level(lid)
-		if not lv.is_empty():
-			var total: int = (lv.get("waves", []) as Array).size()
-			if total > 0:
-				return Loc.t("UIP_CONTINUE_WARD", [Loc.field(lv, "name"), maxi(1, wave), total])
-			return Loc.t("UIP_CONTINUE_MODE", [Loc.field(lv, "name"), maxi(1, wave)])
-	var mkey := "MENU_ENDLESS" if mode == "endless" else ("MENU_SANDBOX" if mode == "sandbox" else "MENU_CAMPAIGN")
-	return Loc.t("UIP_CONTINUE_MODE", [Loc.t(mkey), maxi(1, wave)])
+	return RunLibrary.title(_continue_save) + "  ·  " + RunLibrary.progress(_continue_save)
 
 
 ## The key that gets focus: Continue when there is a run to resume, else New game for returning
@@ -507,7 +513,9 @@ func _on_menu_button(key: String) -> void:
 			_refocus = _buttons[i]
 	match key:
 		"MENU_TUTORIAL":
-			Game.start_game("tutorial")
+			_open_tutorial()
+		"RUN_SAVES":
+			_open_shelf()
 		"MENU_CONTINUE":
 			_continue_game()
 		"MENU_NEW_GAME":
@@ -529,14 +537,23 @@ func _on_menu_button(key: String) -> void:
 
 
 func _continue_game() -> void:
-	var mode: String = "campaign"
-	if FileAccess.file_exists(AUTOSAVE_PATH):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(AUTOSAVE_PATH))
-		if typeof(d) == TYPE_DICTIONARY:
-			var m: String = str(d.get("mode", "campaign"))
-			if m == "endless" or m == "sandbox":
-				mode = m
-	Game.start_game(mode, 0, AUTOSAVE_PATH)
+	if not RunLibrary.resume(_continue_save):
+		_open_shelf("", true)
+
+
+func _open_tutorial() -> void:
+	if RunLibrary.inspect(RunFiles.LESSON).is_empty():
+		Game.start_game("tutorial")
+	else:
+		_open_shelf(RunFiles.LESSON)
+
+
+func _open_shelf(prefer: String = "", changed: bool = false) -> void:
+	var shelf := SaveShelf.new()
+	shelf.prefer = prefer
+	shelf.changed = changed
+	shelf.closed.connect(_close_overlay)
+	_open_panel(shelf)
 
 
 func _open_new_game() -> void:
@@ -549,6 +566,7 @@ func _open_new_game() -> void:
 
 func _open_campaign_map() -> void:
 	var p: CampaignMap = CampaignMap.new()
+	p.tutorial_requested.connect(_open_tutorial)
 	p.closed.connect(_close_overlay)
 	_open_panel(p)
 
@@ -662,7 +680,15 @@ func _open_motion(content: Control, gen: int) -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(content) or not content.is_inside_tree() or gen != _overlay_gen:
 		return
+	if TouchGestures.enabled():
+		PhoneLayout.dialog(_center, content)
+		content.resized.connect(_fit_current_dialog, CONNECT_DEFERRED)
 	UIMotion.open(content, _dim)
+
+
+func _fit_current_dialog() -> void:
+	if is_inside_tree() and _panel_open and _center.get_child_count() > 0:
+		PhoneLayout.dialog(_center, _center.get_child(0))
 
 
 ## Closing is logical at once (Esc spam, the debug tours), visual over ~0.14 s.
@@ -715,7 +741,7 @@ func _on_settings_changed() -> void:
 	if _bg_mat != null:
 		_bg_mat.set_shader_parameter("high_contrast", 1.0 if bool(Game.settings.get("high_contrast", false)) else 0.0)
 	if _tutorial_hint != null:
-		_tutorial_hint.visible = not bool(Game.settings.get("tutorial_done", false))
+		_tutorial_hint.visible = not _lesson_save.is_empty() or not bool(Game.settings.get("tutorial_done", false))
 
 
 func _rebuild_texts() -> void:
@@ -729,8 +755,8 @@ func _rebuild_texts() -> void:
 	if _record != null:
 		_record.text = Loc.t("MENU_RECORD", [int(Game.settings.get("best_endless_wave", 0))])
 	if _tutorial_hint != null:
-		_tutorial_hint.text = "  " + Loc.t("MENU_TUTORIAL_HINT")
-		_tutorial_hint.visible = not bool(Game.settings.get("tutorial_done", false))
+		_tutorial_hint.text = "  " + (Loc.t("MENU_TUTORIAL_HINT") if _lesson_save.is_empty() else RunLibrary.progress(_lesson_save))
+		_tutorial_hint.visible = not _lesson_save.is_empty() or not bool(Game.settings.get("tutorial_done", false))
 	if _continue_info != null:
 		_continue_info.text = "  " + _continue_text()
 	for i in _buttons.size():

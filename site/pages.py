@@ -3,7 +3,7 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 base = "https://github.com/Arsdragon/hemoworks"
-rev = "v0.3.1-rc.1"
+rev = "v0.3.1-rc.2"
 sources = base
 guide = base + "/blob/" + rev + "/docs/visual-remake/README.md"
 release = base + "/releases/tag/" + rev
@@ -71,7 +71,10 @@ def page(dest, info, en=False):
  sub=L('Станьте иммунной системой живого корабля.','Become the immune system of a living ship.')
  summary=L('Стройте сеть сосудов и сдерживайте инфекцию.','Build a network of vessels and fight off infections.')
  dl=L('Скачать','Download')
- badge='RC 1'
+ badge='RC 2'
+ payload_mb=round(sum(part.stat().st_size for part in (dest/'play'/'data').glob('*.bin'))/1e6)
+ if payload_mb < 1:
+    raise ValueError('Assemble the browser game before generating download pages')
  online=L('Играть в браузере','Play in browser')
  shalabel=L('Проверить файлы','Verify files')
  langs=L('Язык','Language')
@@ -152,10 +155,10 @@ def page(dest, info, en=False):
 </section>'''
 
  shots=[
+    ('07-wings',L('Два крыла','Twin Wings'),L('У каждого из 11 отсеков свой риф. Чтобы увидеть все раны, нажмите рамку рядом с сердцем на мини-карте или End. Повторное нажатие вернёт прежний ракурс.','Each of the 11 wards has its own reef. Tap the frame next to the heart on the minimap or press End to see every breach. Press again to return.')),
     ('01-airlock',L('Сеть органов','Organ network'),L('Сердце снабжает кровью лёгкие, печень и защитные клетки. От одной ветви может зависеть целое крыло корабля.','Connect the lungs, liver and defensive cells to the heart. An entire wing can depend on a single branch.')),
     ('09-tumor',L('Очаг опухоли','Tumour outbreak'),L('У каждого из 11 отсеков своя угроза. Успейте сдержать рост опухоли, пока она не заняла место для новых органов.','Each of the 11 wards faces a different threat. Contain the tumour before it fills the space you need for organs.')),
     ('08-route',L('Путь к сердцу','Path to the heart'),L('Проложите путь к клетке, которая осталась без питания. Перед постройкой сравните нагрузку на сосуд и артерию.','Plan a route to a starving cell. Compare the pressure on a regular vessel and an artery before building.')),
-    ('12-forecast',L('Прогноз волн','Wave forecast'),L('Узнайте, кто подбирается к сердцу, сколько врагов придёт и когда ждать Споровую Мать.','See which enemies are coming, how many will arrive and when to expect the Spore Mother.')),
     ('11-arrhythmia',L('Аритмия','Arrhythmia'),L('Пульс сбивается, и давление в сети меняется. Проверьте, какие ветви выдержат следующий удар.','An irregular heartbeat changes network pressure. Check which branches will hold through the next beat.'))]
  def shotbutton(i,x):
     k,title,desc=x
@@ -201,7 +204,7 @@ def page(dest, info, en=False):
 </div></div><div class="material-list">
 {extra('artbook',L('Артбук','Art book'),L('Иллюстрации с подписями','Illustrations and captions'),'PDF')}
 {extra('art',L('236 оригиналов','236 original images'),L('PNG и автономная галерея','PNG files and offline gallery'))}
-{extra('studio',L('Мастерская','Studio files'),L('Запросы, материалы и сборка артбука','Art prompts, source material and book tools'))}
+{extra('studio',L('Мастерская','Studio files'),L('11 фонов, ткань, кораллы и сборка артбука','11 backgrounds, tissue, corals and art book tools'))}
 {extra('steam',L('Подготовка к Steam','Steam preparation kit'),L('Снимки, значки и макеты магазина','Screenshots, badges and store artwork'))}
 </div></div></section>'''
  def faq(k,label,answer,act):
@@ -209,12 +212,18 @@ def page(dest, info, en=False):
 <div class="answer">{answer}<div class="answer-actions">{act}</div></div></details>'''
  def faqa(k,txt):return f'<a {attrib(k)}>{svg("save")}{txt}</a>'
  faq1=faq("windows","Windows",L('<p>Скачайте ZIP и распакуйте папку целиком. Откройте <code>HEMOWORKS.exe</code>. Для игры нужна 64-разрядная версия Windows.</p><p>У тестовой сборки нет цифровой подписи. Перед запуском можно проверить архив по SHA-256.</p>', '<p>Download and extract the entire ZIP, then run <code>HEMOWORKS.exe</code>. A 64-bit version of Windows is required.</p><p>This test build is unsigned. You can verify the ZIP using its SHA-256 checksum before running it.</p>'),faqa('windows',dl+' ZIP'))
- faq2=faq("android","Android",L('<p>Нужен Android 7.0 или новее с OpenGL ES 3.0. Скачайте APK и откройте его в приложении «Файлы». Если Android попросит разрешение, предоставьте его только для этого источника и отключите после установки.</p><p>Игра работает в альбомной ориентации без интернета. Один APK подходит для ARM64, ARMv7 и x86-64. При удалении приложения стираются и сохранения.</p>','<p>Requires Android 7.0 or later and OpenGL ES 3.0. Open the downloaded APK in your Files app. If prompted, allow installs from this source only and revoke the permission afterwards.</p><p>Play offline in landscape mode. One APK covers ARM64, ARMv7 and x86-64. Uninstalling the app deletes saved games.</p>'),faqa('android',dl+' APK'))
+ faq2=faq("android","Android",L('<p>Нужен Android 7.0 или новее с OpenGL ES 3.0. Скачайте APK и откройте его в приложении «Файлы». Если Android попросит разрешение, предоставьте его только для этого источника и отключите после установки.</p><p>Можно играть без интернета, вертикально или горизонтально. Включите автоповорот в Android и поворачивайте телефон любой стороной. Для точной постройки задержите палец на поле, чтобы появилась лупа.</p><p>Один APK подходит для ARM64, ARMv7 и x86-64. Устанавливайте обновление поверх игры, чтобы сохранить партии.</p>','<p>Requires Android 7.0 or later and OpenGL ES 3.0. Open the downloaded APK in your Files app. If prompted, allow installs from this source only and revoke the permission afterwards.</p><p>Play offline in portrait or landscape. Turn on Android auto-rotate to use all four orientations. Hold a finger on the field to magnify a tile while building.</p><p>One APK covers ARM64, ARMv7 and x86-64. Install over the previous version to keep saved games.</p>'),faqa('android',dl+' APK'))
  faq3=faq("linux","Linux",L('<p>Выполните <code>uname -m</code> в терминале. Для <code>x86_64</code> скачайте версию x86-64, для <code>aarch64</code> выберите ARM64. Понадобится OpenGL 3.3.</p><p>Распакуйте архив. В папке с игрой запустите <code>./HEMOWORKS.x86_64</code> или <code>./HEMOWORKS.arm64</code>. Если нет прав на запуск, выполните <code>chmod +x</code> с именем нужного файла.</p>','<p>Run <code>uname -m</code> in a terminal. Choose x86-64 for <code>x86_64</code> or ARM64 for <code>aarch64</code>. You need OpenGL 3.3.</p><p>Extract the archive. In the game folder, run <code>./HEMOWORKS.x86_64</code> or <code>./HEMOWORKS.arm64</code>. If execution is denied, run <code>chmod +x</code> followed by the filename.</p>'),faqa("linux","Linux x86-64")+faqa("arm","Linux ARM64"))
- faq4=faq("web",L("В браузере","In your browser"),L('<p>Установка не нужна. Нажмите «Играть в браузере» на устройстве с поддержкой WebGL 2. При первом запуске загрузится около 61 МБ. Сохранения хранятся в этом браузере.</p><p>Для запуска из ZIP распакуйте его. В папке с <code>index.html</code> выполните <code>python3 -m http.server 8080 --bind 127.0.0.1</code> и откройте <code>http://127.0.0.1:8080/</code>.</p>', '<p>No installation is needed. Select “Play in browser” on a device with WebGL 2. The first launch downloads around 61 MB. Saved games stay in the current browser.</p><p>For local play, extract the ZIP. In the folder containing <code>index.html</code> run <code>python3 -m http.server 8080 --bind 127.0.0.1</code> and open <code>http://127.0.0.1:8080/</code>.</p>'),f'<a href="{play}">{svg("play")} {online}</a>'+faqa('web','Web ZIP'))
+ faq4=faq("web",L("В браузере","In your browser"),L('<p>Установка не нужна. Нажмите «Играть в браузере» на устройстве с поддержкой WebGL 2. При первом запуске загрузится около '+str(payload_mb)+' МБ. Сохранения хранятся в этом браузере.</p><p>Для запуска из ZIP распакуйте его. В папке с <code>index.html</code> выполните <code>python3 -m http.server 8080 --bind 127.0.0.1</code> и откройте <code>http://127.0.0.1:8080/</code>.</p>', '<p>No installation is needed. Select “Play in browser” on a device with WebGL 2. The first launch downloads around '+str(payload_mb)+' MB. Saved games stay in the current browser.</p><p>For local play, extract the ZIP. In the folder containing <code>index.html</code> run <code>python3 -m http.server 8080 --bind 127.0.0.1</code> and open <code>http://127.0.0.1:8080/</code>.</p>'),f'<a href="{play}">{svg("play")} {online}</a>'+faqa('web','Web ZIP'))
+ preview=media+L('saves.webp','saves-en.webp')
+ save_picture=f'''<a class="save-preview" href="{preview}" target="_blank" rel="noopener"><img src="{preview}" width="1600" height="900" loading="lazy" decoding="async" alt="{L('Увеличить снимок меню «Сохранения» с картой «Два крыла»','Enlarge the Saved games screen showing Twin Wings')}"></a>'''
+ transfer=faq("save",L("Перенос сохранений","Move a saved game"),
+    L('<p>На первом устройстве откройте <b>Сохранения</b>, выберите партию и нажмите <b>Скачать копию</b>. Перенесите файл JSON на второе устройство. В браузере сделайте копию перед очисткой данных сайта.</p><p>Откройте <b>Сохранения → Открыть файл</b>, сверьте карту и нажмите <b>Играть</b>. Чтобы оставить партию на устройстве, сохраните её в меню паузы. Обучение запоминает новые шаги автоматически.</p><p>Копия содержит одну партию. Профиль, награды и настройки остаются на первом устройстве. Для отсека кампании нужен доступ к нему на втором устройстве.</p>',
+      '<p>On your first device, go to <b>Saved games</b>, select a run and choose <b>Export a copy</b>. Move the JSON file to your other device. In a browser, make a copy before clearing site data.</p><p>Choose <b>Saved games → Open file</b>, review the map and press <b>Play</b>. Save from the pause menu to keep the run on this device. The tutorial saves new steps automatically.</p><p>The file contains one run. Your profile, achievements and settings stay on the original device. Campaign wards must already be unlocked on the new device.</p>')+save_picture,
+    f'<a href="{play}">{svg("play")} {online}</a>')
  install=f'''<section class="wrap install" id="install" aria-labelledby="install-title"><div><h2 id="install-title">{L("Установка","Installation")}</h2>
-<p>{L("Выберите своё устройство.","Choose your device.")}</p></div>
-<div class="faqs">{faq1}{faq2}{faq3}{faq4}</div></section>'''
+<p>{L("Выберите устройство или узнайте, как перенести партию.","Choose your device or learn how to move a saved game.")}</p></div>
+<div class="faqs">{faq1}{faq2}{faq3}{faq4}{transfer}</div></section>'''
  footer=f'''</main><footer><div class="wrap endline"><a class="brand" href="#top">{wordmark}</a><span class="by">© Arsdrako</span>
 <div class="footlinks">{go(sources,svg('github')+'GitHub')}{go(base+'/blob/'+rev+'/CREDITS.md',L('Авторы','Credits'))}{go(base+'/blob/'+rev+'/docs/steam/privacy_policy.md',L('Данные игрока','Privacy'))}<a href="{root}play/licenses/Godot.txt">Godot</a>
 </div></div></footer>'''

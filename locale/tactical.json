@@ -11,6 +11,14 @@
 		"ru": "Открыть карту отсека  ·  T",
 		"en": "Open ward map  ·  T"
 	},
+	"SCAN_OVERVIEW": {
+		"ru": "Показать весь отсек",
+		"en": "Fit the entire ward"
+	},
+	"SCAN_RESTORE_VIEW": {
+		"ru": "Вернуть прежний ракурс",
+		"en": "Restore previous view"
+	},
 	"SCAN_HIDE": {
 		"ru": "Свернуть мини-карту",
 		"en": "Collapse minimap"
@@ -216,8 +224,8 @@
 		"en": "Point to a tile"
 	},
 	"SCAN_KEYS": {
-		"ru": "T   Карта отсека      ·      H   К сердцу      ·      G   Подключить орган      ·      F2   Волны",
-		"en": "T   Ward map      ·      H   To heart      ·      G   Plan a connection      ·      F2   Waves"
+		"ru": "T   Карта отсека      ·      H   К сердцу      ·      End   Общий план      ·      G   Подключить орган      ·      F2   Волны",
+		"en": "T   Ward map      ·      H   To heart      ·      End   Overview      ·      G   Plan a connection      ·      F2   Waves"
 	},
 	"SCAN_READY": {
 		"ru": "Сеть работает без нагрузки.",

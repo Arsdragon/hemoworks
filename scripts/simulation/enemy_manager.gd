@@ -12,6 +12,8 @@ extends Node2D
 
 ## A boss (Spore Mother) has just emerged; the world shakes the camera.
 signal boss_spawned(e)
+signal roster_restored
+var loaded_roster := false
 
 const SPRITE_DIR := "res://assets/sprites/enemies/"
 const ATTACK_RING := 12.0
@@ -452,10 +454,23 @@ func to_save():
 			"hp": e.hp,
 			"max": e.max_hp,
 			"attack_in": e.atk_t,
+			"heading": [e.heading.x, e.heading.y],
+			"prev": [e.prev_pos.x, e.prev_pos.y],
+			"repath": e.repath_t, "blocked": e.blocked,
+			"target": sim.grid.idx(e.path_target) if sim.grid.in_bounds(e.path_target) else -1,
+			"path": e.path.map(func(c: Vector2i) -> int: return sim.grid.idx(c)),
 		}
 		if out.is_empty():
 			# JSON numbers cannot safely represent a full 64-bit RNG state.
 			rec["rng"] = str(_rng.state)
+			# Equal-cost paths are shared within a group. Keep that choice
+			# and the next rebuild time even when the first walker has died.
+			if _astar != null and not sim.grid.occupancy_dirty:
+				var hops := []
+				for c: Vector2i in _next_hop:
+					hops.append([sim.grid.idx(c), sim.grid.idx(_next_hop[c])])
+				rec["routes"] = {"hops": hops, "goal": sim.grid.idx(_hop_target) if sim.grid.in_bounds(_hop_target) else -1,
+					"rebuild": _rebuild_cd}
 		if e.parent_sac != null and slots.has(e.parent_sac):
 			rec["parent"] = slots[e.parent_sac]
 		if e.elite != "":
@@ -474,17 +489,22 @@ func to_save():
 
 
 func from_save(d) -> void:
+	loaded_roster = false
 	enemies = []
 	_astar = null
 	_astar_free = null
 	_comp = PackedInt32Array()
 	_rebuild_cd = 0.0
+	_next_hop.clear()
+	_hop_target = Vector2i(-1, -1)
 	if typeof(d) != TYPE_ARRAY:
 		return
 	var arr: Array = d
 	_loading = true
 	_from_save_items(arr)
 	_loading = false
+	loaded_roster = true
+	roster_restored.emit()
 	queue_redraw()
 
 
@@ -505,6 +525,7 @@ func _from_save_items(arr: Array) -> void:
 			parents[slot] = parent_slot
 		_make_elite(e, str(rec.get("elite", "")))
 		e.atk_t = maxf(0.0, float(rec.get("attack_in", e.atk_t)))
+		_restore_walk(e, rec)
 		var slow = rec.get("slow")
 		if slow is Array and slow.size() == 2:
 			apply_slow(e, clampf(float(slow[1]), 0.0, 1.0), maxf(0.0, float(slow[0])))
@@ -527,10 +548,68 @@ func _from_save_items(arr: Array) -> void:
 			child.parent_sac = parent
 			parent.live_kids += 1
 	if not arr.is_empty() and arr[0] is Dictionary:
+		_restore_routes(arr[0].get("routes"))
 		var state := str(arr[0].get("rng", ""))
 		if state.is_valid_int():
 			_rng.state = int(state)
 	queue_redraw()
+
+
+func _cell_id(v: Variant) -> bool:
+	return RunFiles.number(v) and v >= 0 and v < sim.grid.w * sim.grid.h and v == int(v)
+
+
+func _restore_walk(e: Enemy, rec: Dictionary) -> void:
+	if not RunFiles.vector(rec.get("heading"), 2) or not RunFiles.number(rec.get("repath")):
+		return
+	var dir := Vector2(rec.heading[0], rec.heading[1])
+	if dir.length_squared() > 1.001:
+		return
+	e.heading = dir
+	if dir != Vector2.ZERO:
+		e.angle = dir.angle()
+		e.vis_angle = e.angle
+	if RunFiles.vector(rec.get("prev"), 2):
+		var prev := Vector2(rec.prev[0], rec.prev[1])
+		if prev.distance_to(e.pos) < SNAP_DIST:
+			e.prev_pos = prev
+	if not _cell_id(rec.get("target")) or not rec.get("path") is Array:
+		return
+	var g: Grid = sim.grid
+	if rec.path.size() > g.w * g.h:
+		return
+	var path := []
+	for i in rec.path:
+		if not _cell_id(i):
+			return
+		path.append(g.cell_of(int(i)))
+	e.path = path
+	e.path_target = g.cell_of(int(rec.target))
+	e.repath_t = clampf(rec.repath, 0.0, _t("repath_interval", 0.5) * 1.15)
+	e.blocked = rec.get("blocked") is bool and rec.blocked
+
+
+func _restore_routes(routes: Variant) -> void:
+	if not routes is Dictionary or not routes.get("hops") is Array or not RunFiles.number(routes.get("rebuild")):
+		return
+	var g: Grid = sim.grid
+	if routes.hops.size() > g.w * g.h:
+		return
+	var links := {}
+	for pair in routes.hops:
+		if not RunFiles.vector(pair, 2) or not _cell_id(pair[0]) or not _cell_id(pair[1]):
+			return
+		var cell := g.cell_of(int(pair[0]))
+		var to := g.cell_of(int(pair[1]))
+		if cell == to or cell.distance_squared_to(to) > 2:
+			return
+		links[cell] = to
+	_rebuild_astar()
+	g.occupancy_dirty = false
+	_rebuild_cd = clampf(routes.rebuild, 0.0, _t("rebuild_interval", 0.5))
+	if _cell_id(routes.get("goal")):
+		_hop_target = g.cell_of(int(routes.goal))
+		_next_hop = links
 
 
 # ------------------------------------------------------------------ simulation

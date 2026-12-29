@@ -29,6 +29,11 @@ var _infect_t := {}                 # organ id -> last dive time (throttle)
 
 func setup(s: Sim) -> void:
 	sim = s
+	var view := get_parent().get_node_or_null("MapView") as MapView
+	if view != null:
+		var stage := preload("res://scripts/view/reef_stage.gd").new()
+		add_child(stage)
+		stage.setup(view, s)
 	_font = UITheme.font(700)
 	var gr := Gradient.new()
 	gr.set_color(0, Color(1, 1, 1, 1))

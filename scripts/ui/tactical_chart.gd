@@ -43,8 +43,9 @@ func setup(source: TacticalScan, cam: Camera2D, small: bool) -> void:
 	_shader.set_shader_parameter("cells", scan.texture)
 	_shader.set_shader_parameter("grid_size", scan.extent / Grid.CELL)
 	_shader.set_shader_parameter("mini", mini)
-	var biome := MapView.biome_for(scan.sim)
-	_shader.set_shader_parameter("tissue", MapView.BIOMES[biome][1])
+	var palette: Array = preload("res://scripts/view/reef_palette.gd").swatches(scan.sim)
+	_shader.set_shader_parameter("tissue", Color(palette[1]))
+	_shader.set_shader_parameter("rim_hue", Color(palette[3]))
 	_tissue = ColorRect.new()
 	_tissue.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tissue.material = _shader

@@ -1,7 +1,7 @@
 import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {strict as assert} from "node:assert";
-import {gunzipSync} from 'node:zlib';
+import {gunzipSync,gzipSync} from 'node:zlib';
 import {createReadStream} from "node:fs";
 import {createRequire} from "node:module";
 import {join} from 'node:path';
@@ -24,6 +24,57 @@ await Promise.all(Object.entries(table).map(async ([file,{size,mime,parts}])=>{
   if(file==='index.wasm')assert(WebAssembly.validate(body));
   console.log(file,mime,size,hash(expected).slice(0,20),'OK');
 }));
+
+// A recoverable error in part two must never trigger another request for
+// part one. Use the actual browser reader with a tiny local gzip stream.
+const sample = Buffer.from("Two Wings: restored vessel network".repeat(90));
+const gzip = gzipSync(sample);
+const slices = [gzip.subarray(0,22),gzip.subarray(22)];
+const parts = slices.map((b,i)=>'pck-'+i+'-'+hash(b).slice(0,16)+'.bin');
+const testTable = {'index.pck':{parts,lengths:slices.map(b=>b.length),size:sample.length,mime:'application/octet-stream'}};
+const makeLoader = stub=>Function('fetch','filesByName','location','return '+fn)(stub,testTable,{href:'https://example.org/play/'});
+const count = [0,0];
+const retry = makeLoader(async (name,options)=>{
+  const i=parts.indexOf(name.slice(5));
+  count[i]++;
+  if (i===1 && count[i]===1) return new Response(slices[i].subarray(0,3));
+  if (i===1 && count[i]===2) return new Response(null,{status:503});
+  if (i===1) assert.equal(options.cache,'reload');
+  return new Response(slices[i]);
+});
+assert.deepEqual(Buffer.from(await (await retry('index.pck?v=2')).arrayBuffer()),sample);
+assert.deepEqual(count,[1,3]);
+let missing=0;
+const absent = makeLoader(async ()=>{missing++;return new Response(null,{status:404});});
+await assert.rejects((await absent('index.pck')).arrayBuffer(),/HTTP 404/);
+assert.equal(missing,1);
+const aborts=[];
+const broken = makeLoader(async (name,{signal})=>{
+  aborts.push(signal);
+  return new Response(new ReadableStream({start(out){out.error(new Error('interrupted'));}}));
+});
+await assert.rejects((await broken('index.pck')).arrayBuffer(),/interrupted/);
+assert.equal(aborts.length,3);
+assert(aborts.every(signal=>signal.aborted));
+if(globalThis.crypto?.subtle){
+  const corrupt = makeLoader(async name=>new Response(new Uint8Array(slices[parts.indexOf(name.slice(5))].length)));
+  await assert.rejects((await corrupt('index.pck')).arrayBuffer(),/Damaged game part/);
+}
+// The 4.7.2 progress wrapper originally lost stream reader failures. Make
+// sure a final error reaches the caller instead of leaving a hanging startup.
+const engine = await text('index.js');
+const preloader = engine.slice(engine.indexOf('const Preloader ='),engine.indexOf('const EngineConfig ='));
+const Loader=Function('window',preloader+';return Preloader;')({fetchHemoworksAsset:absent});
+const preload=new Loader();
+let timer;
+try{
+  await assert.rejects(Promise.race([
+    preload.loadPromise('index.pck',sample.length,false),
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('hung loader')),3000);})
+  ]),/HTTP 404/);
+  assert.equal(missing,2);
+}finally{clearTimeout(timer);}
+console.log('Stream retries, HTTP failures, corrupt parts and startup rejection OK');
 
 // Use exactly the streaming implementation offered by the website. Compare
 // each locally read download to the independently computed release digest.

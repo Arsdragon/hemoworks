@@ -52,7 +52,7 @@ func run() -> void:
 	root.get_node("Loc").set_language(lang)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	root.warp_mouse(Vector2(1340,162))
-	if await play("airlock-02",Vector2(1032,902),1.47):
+	if await play("airlock-02",Vector2(1115,887),1.28):
 		await capture("01-airlock",24)
 		var w = current_scene
 		w.hud.tactical.open()
@@ -63,7 +63,7 @@ func run() -> void:
 		w.camera.focus_world(Vector2(881,960))
 		w.sim.use_ability("fever")
 		await capture("03-ambush",12)
-	if await play("allergy-01", Vector2(1110,882),1.15):
+	if await play("allergy-01", Vector2(1190,885),0.52):
 		await capture("04-allergy",21)
 		var w = current_scene
 		w.hud.scope.open()
@@ -77,8 +77,8 @@ func run() -> void:
 		await scene_changed
 		await wait_frames(12)
 		var w = current_scene
-		w.camera.zoom = Vector2.ONE * 1.62
-		w.camera.focus_world(w.sim.heart.center())
+		w.camera.zoom = Vector2.ONE * 0.41
+		w.camera.focus_world(Vector2(1224, 850))
 		await capture("07-wings",10)
 		var map = w.hud.tactical
 		map.lens = map.FLOW
@@ -93,7 +93,7 @@ func run() -> void:
 		if await play("thrombosis-02", Vector2(1013,865),1.38):
 			current_scene.sim.use_ability("antibiotic")
 			await capture("10-clot",14)
-		if await play("ark_heart-03", Vector2(1168,875),1.14):
+		if await play("ark_heart-03", Vector2(1168,875),0.56):
 			await capture("11-arrhythmia",15)
 			var w = current_scene
 			w.hud.scope.open()

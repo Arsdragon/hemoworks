@@ -582,7 +582,7 @@ func to_save() -> Dictionary:
 	var cl: Array = []
 	for c in clouds:
 		cl.append([c["c"].x, c["c"].y, c["v"].x, c["v"].y, c["r"]])
-	return {"t": _t, "rng": str(_rng.state), "event_t": _event_t, "stutter": _stutter, "soot": sp, "mucus": mp,
+	return {"t": _t, "slow_t": _slow_t, "sugar_t": _sugar_t, "notified": _notified.duplicate(), "rng": str(_rng.state), "event_t": _event_t, "stutter": _stutter, "soot": sp, "mucus": mp,
 		"plaque": plaque.keys().map(func(k): return [int(k), int(plaque[k])]),
 		"clouds": cl, "clots": clots.keys().map(func(k): return [int(k), float(clots[k])]),
 		"rogue": [rogue_id, rogue_t]}
@@ -595,6 +595,13 @@ func from_save(d) -> void:
 	if state.is_valid_int():
 		_rng.state = int(state)
 	_t = float(d.get("t", 0.0))
+	_slow_t = clampf(float(d.get("slow_t", 0.0)), 0.0, 1.0)
+	if RunFiles.number(d.get("sugar_t")):
+		_sugar_t = clampf(d.sugar_t, 0.0, 2.0)
+	if d.get("notified") is Dictionary:
+		for key in d.notified:
+			if RunFiles.number(d.notified[key]):
+				_notified[key] = d.notified[key]
 	_event_t = float(d.get("event_t", _event_t))
 	_stutter = float(d.get("stutter", 0.0))
 	if d.has("soot"):

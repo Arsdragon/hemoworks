@@ -72,8 +72,8 @@
 		"en": "Exit tutorial"
 	},
 	"TL_EXIT_CONFIRM": {
-		"ru": "Выйти из обучения? Прогресс урока не сохранится.",
-		"en": "Leave the tutorial? Lesson progress will be lost."
+		"ru": "Выйти из обучения? Продолжить урок можно из главного меню.",
+		"en": "Leave the tutorial? You can resume the lesson from the main menu."
 	},
 	"TL_YES": {
 		"ru": "Да, выйти",

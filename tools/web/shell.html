@@ -47,7 +47,8 @@
   <script>
     (function () {
       'use strict';
-      const ru = navigator.language.toLowerCase().startsWith('ru');
+      const preferred = new URLSearchParams(location.search).get('lang');
+      const ru = ['ru', 'en'].includes(preferred) ? preferred === 'ru' : navigator.language.toLowerCase().startsWith('ru');
       const lang = (r, e) => ru ? r : e;
       document.documentElement.lang = lang('ru', 'en');
       const node = id => document.getElementById(id);

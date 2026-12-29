@@ -19,6 +19,9 @@ var drill: Button
 var resume: Button
 var back: Button
 var _panel: Panel
+var _right_col: Control
+var _divider: ColorRect
+var _difficulty_tag: Label
 var _readout: Label
 var _view := 0
 var _tabs: Array[Button] = []
@@ -47,6 +50,10 @@ func setup(level: Dictionary, difficulty: String) -> void:
 	scan = TacticalScan.new(model)
 	scan.refresh(true)
 	_build(waves)
+	MonitorBox.animate(_panel)
+	if TouchGestures.enabled():
+		get_viewport().size_changed.connect(_fit_plan, CONNECT_DEFERRED)
+		_fit_plan()
 	_choose(0)
 	Audio.play_sfx("panel_open")
 
@@ -55,7 +62,8 @@ func _exit_tree() -> void:
 		model.free()
 
 func _add(node: Control, rect: Rect2) -> void:
-	_panel.add_child(node)
+	var parent: Control = _right_col if _right_col != null else _panel
+	parent.add_child(node)
 	node.position = rect.position
 	node.size = rect.size
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,7 +116,8 @@ func _build(waves) -> void:
 		var b := _key(TABS[i], Rect2(558 + i * 185, 26, 175, 59), _choose.bind(i), [ROSE, GOLD, SEA][i])
 		_tabs.append(b)
 	back = _key("DRILL_PLAN", Rect2(1272, 26, 199, 59), _close, MIST)
-	_label(Loc.t("MENU_DIFF_" + _difficulty.to_upper()), Rect2(1119, 26, 144, 59), 17, MIST).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_difficulty_tag = _label(Loc.t("MENU_DIFF_" + _difficulty.to_upper()), Rect2(1119, 26, 144, 59), 17, MIST)
+	_difficulty_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	field = TacticalChart.new()
 	_add(field, Rect2(29, 98, 924, 653))
 	field.setup(scan, null, false)
@@ -117,8 +126,12 @@ func _build(waves) -> void:
 	_add(sample, Rect2(35, 109, 911, 629))
 	_readout = _label("", Rect2(42, 751, 909, 54), 18, MIST)
 	var ridge := ColorRect.new()
+	_divider = ridge
 	ridge.color = Color(SEA, 0.20)
 	_add(ridge, Rect2(961, 109, 1, 676))
+	_right_col = Control.new()
+	_right_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(_right_col)
 	_label(Loc.t("DRILL_STORY"), Rect2(991, 101, 471, 38), 24, SEA, 700)
 	_label(Loc.field(_level, "desc"), Rect2(991, 142, 471, 154), 19, ICE, 500).vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_label(Loc.t("DRILL_TERRAIN", [model.grid.w, model.grid.h, model.grid.breaches.size(), scan.deposits.size()]),
@@ -148,6 +161,22 @@ func _build(waves) -> void:
 		resume = _key("DRILL_AGAIN", Rect2(1234, 727, 233, 65), _start.bind(true))
 		ArkArt.primary(resume, 21)
 		resume.tooltip_text = Loc.t("DRILL_LOADED", [int(saved.stats.get("max_wave", 0))])
+
+func _fit_plan() -> void:
+	var tall := PhoneLayout.portrait(get_viewport().get_visible_rect().size)
+	PhoneLayout.sheet(_panel, Vector2(982, 1962) if tall else Vector2(1506, 828), tall)
+	for i in _tabs.size():
+		_tabs[i].position = Vector2(29 + i * 313, 96) if tall else Vector2(558 + i * 185, 26)
+		_tabs[i].size.x = 297 if tall else 175
+	back.position.x = 753 if tall else 1272
+	_difficulty_tag.position.x = 600 if tall else 1119
+	_divider.visible = not tall
+	field.position.y = 175 if tall else 98
+	sample.position.y = 186 if tall else 109
+	_readout.position.y = 828 if tall else 751
+	_right_col.pivot_offset = Vector2(1230, 101)
+	_right_col.position = Vector2(491 - 1230, 900 - 101) if tall else Vector2.ZERO
+	_right_col.scale = Vector2.ONE * (1.46 if tall else 1.0)
 
 func _probe(event: InputEvent) -> void:
 	if not event is InputEventMouseMotion and not (event is InputEventMouseButton and event.pressed):

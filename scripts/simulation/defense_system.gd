@@ -17,7 +17,7 @@ const RETRY_DELAY := 0.25        # pause after a failed glucose payment
 const WARN_COOLDOWN := 30.0
 const SCAN_INTERVAL := 0.2
 
-## {"pos", "vel", "target", "life", "dmg", "spd"}. Not saved: projectiles are ephemeral.
+## Live projectiles. Only their numeric data and save-local target indices go to disk.
 var _shots: Array = []
 ## organ id -> enemy. Kept here (not in organ.data) so save files stay JSON-safe.
 var _targets := {}
@@ -50,13 +50,89 @@ func _on_heart_beat() -> void:
 		_hurt(e, dmg, "heart_pulse", h.center())
 	_ring(h.center(), Color(1.0, 0.62, 0.72, 0.8), r, 0.5)
 
-func to_save():
-	return {}
+func to_save() -> Dictionary:
+	var slots := {}
+	var controller = sim.systems.get("enemies")
+	if controller != null:
+		# Match EnemyManager.to_save() exactly, including dead entries not
+		# yet pruned from the live list. No object references cross a save.
+		for e in controller.enemies:
+			if e.alive:
+				slots[e] = slots.size()
+	var cooldowns := {}
+	for o in sim.organs:
+		if o.cooldown > 0.0:
+			cooldowns[str(o.id)] = o.cooldown
+	var locks := {}
+	for id in _targets:
+		if slots.has(_targets[id]) and sim.organ_by_id.has(id):
+			locks[str(id)] = slots[_targets[id]]
+	var flying: Array = []
+	for p in _shots:
+		var pos: Vector2 = p.pos
+		var vel: Vector2 = p.vel
+		flying.append({"x": pos.x, "y": pos.y, "vx": vel.x, "vy": vel.y,
+			"enemy": slots.get(p.target, -1), "life": p.life, "dmg": p.dmg, "spd": p.spd})
+	return {"cooldowns": cooldowns, "locks": locks, "shots": flying,
+		"warn": _warn_t, "aura": _aura_t, "prune": _prune_t}
 
-func from_save(_d) -> void:
+
+func from_save(d) -> void:
 	_shots.clear()
 	_targets.clear()
+	_beams.clear()
 	_warn_t = 0.0
+	_aura_t = 0.0
+	_prune_t = 0.0
+	if not d is Dictionary:
+		return
+	if RunFiles.number(d.get("warn")):
+		_warn_t = clampf(d.warn, 0.0, WARN_COOLDOWN)
+	if RunFiles.number(d.get("aura")):
+		_aura_t = maxf(0.0, d.aura)
+	if RunFiles.number(d.get("prune")):
+		_prune_t = maxf(0.0, d.prune)
+	if d.get("cooldowns") is Dictionary:
+		for o in sim.organs:
+			var cd = d.cooldowns.get(str(o.id))
+			if RunFiles.number(cd):
+				o.cooldown = maxf(0.0, cd)
+	# System order depends on the JSON writer. Link before sim_started
+	# regardless of whether defense or enemies was deserialized first.
+	var em = sim.systems.get("enemies")
+	if em != null and (d.has("locks") or d.has("shots")):
+		if em.loaded_roster:
+			_link_shots(d)
+		else:
+			em.roster_restored.connect(_link_shots.bind(d), CONNECT_ONE_SHOT)
+
+
+func _link_shots(d: Dictionary) -> void:
+	var controller = sim.systems.get("enemies")
+	if controller == null:
+		return
+	var enemies: Array = controller.enemies
+	if d.get("locks") is Dictionary:
+		for o in sim.organs:
+			var idx = d.locks.get(str(o.id))
+			if RunFiles.number(idx) and idx >= 0 and idx < enemies.size():
+				_targets[o.id] = enemies[int(idx)]
+	if not d.get("shots") is Array:
+		return
+	for p in d.shots:
+		if not p is Dictionary:
+			continue
+		var ok := true
+		for k in ["x", "y", "vx", "vy", "life", "enemy", "dmg", "spd"]:
+			if not RunFiles.number(p.get(k)):
+				ok = false
+				break
+		if not ok or p.life <= 0.0 or p.life > SHOT_LIFE or p.spd <= 0.0 or p.dmg < 0:
+			continue
+		var i := int(p.enemy)
+		_shots.append({"pos": Vector2(p.x, p.y), "vel": Vector2(p.vx, p.vy),
+			"target": enemies[i] if i >= 0 and i < enemies.size() else null,
+			"life": float(p.life), "dmg": float(p.dmg), "spd": float(p.spd)})
 
 # ------------------------------------------------------------------ update
 

@@ -5,7 +5,7 @@
   const ru = document.documentElement.lang === 'ru';
   const tr = (r, e) => ru ? r : e;
   const files = Object.fromEntries($$('a[data-file]').map(a => [a.dataset.file, {file:a.download,link:a.href}]));
-  const sizes = Object.fromEntries($('a[data-size]').map(a=>[a.dataset.file,(Number(a.dataset.size)/1e6).toFixed(1)]));
+  const sizes = Object.fromEntries($$('a[data-size]').map(a=>[a.dataset.file,(Number(a.dataset.size)/1e6).toFixed(1)]));
   const $primary = $('#primary');
   const platforms = {windows:'Windows',linux:'Linux',arm:'Linux ARM64',android:'Android'};
   function pickPlatform(){
@@ -138,8 +138,9 @@
     node.addEventListener('touchstart', e=>{
       start=e.touches.length===1?e.touches[0]:null;
     },{passive:true});
+    node.addEventListener('touchcancel',()=>{start=null;},{passive:true});
     node.addEventListener('touchend', e=>{
-      if (!start || !e.changedTouches.length) return;
+      if (!start || !e.changedTouches.length || e.touches.length || window.visualViewport?.scale>1){start=null;return;}
       const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
       if(Math.abs(dx)>52 && Math.abs(dx)>2*Math.abs(dy)){
         if(e.cancelable)e.preventDefault();
@@ -177,7 +178,7 @@
     });
   });
   function reveal(hash){
-    if(!/^#install-(android|linux|windows|web)$/.test(hash))return;
+    if(!/^#install-(android|linux|windows|web|save)$/.test(hash))return;
     const panel=$(hash);panel.open=true;
     requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}));
   }
@@ -197,7 +198,7 @@
     result.textContent=txt;
     result.dataset.kind=kind||'';
   }
-  const sizes=new Set($('.hashes li').map(li=>Number(li.dataset.bytes)));
+  const sizes=new Set($$('.hashes li').map(li=>Number(li.dataset.bytes)));
   if(!globalThis.hashwasm?.createSHA256){
     pick.hidden=true;
     report(tr('Проверка здесь недоступна. Сравните SHA-256 вручную со списком ниже.', 'Automatic checks are unavailable here. Compare SHA-256 manually using the list below.'));

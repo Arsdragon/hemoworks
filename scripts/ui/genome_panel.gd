@@ -678,6 +678,7 @@ var _tree: GenomeTree
 var _detail_box: VBoxContainer
 var _detail_scroll: ScrollContainer
 var _action: VBoxContainer
+var _columns: BoxContainer
 var _title: Label
 var _dna_label: Label
 var _hint: Label
@@ -690,6 +691,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	_build()
+	if TouchGestures.enabled():
+		get_viewport().size_changed.connect(_fit_map, CONNECT_DEFERRED)
 	_select_initial()
 	if not Loc.language_changed.is_connected(_on_language_changed):
 		Loc.language_changed.connect(_on_language_changed)
@@ -748,7 +751,8 @@ func _build() -> void:
 	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(sep)
 
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_columns = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	root.add_child(body)
@@ -762,8 +766,21 @@ func _build() -> void:
 	body.add_child(_tree)
 
 	body.add_child(_build_detail())
+	if TouchGestures.enabled():
+		_fit_map()
 
 	_rebuild_texts()
+
+
+func _fit_map() -> void:
+	var vp := get_viewport_rect().size
+	var tall := PhoneLayout.portrait(vp)
+	_columns.vertical = tall
+	custom_minimum_size = Vector2(912, 1480) if tall else Vector2(
+		clampf(vp.x * 0.907, 1040.0, 1480.0),
+		clampf(vp.y * 0.912, 720.0, 875.0))
+	_tree.size_flags_stretch_ratio = 1.16 if tall else 1.0
+	_back_btn.custom_minimum_size = Vector2(63, 63) if tall else Vector2(44, 44)
 
 
 func _build_header() -> HBoxContainer:

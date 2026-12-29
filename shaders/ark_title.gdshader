@@ -3,6 +3,7 @@ shader_type canvas_item;
 uniform float t = 0.0;
 uniform float reveal = 1.0;
 uniform vec2 rect_size = vec2(1600.0, 900.0);
+uniform bool portrait = false;
 uniform float high_contrast = 0.0;
 varying vec2 screen_coord;
 
@@ -37,5 +38,6 @@ void fragment() {
 	float dust = (1. - smoothstep(.006, .021, length(p))) + .12 * (1. - smoothstep(.025, .11, length(p)));
 	c += mix(vec3(.18, .69, .97), vec3(1., .76, .4), n) * dust * twinkle;
 	c = mix(c, ink, column * (.30 + high_contrast * .45));
-	COLOR = vec4(c, reveal);
+	float fade = portrait ? (1.0 - smoothstep(.44, 1., uv.y)) : 1.0;
+	COLOR = vec4(c, reveal * fade);
 }

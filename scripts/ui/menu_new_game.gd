@@ -34,7 +34,8 @@ var _first: Button
 var _diff_label: Label
 var _diff_group := ButtonGroup.new()
 
-var _step_modes: HBoxContainer
+var _step_modes: BoxContainer
+var _exit_modes: Button
 var _mode_titles: Array[Label] = []
 var _vista: TextureRect
 var _step_setup: VBoxContainer
@@ -45,7 +46,7 @@ var _resume_btn: Button
 var _back_btn: Button
 var _mode := ""
 var _layout := 0
-var _choices: HBoxContainer
+var _choices: GridContainer
 var _choice_buttons: Array[Button] = []
 var _choice_titles: Array[Label] = []
 var _practice_note: Label
@@ -65,8 +66,29 @@ func _ready() -> void:
 	theme = ArkArt.theme()
 	custom_minimum_size = Vector2(1248, 0)
 	_build()
+	if TouchGestures.enabled():
+		get_viewport().size_changed.connect(_fit_modes, CONNECT_DEFERRED)
+		_fit_modes()
 	if not Loc.language_changed.is_connected(_rebuild_texts):
 		Loc.language_changed.connect(_rebuild_texts)
+
+
+func _fit_modes() -> void:
+	var tall := PhoneLayout.portrait(get_viewport_rect().size)
+	_step_modes.vertical = tall
+	_choices.columns = 2 if tall else 4
+	_back_btn.custom_minimum_size.y = 68 if tall else 46
+	_start_btn.custom_minimum_size.y = 68 if tall else 54
+	_resume_btn.custom_minimum_size.y = 68 if tall else 54
+	_dice_btn.custom_minimum_size = Vector2(62, 62) if tall else Vector2(44, 38)
+	for b: Button in _diff_buttons:
+		b.custom_minimum_size.y = 60 if tall else 38
+	for description: Label in _diff_descs:
+		description.custom_minimum_size.y = 54 if tall else 30
+	custom_minimum_size.x = (760 if _step_setup.visible else 662) if tall else 1248
+	_exit_modes.custom_minimum_size = Vector2(65, 65) if tall else Vector2(44, 44)
+	for b: Button in _mode_buttons:
+		b.custom_minimum_size.y = 379 if tall else 410
 
 
 func _build() -> void:
@@ -89,12 +111,13 @@ func _build() -> void:
 	_title.add_theme_font_override("font", ArkArt.font(740))
 	_title.add_theme_color_override("font_color", ArkArt.BRIGHT)
 	head.add_child(_title)
-	head.add_child(UITheme.close_key(_on_close))
+	_exit_modes = UITheme.close_key(_on_close)
+	head.add_child(_exit_modes)
 
 	col.add_child(_spacer(6))
 
 	# --- step 1: the modes
-	_step_modes = HBoxContainer.new()
+	_step_modes = BoxContainer.new()
 	_step_modes.add_theme_constant_override("separation", 18)
 	col.add_child(_step_modes)
 	for m in MODES:
@@ -108,8 +131,10 @@ func _build() -> void:
 	col.add_child(_step_setup)
 	_vista = ArkArt.picture(null, Vector2(0, 160), true)
 	_step_setup.add_child(_vista)
-	_choices = HBoxContainer.new()
-	_choices.add_theme_constant_override("separation", 14)
+	_choices = GridContainer.new()
+	_choices.columns = 4
+	_choices.add_theme_constant_override("h_separation", 14)
+	_choices.add_theme_constant_override("v_separation", 14)
 	_choices.hide()
 	_step_setup.add_child(_choices)
 
@@ -329,6 +354,8 @@ func _show_setup(mode_id: String) -> void:
 	_vista.texture = load(LANDSCAPES[mode_id])
 	_step_modes.visible = false
 	_step_setup.visible = true
+	if TouchGestures.enabled():
+		_fit_modes()
 	_rebuild_texts()
 	UIMotion.refresh(_step_setup)
 	if _start_btn != null:
@@ -339,6 +366,8 @@ func _show_modes() -> void:
 	_mode = ""
 	_step_setup.visible = false
 	_step_modes.visible = true
+	if TouchGestures.enabled():
+		_fit_modes()
 	UIMotion.refresh(_step_modes)
 	focus_first()
 

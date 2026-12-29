@@ -8,6 +8,7 @@
 
 - Original game and Blender artwork by Arsdrako.
 - New illustrations, cutouts and medals generated for HEMOWORKS using OpenAI ImageGen.
+- The 11 ward backgrounds, nacre surface and coral sprite sheet in `assets/depth` were generated for this game with OpenAI ImageGen. The game places the corals from each map and shades the surface in real time.
 - The game draws its menus, overlays, vital signs and animation in Godot. Illustrations in the
   atlas are visual references. The simulation and the game's data files define play.
 - Onest © 2021 The Onest Project Authors, under the SIL Open Font License 1.1.

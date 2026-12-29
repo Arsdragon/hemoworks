@@ -30,11 +30,15 @@ class SteamPrep(unittest.TestCase):
             rows = list(csv.DictReader(f))
             self.assertTrue(all(row['Subdirectory']=='HEMOWORKS/steam/{64BitSteamID}' for row in rows))
             files = {row['Pattern'] for row in rows}
-        self.assertEqual(len(files),18)
+        self.assertEqual(len(rows),20)
+        self.assertEqual(len(files),20)
+        self.assertIn('save_lesson.json',files)
+        self.assertIn('save_return.json',files)
         self.assertIn('save_manual.json',files)
         self.assertIn('practice_ward_ark_heart.json',files)
         self.assertIn('practice_wings.json',files)
         for name in files:
+            self.assertTrue(name.endswith('.json'))
             self.assertNotRegex(name,r'settings|support|\*|log|\.\.|[/\\]')
         (self.dest/'content/windows/forbidden.key').write_text('test marker')
         target = self.dest/'fake.zip'

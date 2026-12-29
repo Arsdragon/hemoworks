@@ -16,9 +16,9 @@ QA_ENV = dict(os.environ, APPDATA=qa_dir.name, XDG_DATA_HOME=qa_dir.name, HEMOWO
 if sys.platform == "darwin":
     QA_ENV["HOME"] = qa_dir.name
 
-def godot(args, timeout=600):
+def godot(args, timeout=600, env=None):
     p = subprocess.run([GODOT, "--headless", "--path", ROOT] + args, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", timeout=timeout, env=QA_ENV)
+                       encoding="utf-8", errors="replace", timeout=timeout, env=QA_ENV if env is None else env)
     output = p.stdout + p.stderr
     if p.returncode:
         output += f"\nERROR: Godot exited with code {p.returncode}\n"
@@ -72,6 +72,28 @@ issues = errors_in(out) + [line for line in out.splitlines() if line.startswith(
 check("Petri Dish layouts, objectives and save isolation", bool(practice) and int(practice[1]) > 0
       and practice[1] == practice[2] and not issues,
       issues[0] if issues else practice[0] if practice else "missing practice report")
+
+# These tests deliberately replace and damage saves. Never reuse another test's profile.
+def isolated_report(script, marker, title, timeout, args=()):
+    with tempfile.TemporaryDirectory(prefix="hemoworks-" + script + "-") as folder:
+        env = dict(QA_ENV, APPDATA=folder, XDG_DATA_HOME=folder)
+        if sys.platform == "darwin":
+            env["HOME"] = folder
+        log = godot(["--fixed-fps", "30", "--script", "res://tools/" + script + "_test.gd", *args], timeout, env)
+        report = re.search(r"^" + marker + r" (\d+)/(\d+) passed$", log, re.M)
+        problems = errors_in(log) + [l for l in log.splitlines() if l.startswith(marker + " FAIL")
+                                     or "leaked at exit" in l or "resources still in use" in l]
+        check(title, bool(report) and int(report[1]) > 0 and report[1] == report[2] and not problems,
+              problems[0] if problems else report[0] if report else "missing " + marker + " report")
+
+isolated_report("run", "RUN", "battle resume, file transfer, saves menu and recovery", 160)
+isolated_report("continuity", "CONTINUITY", "all wards, uninterrupted vs. wave and mid-combat saves", 300)
+isolated_report("lesson_resume", "LESSON", "finish the tutorial across 38 save and resume cycles", 240)
+
+isolated_report("reef", "REEF", "all ward art, safe placement, contrast and magnifier alignment", 120,
+                ("--", "--touch"))
+isolated_report("phone", "PHONE", "portrait and landscape layout, rotation during taps, plan, lesson and menu", 150,
+                ("--", "--touch"))
 
 # Exercise mobile gestures with emulated mouse events as well as native touches.
 out = godot(["--fixed-fps", "60", "--script", "res://tools/touch_test.gd",

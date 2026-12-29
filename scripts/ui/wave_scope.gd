@@ -27,6 +27,9 @@ var _has_mother := false
 var _span := 0.0
 var _shade: ColorRect
 var _frame: Panel
+var _back: Button
+var _next_wave: Button
+var _tall := false
 var _detail: Control
 var _prev: Button
 var _following: Button
@@ -42,13 +45,17 @@ func setup(hud, world) -> void:
 	_world = world
 	_waves = world.waves
 	_sim = hud.sim
+	if _hud.touch != null:
+		get_viewport().size_changed.connect(_fit_scope, CONNECT_DEFERRED)
 	strip = _button(_hud._call_wave_button.get_parent(), Rect2(), "", open, AQUA)
 	strip.name = "Forecast"
+	LivingRim.inset(strip, AQUA)
 	strip.get_parent().move_child(strip, _hud._call_wave_button.get_index())
 	strip.custom_minimum_size = Vector2(0, 85 if _hud.touch != null else 75)
 	strip.draw.connect(_draw_strip)
 	target = _button(_hud._root, Rect2(0, 0, 486, 76), "", _target_boss, PINK)
 	target.name = "SporeMother"
+	LivingRim.inset(target, PINK)
 	target.anchor_left = 0.5
 	target.anchor_right = 0.5
 	target.offset_left = -243
@@ -146,7 +153,7 @@ func refresh() -> void:
 	var imminent: bool = warning()
 	target.visible = (_boss != null or _remnant != null or imminent) and not _hud._wave_banner.visible
 	if target.visible:
-		target.offset_top = 165 if _hud._goal_panel.visible else 133
+		target.offset_top = _hud._target_top if _hud.touch != null else (165 if _hud._goal_panel.visible else 133)
 		target.offset_bottom = target.offset_top + 76
 		target.tooltip_text = Loc.t("SCOPE_ZOOM" if _boss != null else "SCOPE_HELP")
 		if _remnant != null:
@@ -288,10 +295,13 @@ func _build_sheet() -> void:
 	_frame.add_theme_stylebox_override("panel", UITheme.window_box(14, AQUA))
 	_shade.add_child(_frame)
 	_frame.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_frame.position = (_shade.size - SHEET) / 2
-	_frame.size = SHEET
+	_frame.offset_left = -SHEET.x * 0.5
+	_frame.offset_right = SHEET.x * 0.5
+	_frame.offset_top = -SHEET.y * 0.5
+	_frame.offset_bottom = SHEET.y * 0.5
+	MonitorBox.animate(_frame)
 	_frame.draw.connect(_draw_sheet)
-	_button(_frame, Rect2(1214, 24, 194, 60), Loc.t("SCOPE_BACK"), close, AQUA)
+	_back = _button(_frame, Rect2(1214, 24, 194, 60), Loc.t("SCOPE_BACK"), close, AQUA)
 	_prev = _button(_frame, Rect2(30, 108, 60, 108), "‹", _page.bind(-1), MIST)
 	_prev.accessibility_name = Loc.t("SCOPE_PREV")
 	_following = _button(_frame, Rect2(1350, 108, 60, 108), "›", _page.bind(1), MIST)
@@ -306,7 +316,29 @@ func _build_sheet() -> void:
 	_detail.position = Vector2(28, 234)
 	_detail.size = Vector2(1384, 475)
 	_detail.draw.connect(_draw_details)
-	_button(_frame, Rect2(1076, 726, 330, 56), Loc.t("SCOPE_OPEN_NEXT"), _go_next, AQUA)
+	_next_wave = _button(_frame, Rect2(1076, 726, 330, 56), Loc.t("SCOPE_OPEN_NEXT"), _go_next, AQUA)
+
+	if _hud.touch != null:
+		_fit_scope()
+
+func _fit_scope() -> void:
+	if not is_open or not is_instance_valid(_frame):
+		return
+	_tall = PhoneLayout.portrait(get_viewport().get_visible_rect().size)
+	PhoneLayout.sheet(_frame, Vector2(868, 1328) if _tall else SHEET, _tall)
+	_back.position.x = 642 if _tall else 1214
+	_prev.size.y = 230 if _tall else 108
+	_following.size.y = _prev.size.y
+	_following.position.x = 778 if _tall else 1350
+	for i in _cards.size():
+		var card := _cards[i]
+		card.position = Vector2(118 + (i % 4) * 161, 108 + floori(i / 4.0) * 122) if _tall else Vector2(104 + i * 155, 108)
+	_detail.position = Vector2(28, 364 if _tall else 234)
+	_detail.size = Vector2(812, 817) if _tall else Vector2(1384, 475)
+	_next_wave.position = Vector2(506, 1222) if _tall else Vector2(1076, 726)
+	_next_wave.size.y = 76 if _tall else 56
+	_detail.queue_redraw()
+	_frame.queue_redraw()
 
 func _go_next() -> void:
 	_select(mini(int(_waves.wave) + 1, _last()))
@@ -366,6 +398,12 @@ func _draw_card(i: int) -> void:
 func _draw_sheet() -> void:
 	_icon(_frame, "breach", 37, 22, 62)
 	_word(_frame, Loc.t("SCOPE_TITLE"), 115, 67, 36, ICE, 510, HORIZONTAL_ALIGNMENT_LEFT, 780)
+	if _tall:
+		_word(_frame, Loc.t("SCOPE_PAUSED"), 115, 93, 18, MIST, 438)
+		_frame.draw_line(Vector2(35, 1194), Vector2(833, 1194), Color(MIST, 0.25))
+		var note := Loc.t("SCOPE_MANUAL_HINT" if _sim.mode == "sandbox" else "SCOPE_BASE")
+		_frame.draw_multiline_string(ArkArt.font(500), Vector2(35, 1235), note, HORIZONTAL_ALIGNMENT_LEFT, 448, 18, 4, MIST)
+		return
 	_word(_frame, Loc.t("SCOPE_PAUSED"), 741, 62, 20, MIST, 432, HORIZONTAL_ALIGNMENT_RIGHT)
 	_frame.draw_line(Vector2(35, 712), Vector2(1405, 712), Color(MIST, 0.25))
 	_word(_frame, Loc.t("SCOPE_MANUAL_HINT" if _sim.mode == "sandbox" else "SCOPE_BASE"), 41, 760, 17, MIST, 1018, HORIZONTAL_ALIGNMENT_LEFT, 500)
@@ -378,18 +416,18 @@ func _draw_details() -> void:
 	for group: Dictionary in groups:
 		total += int(group.left)
 	_word(_detail, Loc.t("SCOPE_NUM", [_selected]) + "   /   " + _arrival(_selected), 14, 35, 26, AQUA, 700)
-	_word(_detail, Loc.t("SCOPE_SCAN", [total]), 751, 35, 20, ICE, 613, HORIZONTAL_ALIGNMENT_RIGHT)
+	_word(_detail, Loc.t("SCOPE_SCAN", [total]), 450 if _tall else 751, 35, 20, ICE, 342 if _tall else 613, HORIZONTAL_ALIGNMENT_RIGHT)
 	var headers := ["SCOPE_BODY", "SCOPE_VITAL", "SCOPE_HIT", "SCOPE_ARRIVAL", "SCOPE_INFO"]
-	for i in headers.size():
+	for i in (4 if _tall else headers.size()):
 		_word(_detail, Loc.t(headers[i]), [18, 381, 520, 632, 821][i], 73, 17, MIST, 270)
 	var box := UITheme.card_box(Color(AQUA, 0.22), 4)
 	for i in groups.size():
 		var g: Dictionary = groups[i]
 		var id := str(g.enemy)
 		var d := Defs.enemy(id)
-		var y := 86.0 + 96 * i
+		var y := 86.0 + (181 if _tall else 96) * i
 		var tone := PINK if id == "spore_mother" else LILAC
-		_detail.draw_style_box(box, Rect2(6, y, 1370, 88))
+		_detail.draw_style_box(box, Rect2(6, y, 800, 170) if _tall else Rect2(6, y, 1370, 88))
 		_icon(_detail, id, 17, y + 7, 72)
 		_word(_detail, Loc.field(d, "name"), 102, y + 37, 21, ICE, 275)
 		_word(_detail, "×%d" % int(g.left), 102, y + 68, 22, tone, 190)
@@ -398,5 +436,5 @@ func _draw_details() -> void:
 		_word(_detail, str(ceili(hp)), 381, y + 52, 23, AQUA, 138)
 		_word(_detail, _hud._num(hit), 520, y + 52, 23, PINK, 106)
 		_word(_detail, Loc.t("SCOPE_SAC" if g.spawn == "inland" else "SCOPE_EDGE"), 632, y + 52, 19, tone, 180)
-		_detail.draw_multiline_string(ArkArt.font(500), Vector2(821, y + 29), Loc.field(d, "desc"),
-			HORIZONTAL_ALIGNMENT_LEFT, 533, 17, 3, ICE)
+		_detail.draw_multiline_string(ArkArt.font(500), Vector2(22, y + 105) if _tall else Vector2(821, y + 29), Loc.field(d, "desc"),
+			HORIZONTAL_ALIGNMENT_LEFT, 754 if _tall else 533, 19 if _tall else 17, 3, ICE)
