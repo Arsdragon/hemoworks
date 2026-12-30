@@ -40,6 +40,7 @@ func _run() -> void:
 		await _menus()
 		await _battle()
 		await _sheets()
+		await _suggestions()
 		await _lesson()
 		current_scene.queue_free()
 		await _step(8)
@@ -225,6 +226,56 @@ func _sheets() -> void:
 		_inside(w.evolution._window, "evolution")
 	w.evolution.close()
 	await _step(12)
+
+
+func _suggestions() -> void:
+	# A touch-only shortcut must never place a building. Construct the
+	# first branch while paused, rotate partway through and then undo it.
+	await _resize(UPRIGHT)
+	game.start_game("sandbox", 54277, "", "normal")
+	await game.sim_started
+	await _step(24)
+	w = current_scene
+	s = w.sim
+	hud = w.hud
+	tool = w.build_tool
+	dock = hud.touch
+	s.paused = true
+	var origin: Vector2i = s.heart.cell
+	var cost_before: float = s.biomass
+	var clock: float = s.time
+	var loc = root.get_node("Loc")
+	_check(dock.goal_tool != null and hud._goal_key == "HUD_GOAL_LUNG", "first build shortcut")
+	if dock.goal_tool == null:
+		return
+	for dim in [UPRIGHT, WIDE, Vector2i(360, 800), Vector2i(900, 920), UPRIGHT]:
+		await _resize(dim)
+		_inside(dock.goal_tool, "goal tool")
+		_inside(hud._goal_label, "action hint")
+		_apart(hud._goal_panel, hud._vitals_panel, "hint and vitals")
+		_check(hud._goal_panel.size.y <= 82 and not dock.over_ui(root.get_visible_rect().get_center()), "compact hint")
+		_check(hud._goal_label.text == loc.t("TOUCH_HUD_GOAL_LUNG"), "gesture instead of hotkey")
+	await _button(dock.goal_tool)
+	_check(tool.selected == "lung" and s.organs.size() == 1 and s.biomass == cost_before, "select without spending")
+	await _tap(_screen(Vector2(origin + Vector2i(5, 1)) * 32))
+	_check(s.organs.size() == 2 and hud._goal_key == "HUD_LINK_LUNG", "connect new lung")
+	await _resize(WIDE)
+	_check(hud._goal_label.text == loc.t("TOUCH_HUD_LINK_LUNG"), "direction survives rotation")
+	await _button(dock.goal_tool)
+	_check(tool.selected == "vessel", "select connection")
+	var joint := origin + Vector2i(3, 1)
+	await _tap(_screen(Vector2(joint) * 32 + Vector2(16, 16)))
+	_check(s.grid.get_vessel(joint) != Grid.V_NONE and hud._goal_key == "HUD_GOAL_GUT", "paused connection preview")
+	_check(s.grid.vessels_dirty and s.time == clock and s.paused, "preview never advances simulation")
+	await _resize(UPRIGHT)
+	await _button(dock.goal_tool)
+	_check(tool.selected == "gut", "next shortcut")
+	await _button(dock.undo)
+	_check(s.grid.get_vessel(joint) == Grid.V_NONE and hud._goal_key == "HUD_LINK_LUNG", "undo restores instruction")
+	_check(tool.selected == "gut" and s.time == clock, "advice does not switch tools")
+	for key in ["HUD_GENES_READY", "TL_S33B_TEXT", "HUD_REMOVE_DESC", "CX_ART_GENES"]:
+		var hint: String = dock.gestures.phrase(key)
+		_check(hint == loc.t("TOUCH_" + key) and hint != "TOUCH_" + key, "localized " + key)
 
 
 func _lesson() -> void:

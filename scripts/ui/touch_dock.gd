@@ -4,6 +4,11 @@ extends Control
 ## is paused so descriptions, cost and footprint can be read before choosing.
 
 const QUICK := ["vessel", "artery", "valve", "lung", "gut", "remove"]
+const GOAL_TOOLS := {
+	"HUD_GOAL_LUNG": "lung", "HUD_GOAL_GUT": "gut", "HUD_GOAL_LIVER": "liver",
+	"HUD_LINK_LUNG": "vessel", "HUD_LINK_GUT": "vessel", "HUD_LINK_LIVER": "vessel",
+	"HUD_GOAL_DEFENSE": "mast_cell",
+}
 const INK := Color("#081427")
 const AQUA := Color("#6efaea")
 const SALMON := Color("#ff8fa6")
@@ -38,6 +43,8 @@ var _cost: Label
 var _detail: Label
 var _accept: Button
 var _resume_tree := false
+var goal_tool: Button
+var _recommendation := ""
 
 func setup(hud, world) -> void:
 	_hud = hud
@@ -57,6 +64,9 @@ func setup(hud, world) -> void:
 	_items.append("remove")
 	_menu_button()
 	_build_dock()
+	if _hud.sim.mode != "tutorial" and PracticeBoards.index(_hud.sim) == 0:
+		_goal_shortcut()
+		_tool.build_undone.connect(refresh_paused_goal, CONNECT_DEFERRED)
 	_tool.selection_changed.connect(_selected)
 	Loc.language_changed.connect(_translate)
 	_translate()
@@ -90,6 +100,67 @@ func _cell(key: Button, ink: Color, seed_v: int) -> void:
 	dim.animate = false
 	key.add_theme_stylebox_override("disabled", dim)
 	_hud._organic_panels.append(key)
+
+## A reminder can select the right tool even if it is not in the quick
+## row. Placing an organ always needs a separate tap on the field.
+func _goal_shortcut() -> void:
+	var panel: PanelContainer = _hud._goal_panel
+	var label: Label = _hud._goal_label
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	goal_tool = _key(row, Vector2(214, 56), AQUA, _take_suggestion, 18)
+	goal_tool.add_theme_constant_override("icon_max_width", 42)
+	goal_tool.add_theme_constant_override("h_separation", 7)
+	_cell(goal_tool, AQUA, 25)
+	label.reparent(row, false)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.custom_minimum_size.x = 480
+	label.add_theme_font_size_override("font_size", 19)
+	panel.custom_minimum_size.y = 68
+	panel.resized.connect(_hud._fit_touch, CONNECT_DEFERRED)
+
+
+func set_goal(key: String) -> void:
+	var hint := Loc.t("TOUCH_" + key) if not key.is_empty() else ""
+	if hint == _hud._goal_label.text:
+		return
+	_hud._goal_label.text = hint
+	if goal_tool == null:
+		return
+	var id: String = GOAL_TOOLS.get(key, "")
+	_recommendation = id if id in _items else ""
+	goal_tool.visible = not _recommendation.is_empty()
+	if goal_tool.visible:
+		goal_tool.text = _item_name(id)
+		goal_tool.icon = _icon(id)
+		goal_tool.accessibility_name = goal_tool.text + ". " + _hud._goal_label.text
+		_goal_color()
+
+
+func _goal_color() -> void:
+	if goal_tool != null and goal_tool.visible:
+		var color := GOLD if _tool.selected == _recommendation else AQUA
+		if goal_tool.get_theme_color("font_color") == color:
+			return
+		goal_tool.add_theme_color_override("font_color", color)
+		goal_tool.add_theme_color_override("font_hover_color", color)
+
+
+func _take_suggestion() -> void:
+	if _recommendation == "" or not visible or is_open() or gestures._blocked():
+		return
+	gestures.cancel()
+	_tool.select(_recommendation)
+	Audio.play_sfx("click")
+
+
+func refresh_paused_goal() -> void:
+	if goal_tool != null and _hud.sim.paused and not _hud.sim.ended:
+		_hud._update_goal()
+
 
 func _menu_button() -> void:
 	menu = _key(self, Vector2(84, 84), AQUA, _pause)
@@ -185,6 +256,7 @@ func _icon(id: String) -> Texture2D:
 	return ArkArt.icon(id)
 
 func _selected(id: String) -> void:
+	_goal_color()
 	catalog.text = Loc.t("TOUCH_BUILD") if id.is_empty() else _item_name(id)
 	catalog.icon = _icon(id)
 	catalog.accessibility_name = Loc.t("TOUCH_BUILD") + " · " + catalog.text
@@ -353,7 +425,7 @@ func _choose(id: String) -> void:
 				AQUA if chosen else Color(AQUA, 0.28), 2 if chosen else 1, 5))
 	var d: Dictionary = _hud._definition_for(id)
 	_name.text = _item_name(id)
-	_detail.text = Loc.t("HUD_REMOVE_DESC") if id == "remove" else Loc.field(d, "desc")
+	_detail.text = Loc.t("TOUCH_HUD_REMOVE_DESC") if id == "remove" else Loc.field(d, "desc")
 	_preview.texture = _icon(id)
 	var price: float = _hud._item_cost(id)
 	_cost.text = Loc.t("TOUCH_PRICE", [UITheme.trim_num(price, 2)]) if id != "remove" else ""

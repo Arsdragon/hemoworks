@@ -8,7 +8,7 @@
 
 У каждого из 11 отсеков свой фон и оттенок ткани. Свет проходит по сосудам в такт пульсу. **End** или рамка возле сердца на мини-карте показывает всё поле. Повторное нажатие возвращает прежний ракурс. [Посмотреть все отсеки](docs/visual-remake/wards.md).
 
-[Android и Linux](docs/visual-remake/README.md#android-и-linux) · [Все скриншоты и сборка](docs/visual-remake/README.md) · [Управление](#управление) · [Запуск из исходников](#запуск-и-сборка) · [English](#english)
+[Строительство на телефоне](docs/RC2.md#как-начать-стройку-с-телефона) · [Android и Linux](docs/visual-remake/README.md#android-и-linux) · [Все скриншоты и сборка](docs/visual-remake/README.md) · [Управление](#управление) · [Запуск из исходников](#запуск-и-сборка) · [English](#english)
 
 | Кровообращение и оборона | Карта Носителя |
 |---|---|
@@ -163,6 +163,8 @@ Open **Saved games** for a map preview and a choice of checkpoints. Select **Exp
 Press **M** on the campaign map to survey wounds and nutrients. Each unlocked ward has a practice mode with a separate save. In combat, **F2** shows the wave forecast. During the tutorial it opens a handbook with all 40 steps. Select a vessel with no tool equipped to preview its load after an artery upgrade.
 
 Try **New game → Petri dish → Twin Wings → Start practice**. Open the ward map with **T**, choose **Blood flow** and press **G** to plan a connection. Compare vessel and artery costs with **V** and **R**. Press **Enter** to build or **Esc** to cancel. In the ward map, **Tab** cycles through threats, blood flow and nutrients. Use **1–4** to jump to a target and **H** to return to the heart. Each practice layout has a separate save slot. Save from the pause menu, then select the same layout and choose **Resume**.
+
+On a blank map, tap the organ or vessel in the objective bar to select it. Tap the map separately to place it. The next hint follows your connections even while paused.
 
 On Android 7 or later with OpenGL ES 3.0, install the APK over the previous preview to keep local saves. Enable system auto-rotate to play in either portrait or landscape orientation. Rotating cancels an unfinished gesture and keeps your tool selected. Tap **Build** to choose a tool, drag to draw vessels and use two fingers to pan and zoom. Hold over a tile to see the magnifier and price. Tap **Deselect** before inspecting an organ. The pause menu includes a gesture guide. Linux builds support both x86-64 and ARM64.
 

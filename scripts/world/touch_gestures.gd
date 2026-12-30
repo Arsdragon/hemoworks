@@ -143,11 +143,13 @@ func _finish(i: int, pos: Vector2, cancelled: bool) -> void:
 		_tool.touch_cancel()
 	elif _tool.selected != "":
 		_tool.touch_commit(_world_at(pos))
+		_hud.touch.refresh_paused_goal()
 	elif not _moving and pos.distance_to(_start) < SLOP:
 		if not _hud._jump_to_chevron(pos):
 			var c := Grid.world_to_cell(_world_at(pos))
 			_tool.hover_cell = c
-			_tool._try_toggle_valve(c)
+			if _tool._try_toggle_valve(c):
+				_hud.touch.refresh_paused_goal()
 			_hud.pin_cell(c)
 	if _touches.is_empty():
 		cancel()

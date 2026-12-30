@@ -306,5 +306,69 @@
 	"TOUCH_SCAN_ZOOM_RESET": {
 		"ru": "Весь отсек",
 		"en": "Fit ward"
+	},
+	"TOUCH_HUD_GOAL_LUNG": {
+		"ru": "Поставьте лёгкое рядом с сердцем.",
+		"en": "Place a lung near the heart."
+	},
+	"TOUCH_HUD_GOAL_GUT": {
+		"ru": "Поставьте кишечник на янтарную залежь.",
+		"en": "Place a gut on an amber deposit."
+	},
+	"TOUCH_HUD_GOAL_LIVER": {
+		"ru": "Постройте печень для очистки крови.",
+		"en": "Build a liver to filter toxins."
+	},
+	"TOUCH_HUD_GOAL_DEFENSE": {
+		"ru": "Поставьте защиту у фиолетовых ран.",
+		"en": "Guard the violet wounds on the rim."
+	},
+	"TOUCH_HUD_LINK_LUNG": {
+		"ru": "Соедините лёгкое с сердцем.",
+		"en": "Connect the lung to the heart."
+	},
+	"TOUCH_HUD_LINK_GUT": {
+		"ru": "Подведите кровь к кишечнику.",
+		"en": "Connect the gut to the heart."
+	},
+	"TOUCH_HUD_LINK_LIVER": {
+		"ru": "Соедините печень с сердцем.",
+		"en": "Connect the liver to the heart."
+	},
+	"TOUCH_HUD_GENES_READY": {
+		"ru": "Есть мутаген. Откройте «Эволюцию».",
+		"en": "Mutagen ready. Tap Evolution."
+	},
+	"TOUCH_HUD_REMOVE_DESC": {
+		"ru": "Коснитесь органа или проведите по сосудам. Чем лучше их состояние, тем больше биомассы вернётся, вплоть до половины стоимости.",
+		"en": "Tap an organ or drag over vessels. You recover up to half their cost, depending on their health."
+	},
+	"TOUCH_TL_S33B_TEXT": {
+		"ru": "Споровые мешки растут в тылу и выводят клещей. Достаньте их железой антител. В меню есть подсказки по жестам.",
+		"en": "Spore sacs behind your lines breed mites. Reach them with an antibody gland. Find touch controls in the pause menu."
+	},
+	"TOUCH_CX_HINT": {
+		"ru": "Коснитесь вкладки, затем выберите запись в списке.",
+		"en": "Tap a tab, then choose an entry in the list."
+	},
+	"TOUCH_ARK_ATLAS_HINT": {
+		"ru": "Выберите раздел слева. Листайте иллюстрации стрелками.",
+		"en": "Choose a chapter on the left. Tap the arrows to turn the page."
+	},
+	"TOUCH_CX_ART_INFECTION": {
+		"ru": "Фаги ищут ближайший сосуд. Кровь разносит их от сердца к органам. Заражённый орган теряет здоровье и работает хуже, а при заражении свыше 50% сам выделяет патогены в кровь. Лимфоузел лечит органы вокруг себя. Чтобы промыть один орган, снимите инструмент, коснитесь органа и выберите промывку. Она требует глюкозы и на несколько секунд останавливает орган. Антибиотик убивает патогены в крови и снимает 60% заражения со всех органов. Закрытый клапан преграждает фагам путь. Выключенный орган их не принимает.",
+		"en": "Phages enter the nearest vessel and travel away from the heart. Infected organs lose health and work less efficiently. Above 50% infection they release pathogens into the blood. A lymph node cleans nearby organs. To treat one organ, deselect your tool, tap the organ and choose Flush. This costs glucose and shuts the organ down for a few seconds. Antibiotic removes 60% of the infection from every organ and kills pathogens in the blood. A closed valve blocks phages, and switched-off organs do not take them in."
+	},
+	"TOUCH_CX_ART_ABILITIES": {
+		"ru": "Коснитесь пламени на панели способностей, чтобы на 20 секунд вызвать лихорадку. Защита стреляет чаще и сильнее, но органы изнашиваются, а сердце сжигает больше глюкозы. Капсула запускает антибиотик. Он уничтожает патогены в кровотоке и уменьшает заражение органов. Запаситесь глюкозой и учитывайте время перезарядки.",
+		"en": "Tap the flame in the abilities panel for 20 seconds of fever. Defenders fire faster and hit harder, but organs wear down and the heart burns more glucose. Tap the capsule to use Antibiotic. It kills pathogens in the blood and reduces organ infection. Keep enough glucose in reserve and allow time for it to recharge."
+	},
+	"TOUCH_CX_ART_GENES": {
+		"ru": "В начале каждой волны Носитель получает единицу мутагена. Нажмите «Эволюция» внизу справа. Здесь четыре ветви мутаций — кровообращение, иммунитет, метаболизм и ткань. Выберите мутацию, сравните её эффект и побочное действие. Чтобы потратить мутаген, нажмите «Применить». Сильные мутации открываются после предыдущих в своей ветви.",
+		"en": "The Host gains one mutagen at the start of each wave. Tap Evolution at bottom right. The four branches are circulation, immunity, metabolism and tissue. Choose a mutation and compare its benefit with its side effect. Tap Apply to spend mutagen. Stronger mutations unlock after earlier ones in the same branch."
+	},
+	"TOUCH_CX_ART_UPGRADES": {
+		"ru": "Снимите инструмент и коснитесь органа. Нажмите «Улучшить». Каждый уровень усиливает работу органа на 30% и увеличивает здоровье на 25%. Сам орган немного подрастёт. Второй уровень доступен сразу. Третий открывается с геном «Зрелость клеток» и даёт органу золотистое свечение.",
+		"en": "Deselect your tool and tap an organ, then tap Upgrade. Each level adds 30% output and 25% health, and the organ grows a little. Level II is available immediately. Level III needs the Cell Maturity gene and gives the organ a golden glow."
 	}
 }

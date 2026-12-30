@@ -643,7 +643,7 @@ func _build() -> void:
 
 	var hint := Label.new()
 	_hint = hint
-	hint.text = Loc.t("CX_HINT")
+	hint.text = TouchGestures.phrase("CX_HINT")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", _fs(13))
 	hint.add_theme_color_override("font_color", UITheme.TEXT_DIM)
@@ -856,7 +856,7 @@ func _build_detail() -> void:
 	if _detail_box == null:
 		return
 	_reader = null
-	_hint.text = Loc.t("ARK_ATLAS_HINT" if _tab == ATLAS_TAB else "CX_HINT")
+	_hint.text = TouchGestures.phrase("ARK_ATLAS_HINT" if _tab == ATLAS_TAB else "CX_HINT")
 	for c in _detail_box.get_children():
 		_detail_box.remove_child(c)
 		c.queue_free()
@@ -932,7 +932,7 @@ func _build_mutation_detail(item: Dictionary) -> void:
 func _build_article_detail(item: Dictionary) -> void:
 	var aid := str(item.get("id", ""))
 	_add_header(item, Loc.t("CX_KIND_ARTICLE"), "")
-	_add_description(Loc.t("CX_ART_" + aid.to_upper()))
+	_add_description(TouchGestures.phrase("CX_ART_" + aid.to_upper()))
 
 
 func _add_header(item: Dictionary, sub: String, hotkey: String) -> void:
@@ -966,7 +966,7 @@ func _add_header(item: Dictionary, sub: String, hotkey: String) -> void:
 	vb.add_child(name_l)
 
 	var sub_text := sub
-	if hotkey != "":
+	if hotkey != "" and not TouchGestures.enabled():
 		sub_text += "  ·  " + Loc.t("CX_HOTKEY_CHIP", [hotkey])
 	var sub_l := Label.new()
 	sub_l.text = sub_text

@@ -1454,7 +1454,7 @@ func _check_genes_reminder() -> void:
 	elif evolution.has_method("_can_buy_any") and not bool(evolution.call("_can_buy_any")):
 		return
 	_genes_reminder_wave = current_wave
-	_add_toast(Loc.t("HUD_GENES_READY"), "good")
+	_add_toast(TouchGestures.phrase("HUD_GENES_READY"), "good")
 
 
 func _update_build_costs() -> void:
@@ -1488,27 +1488,47 @@ func _update_goal() -> void:
 	var has_gut := false
 	var has_liver := false
 	var has_defense := false
-	for organ in sim.organs:
+	var fed_lung := false
+	var fed_gut := false
+	var fed_liver := false
+	# On a construction pause the next network tick may be minutes away.
+	# Ask the same isolated preview used by the ward map. Never advance Sim.
+	var organs: Array = sim.organs
+	if touch != null and sim.paused and sim.grid.vessels_dirty and sim.heart != null and not sim.ended:
+		organs = SupplyPlan.new(sim).organs
+	for organ in organs:
 		var o: Organ = organ
 		if o.has_role("lung"):
 			has_lung = true
+			fed_lung = fed_lung or o.connected
 		if o.def_id == "gut":
 			has_gut = true
+			fed_gut = fed_gut or o.connected
 		if o.has_role("liver"):
 			has_liver = true
+			fed_liver = fed_liver or o.connected
 		if o.has_role("wall") or o.has_role("turret_aoe") or o.has_role("turret_ranged"):
 			has_defense = true
 	if not has_lung:
 		key = "HUD_GOAL_LUNG"
+	elif touch != null and not fed_lung:
+		key = "HUD_LINK_LUNG"
 	elif not has_gut:
 		key = "HUD_GOAL_GUT"
+	elif touch != null and not fed_gut:
+		key = "HUD_LINK_GUT"
 	elif sim.toxins > 30.0 and not has_liver:
 		key = "HUD_GOAL_LIVER"
+	elif touch != null and sim.toxins > 30.0 and not fed_liver:
+		key = "HUD_LINK_LIVER"
 	elif sim.time >= 90.0 and not has_defense:
 		key = "HUD_GOAL_DEFENSE"
 	_goal_key = key
 	_goal_panel.visible = key != "" and not sim.ended
-	_goal_label.text = Loc.t(key) if key != "" else ""
+	if touch != null:
+		touch.set_goal(key)
+	else:
+		_goal_label.text = Loc.t(key) if key != "" else ""
 
 
 func _on_beat() -> void:
