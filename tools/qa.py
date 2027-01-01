@@ -49,11 +49,25 @@ for mode in ["campaign", "endless", "sandbox", "tutorial"]:
         err = errors_in(out)
         check(f"run {mode}/{diff}", bool(rep) and not err, (err[:2] or rep[:1] or ["no REPORT"])[0][:160])
 
+# A direct scene-tree exit bypasses the window-close and results handlers.
+# Exercise short and full battles with the looping level ambience active.
+def shutdown_issues(log):
+    return errors_in(log) + [line for line in log.splitlines()
+                             if "leaked at exit" in line or "resources still in use" in line]
+
+
+for frames in (2, 30):
+    out = godot(["--fixed-fps", "60", "--", "--demo", "--enemies", "--sim=30",
+                 f"--frames={frames}", "--report"])
+    issues = shutdown_issues(out)
+    check(f"release level audio on direct exit at frame {frames}",
+          any(line.startswith("REPORT ") for line in out.splitlines()) and not issues,
+          issues[0] if issues else "")
+
 # Quit while the result animation has scheduled rewards and sound callbacks.
 for outcome in ("win", "loss"):
     out = godot(["--fixed-fps", "20", "--", "--demo", f"--endgame={outcome}", "--frames=3"])
-    issues = errors_in(out) + [line for line in out.splitlines() if "leaked at exit" in line
-                               or "resources still in use" in line]
+    issues = shutdown_issues(out)
     check("clean shutdown during " + outcome, not issues, issues[0] if issues else "")
 
 # Keep input inside the real viewport and check that route forecasts match live ticks.

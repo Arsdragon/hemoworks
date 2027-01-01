@@ -45,3 +45,10 @@ func _process(delta: float) -> void:
 	volume_db = linear_to_db(maxf(.0001, _gain))
 	if is_zero_approx(_gain):
 		stop()
+
+# A direct SceneTree.quit() skips ArkShutdown's usual drain. Release the
+# level decoder here while the audio thread can still retire the playback.
+func _exit_tree() -> void:
+	stop()
+	stream = null
+	_gain = 0.0
