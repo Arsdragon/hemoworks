@@ -47,6 +47,7 @@ func _notification(what: int) -> void:
 func _ready() -> void:
 	ArkShutdown.watch(get_tree())
 	preload("res://scripts/ui/steam_bridge.gd").start()
+	var specimen := ""
 	# The download page passes the chosen locale in the Web URL. Consume it
 	# once so returning from a ward preserves changes made in Settings.
 	if OS.has_feature("web") and not Engine.has_meta("web_start_language"):
@@ -56,7 +57,8 @@ func _ready() -> void:
 			for part in str(location.search).trim_prefix("?").split("&"):
 				if part in ["lang=ru", "lang=en"]:
 					Game.set_setting("lang", part.right(2))
-					break
+				elif part.begins_with("model=") and CodexPanel.ModelLab.available(part.trim_prefix("model=")):
+					specimen = part.trim_prefix("model=")
 	if OS.has_feature("android"):
 		get_tree().quit_on_go_back = false
 	var _menushot := ""
@@ -88,11 +90,13 @@ func _ready() -> void:
 	if _first_button != null:
 		_first_button.grab_focus()
 	# (debug shots skip the entrance unless --entrance asks to see it)
-	if (_menushot == "" or OS.get_cmdline_user_args().has("--entrance")) and not Game.open_campaign_map:
+	if (_menushot == "" or OS.get_cmdline_user_args().has("--entrance")) and not Game.open_campaign_map and specimen.is_empty():
 		_play_entrance()
 	if Game.open_campaign_map:
 		Game.open_campaign_map = false
 		_open_campaign_map.call_deferred()
+	elif not specimen.is_empty():
+		_open_codex.call_deferred(specimen)
 	# Android may end suspended apps routinely. This APK has no network
 	# permission, so it cannot offer to send reports or receive replies.
 	if OS.has_feature("offline_preview"):
@@ -587,10 +591,12 @@ func _open_achievements() -> void:
 	_open_panel(p)
 
 
-func _open_codex() -> void:
+func _open_codex(specimen: String = "") -> void:
 	var p: CodexPanel = CodexPanel.new()
 	p.closed.connect(_close_overlay)
 	_open_panel(p)
+	if not specimen.is_empty():
+		p.open_model(specimen)
 
 
 func _open_support() -> void:
@@ -840,6 +846,8 @@ func _debug_shot(path: String, panel: String) -> void:
 				ng._on_mode("endless")
 		"achievements":
 			_open_achievements()
+		"models":
+			_open_codex("heart")
 		"codex", "atlas", "atlas_full":
 			_open_codex()
 			if panel != "codex":

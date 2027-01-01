@@ -15,7 +15,7 @@ signal boss_spawned(e)
 signal roster_restored
 var loaded_roster := false
 
-const SPRITE_DIR := "res://assets/sprites/enemies/"
+const PoseCycle := preload("res://scripts/ui/model_cycle.gd")
 const ATTACK_RING := 12.0
 const ARRIVE_PAD := 6.0
 
@@ -68,6 +68,7 @@ class Enemy extends RefCounted:
 	var drop := 0.0
 	var sprite: Texture2D = null
 	var variant_art := ""
+	var cycle: PoseCycle
 	var inject := 0
 	var vessel_damage := 0.0
 	var creep := 0.0
@@ -117,6 +118,9 @@ class Enemy extends RefCounted:
 
 var sim
 var enemies: Array = []
+var _classic: bool
+var _still: bool
+var _cycles: Dictionary = {}
 var _flash_tex: Dictionary = {}       # def_id -> white silhouette texture (built once)
 
 var _astar: AStarGrid2D = null
@@ -147,10 +151,43 @@ func setup(s) -> void:
 	_gc["on"] = OS.get_cmdline_user_args().has("--groundcheck")   # TEMP-E2
 	_rng.randomize()
 	_load_tuning()
+	_classic = ArkArt.classic()
+	_still = UIMotion.reduced()
+	if not Game.settings_changed.is_connected(_refresh_art):
+		Game.settings_changed.connect(_refresh_art)
 	if sim != null and not sim.ticked.is_connected(_on_tick):
 		sim.ticked.connect(_on_tick)
 	if sim != null:
 		sim.vessels_changed.connect(func(): _conduct_dirty = true)
+
+
+func _refresh_art() -> void:
+	if _classic == ArkArt.classic() and _still == UIMotion.reduced():
+		return
+	_classic = ArkArt.classic()
+	_still = UIMotion.reduced()
+	_cycles.clear()
+	_flash_tex.clear()
+	for e in enemies:
+		_apply_art(e)
+	queue_redraw()
+
+
+func _apply_art(e: Enemy) -> void:
+	var id := str(e.def.get("sprite", e.def_id))
+	if e.def_id == "spore_mite":
+		e.variant_art = e.elite
+		id = str(MITE_ART.get(e.elite, "spore_mite"))
+	e.sprite = null if _classic else ArkArt.sculpt(id)
+	if e.sprite == null:
+		e.sprite = ArkArt.icon(id)
+	e.flash_tex = _flash_tex_for(id, e.sprite)
+	e.cycle = null
+	if not _classic and not _still:
+		if not _cycles.has(id):
+			var strip := PoseCycle.new(id)
+			_cycles[id] = null if strip.frames.is_empty() else strip
+		e.cycle = _cycles[id]
 
 
 func _load_tuning() -> void:
@@ -233,10 +270,7 @@ func spawn(enemy_id: String, pos: Vector2) -> Object:
 	e.vis_angle = e.angle
 	if not _loading:
 		_roll_elite(e)
-	var sprite_path := SPRITE_DIR + str(d.get("sprite", enemy_id)) + ".png"
-	if ResourceLoader.exists(sprite_path):
-		e.sprite = load(sprite_path) as Texture2D
-		e.flash_tex = _flash_tex_for(enemy_id, e.sprite)
+	_apply_art(e)
 	if not _loading:
 		e.born = Time.get_ticks_msec() / 1000.0
 	enemies.append(e)
@@ -1541,10 +1575,7 @@ func _draw_enemy(e, now: float, reduced: bool) -> void:
 	# A saved elite can be restored after spawn. Resolve its matching silhouette
 	# only when the variant changes, keeping all species recognisable.
 	if e.def_id == "spore_mite" and e.elite != e.variant_art:
-		e.variant_art = e.elite
-		var visual := str(MITE_ART.get(e.elite, "spore_mite"))
-		e.sprite = ArkArt.icon(visual)
-		e.flash_tex = _flash_tex_for(visual, e.sprite)
+		_apply_art(e)
 	var size: float = _draw_size(e)
 	var real_pos: Vector2 = e.pos
 	# emerge: the unit grows out of the wound (ease-out-back) and fades in; alpha only when reduced
@@ -1607,7 +1638,10 @@ func _draw_enemy_at(e, now: float, reduced: bool, size: float, alpha: float) -> 
 		draw_circle(e.pos + Vector2(size * 0.08, -size * 0.05), size * 0.10, pore)
 		draw_circle(e.pos + Vector2(-size * 0.10, size * 0.06), size * 0.08, Color(pore.r, pore.g, pore.b, (0.14 + 0.10 * pulse) * alpha))
 	if e.sprite != null:
-		var sz: Vector2 = e.sprite.get_size()
+		var sprite: Texture2D = e.sprite
+		if not reduced and e.cycle != null:
+			sprite = e.cycle.infection(sim.time,e.walked,e.phase)
+		var sz := sprite.get_size()
 		var base: float = size / maxf(maxf(sz.x, sz.y), 1.0)
 		var rot: float = 0.0 if is_sac else float(e.vis_angle)
 		# a fresh hit squashes the unit a little (it flinches); not under reduced motion
@@ -1615,7 +1649,7 @@ func _draw_enemy_at(e, now: float, reduced: bool, size: float, alpha: float) -> 
 		if flash_k > 0.0 and not reduced:
 			sq = Vector2(1.0 + 0.15 * flash_k, 1.0 - 0.12 * flash_k)
 		draw_set_transform(e.pos, rot, Vector2(base * (1.0 + wob) * sq.x, base * (1.0 - wob) * sq.y))
-		draw_texture(e.sprite, -sz * 0.5, Color(1, 1, 1, alpha))
+		draw_texture(sprite, -sz * 0.5, Color(1, 1, 1, alpha))
 		if flash_k > 0.0 and e.flash_tex != null:
 			# the silhouette may be a smaller copy: stretch it over the sprite's rect
 			draw_texture_rect(e.flash_tex, Rect2(-sz * 0.5, sz), false, Color(1.0, 1.0, 1.0, flash_k * alpha))
@@ -1707,7 +1741,7 @@ func _flash_tex_for(enemy_id: String, src: Texture2D) -> Texture2D:
 		return null
 	if _flash_tex.has(enemy_id):
 		return _flash_tex[enemy_id] as Texture2D
-	var tex: Texture2D = OrganLayer.silhouette("enemy:" + enemy_id, src)
+	var tex: Texture2D = OrganLayer.silhouette(("enemy:" if _classic else "sculpt:") + enemy_id, src)
 	_flash_tex[enemy_id] = tex
 	return tex
 

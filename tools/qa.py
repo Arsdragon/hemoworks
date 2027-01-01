@@ -92,6 +92,8 @@ isolated_report("lesson_resume", "LESSON", "finish the tutorial across 38 save a
 
 isolated_report("reef", "REEF", "all ward art, safe placement, contrast and magnifier alignment", 120,
                 ("--", "--touch"))
+isolated_report("models", "MODELS", "3D lab, field art, pose controls and interruption on rotation", 160,
+                ("--", "--touch"))
 isolated_report("phone", "PHONE", "portrait and landscape layout, rotation during taps, plan, lesson and menu", 150,
                 ("--", "--touch"))
 
@@ -239,6 +241,10 @@ steam = re.search(r"STEAM (\d+)/(\d+) passed",out)
 issues = errors_in(out) + [l for l in out.splitlines() if "leaked at exit" in l or "STEAM FAIL" in l]
 check("offline Steam client and DLC", bool(steam and steam[1] == steam[2] and int(steam[1]) >= 24)
       and not issues, issues[0] if issues else steam[0] if steam else "missing report")
+sound = subprocess.run([sys.executable, "-B", os.path.join(ROOT,"tools","sound","verify.py")],
+                       capture_output=True, text=True, timeout=60, encoding="utf-8", errors="replace")
+check("Sound library, levels, loop seams and Blender timing", sound.returncode==0,
+      sound.stderr[-280:] if sound.returncode else sound.stdout.strip())
 prep = subprocess.run([sys.executable,os.path.join(ROOT,"tools","steam_prepare_test.py")], env=QA_ENV,
                       capture_output=True, text=True, timeout=240)
 check("SteamPipe templates, isolated export and cloud allowlist", prep.returncode==0, prep.stderr[-280:] if prep.returncode else "")

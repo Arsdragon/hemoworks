@@ -1,6 +1,9 @@
 extends CanvasLayer
 ## In-game medical monitor: vitals, waves, construction, inspection and menus.
 
+const ModelLab := preload("res://scripts/ui/model_lab.gd")
+var _lab: ModelLab
+var _field_models := preload("res://scripts/ui/field_models.gd").new()
 const TacticalMap = preload("res://scripts/ui/tactical_map.gd")
 const Widgets = preload("res://scripts/ui/hud_widgets.gd")
 const SAVE_PATH := RunFiles.MANUAL
@@ -61,6 +64,8 @@ var _goal_label: Label
 var _goal_key := ""
 var _build_buttons := {}
 var _build_cost_labels := {}
+var _build_images: Dictionary = {}
+var _classic_icons: bool
 var _tooltip_panel: PanelContainer
 var _tooltip_content: VBoxContainer
 var _tooltip_id := ""
@@ -74,6 +79,7 @@ var scope
 var _wave_stack: VBoxContainer
 var _wave_box: PanelContainer
 var _ability_box: PanelContainer
+var _ability_caption: Label
 var _toasts: Array = []
 var _menu_overlay: Control
 var _menu_panel: PanelContainer
@@ -157,6 +163,14 @@ func setup(s: Sim) -> void:
 	if OS.has_feature("android"):
 		get_tree().quit_on_go_back = false
 	sim = s
+	var organ_layer := get_parent().get_node_or_null("OrganLayer") as OrganLayer
+	if organ_layer != null:
+		_field_models.attach(organ_layer)
+	var current := preload("res://scripts/ui/organism_sound.gd").new()
+	current.sim = sim
+	add_child(current)
+	_classic_icons = ArkArt.classic()
+	Game.settings_changed.connect(_refresh_icons)
 	s.systems["session"] = RunState.new(s)
 	if Game.pending.get("load_path", "") == _manual_path() and FileAccess.file_exists(_manual_path()):
 		_own_manual = FileAccess.get_sha256(_manual_path())
@@ -463,6 +477,8 @@ func _build_ui() -> void:
 		scope = preload("res://scripts/ui/wave_scope.gd").new()
 		add_child(scope)
 		scope.setup(self, get_parent())
+		# The boss shortcut belongs to the field, below the help and pause sheets.
+		_root.move_child(scope.target, _controls_overlay.get_index())
 	if touch != null:
 		get_viewport().size_changed.connect(_fit_touch, CONNECT_DEFERRED)
 		_menu_panel.resized.connect(_fit_pause_dialog, CONNECT_DEFERRED)
@@ -764,7 +780,8 @@ func _build_ability_panel() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
 	panel.add_child(column)
-	column.add_child(_label("HUD_ABILITIES", 13, Color("#f9dbea")))
+	_ability_caption = _label("HUD_ABILITIES", 13, Color("#f9dbea"))
+	column.add_child(_ability_caption)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
@@ -898,7 +915,8 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 	if id != "remove":
 		glyph.tint = color
 		var sprite_id := str(definition.get("sprite", id))
-		glyph.icon_texture = ArkArt.icon(sprite_id)
+		glyph.icon_texture = ArkArt.field_icon(sprite_id)
+		_build_images[sprite_id] = glyph
 		if glyph.icon_texture != null:
 			glyph.tint = Color.from_string(str(definition.get("tint", "#ffffff")), Color.WHITE)
 	column.add_child(glyph)
@@ -912,6 +930,21 @@ func _make_build_button(id: String, width: float = 70.0) -> Button:
 	button.mouse_entered.connect(_on_build_hover_enter.bind(button, id))
 	button.mouse_exited.connect(_on_build_hover_exit.bind(button))
 	return button
+
+
+func _refresh_icons() -> void:
+	if _classic_icons == ArkArt.classic():
+		return
+	_classic_icons = ArkArt.classic()
+	for id: String in _build_images:
+		var glyph = _build_images[id]
+		if is_instance_valid(glyph):
+			glyph.icon_texture = ArkArt.field_icon(id)
+			glyph.queue_redraw()
+	if is_instance_valid(touch):
+		touch.refresh_icons()
+	if is_instance_valid(_inspector_content):
+		_update_inspector()
 
 
 func _on_build_hover_enter(button: Button, id: String) -> void:
@@ -1073,6 +1106,8 @@ func _rebuild_texts() -> void:
 	for child in _pulse_box.get_children():
 		if child is Label:
 			(child as Label).text = Loc.t("HUD_PULSE")
+	if _ability_caption != null:
+		_ability_caption.text = Loc.t("HUD_ABILITIES")
 	if _pace_label != null:
 		_pace_label.text = Loc.t("HUDP_PACE")
 	if _hp_title != null:
@@ -1381,14 +1416,9 @@ func _fill_wave_banner(n: int) -> void:
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icon = Widgets.Glyph.new()
 		icon.kind = enemy_id
-		icon.tint = Color(0.74, 0.45, 0.95) if not ResourceLoader.exists(
-			"res://assets/sprites/enemies/%s.png" % enemy_id) else Color.WHITE
+		icon.icon_texture = ArkArt.field_icon(enemy_id)
+		icon.tint = Color.WHITE if icon.icon_texture != null else Color(0.74, 0.45, 0.95)
 		icon.custom_minimum_size = Vector2(24.0, 24.0)
-		var texture_path := "res://assets/sprites/enemies/%s.png" % enemy_id
-		if ResourceLoader.exists(texture_path):
-			var loaded = load(texture_path)
-			if loaded is Texture2D:
-				icon.icon_texture = loaded as Texture2D
 		chip.add_child(icon)
 		var count_label := _label(str(count), 14, UITheme.TEXT)
 		chip.add_child(count_label)
@@ -1743,6 +1773,10 @@ func _insp_copy(a: Node, b: Node) -> void:
 			elif ba.has_theme_color_override(c):
 				ba.remove_theme_color_override(c)
 		return
+	if a is TextureRect and b is TextureRect:
+		if a.texture != b.texture:
+			a.texture = b.texture
+		return
 	if a is ProgressBar and b is ProgressBar:
 		var pa := a as ProgressBar
 		var pb := b as ProgressBar
@@ -1828,6 +1862,41 @@ func _fill_inspector() -> void:
 		_inspect_tissue(info)
 
 
+func _inspect_model(row: HBoxContainer, id: String) -> void:
+	if not has_pin() or not ModelLab.available(id):
+		return
+	var button := _button("LAB_SHORT", _open_model.bind(id), false, false)
+	button.set_meta("act", "model:"+id)
+	button.custom_minimum_size = Vector2(62, 46) if touch != null else Vector2(55, 40)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.accessibility_name = Loc.t("LAB_PICK", [ModelLab.label_for(id)])
+	button.tooltip_text = Loc.t("LAB_OPEN")
+	button.add_theme_font_override("font", ArkArt.font(760))
+	button.add_theme_color_override("font_color", ArkArt.AQUA)
+	row.add_child(button)
+
+
+func _open_model(id: String, from_scope: bool = false) -> void:
+	if from_scope:
+		if scope == null or not scope.is_open or _menu_kind != "" or _support_open() or _map_open():
+			return
+	elif is_menu_open():
+		return
+	if _lab != null or _controls_open or _evo_open() or sim.ended or not ModelLab.available(id):
+		return
+	var paused_before := get_tree().paused
+	get_tree().paused = true
+	_lab = ModelLab.new()
+	add_child(_lab)
+	_lab.dismissed.connect(func() -> void:
+		_lab = null
+		# Losing application focus while studying a specimen can open the pause menu.
+		if _menu_kind == "" and not sim.ended:
+			get_tree().paused = paused_before
+	)
+	_lab.setup(id)
+
+
 func _inspect_organ(o: Organ) -> void:
 	if o == null:
 		return
@@ -1837,13 +1906,17 @@ func _inspect_organ(o: Organ) -> void:
 	var organ_row := HBoxContainer.new()
 	organ_row.add_theme_constant_override("separation", 9)
 	_inspector_content.add_child(organ_row)
-	organ_row.add_child(ArkArt.glyph(str(o.def.get("sprite", o.def_id)), 40))
+	var portrait := ArkArt.glyph(str(o.def.get("sprite", o.def_id)), 40)
+	if not ArkArt.classic() and ArkArt.sculpt(o.def_id) != null:
+		portrait.texture = ArkArt.sculpt(o.def_id)
+	organ_row.add_child(portrait)
 	var organ_title := _label(title, 21, Defs.color(o.def))
 	organ_title.add_theme_font_override("font", ArkArt.font(740))
 	organ_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	organ_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	organ_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	organ_row.add_child(organ_title)
+	_inspect_model(organ_row, o.def_id)
 	_add_bar(Loc.t("HUD_HP"), o.hp, o.max_hp, UITheme.GOOD if o.hp > o.max_hp * 0.35 else UITheme.BAD,
 		"%d / %d" % [int(ceil(o.hp)), int(round(o.max_hp))])
 	# the figures: a two-column grid, then the infection on a row of its own (its trend is too
@@ -1884,7 +1957,7 @@ func _inspect_organ(o: Organ) -> void:
 	if tactical != null and not o.is_heart() and o.enabled and not o.connected and o.num("flow") > 0.0:
 		var route := _button(TouchGestures.phrase("PLAN_ACTION"), tactical.plan_organ.bind(o), false, false)
 		route.set_meta("act", "plan")
-		route.icon = ArkArt.icon("vessel")
+		route.icon = ArkArt.field_icon("vessel")
 		route.add_theme_constant_override("icon_max_width", 27)
 		_inspector_content.add_child(route)
 	if not o.is_heart():
@@ -2058,10 +2131,17 @@ func _inspect_vessel(info: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 9)
 	_inspector_content.add_child(row)
-	row.add_child(ArkArt.glyph(kind, 40))
+	var portrait := ArkArt.glyph(kind, 40)
+	var art := "valve_shut" if kind == "valve" and bool(info.get("valve_closed", false)) else kind
+	if not ArkArt.classic() and ArkArt.sculpt(art) != null:
+		portrait.texture = ArkArt.sculpt(art)
+	row.add_child(portrait)
 	var title := _label(Loc.field(definition, "name"), 21, _fallback_item_color(kind))
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(title)
+	_inspect_model(row, kind)
 	if stress > 1.0:
 		var alert := _label("PIPE_ALARM", 15, UITheme.WARN)
 		alert.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -2116,7 +2196,7 @@ func _inspect_vessel(info: Dictionary) -> void:
 	var button := _button(Loc.t("PIPE_REINFORCE", [_num(fee)]), _reinforce.bind(cell), false, false)
 	button.set_meta("act", "reinforce")
 	button.disabled = why != "" or sim.ended
-	button.icon = ArkArt.icon("artery")
+	button.icon = ArkArt.field_icon("artery")
 	button.add_theme_constant_override("icon_max_width", 39)
 	button.custom_minimum_size.y = 64.0 if touch != null else 48.0
 	button.tooltip_text = Loc.t(why) if why != "" else ""
@@ -2381,6 +2461,7 @@ var _organic_panels: Array = []
 var _membrane_time := 0.0
 
 func _prof_process(delta: float) -> void:
+	_field_models.advance()
 	var reduced: bool = UIMotion.reduced()
 	# notifications wait behind the pause / result window and the Evolution window instead of
 	# sticking out from under them; they do not age while hidden
@@ -3509,7 +3590,7 @@ func _restart_game() -> void:
 # ------------------------------------------------------------------ input
 
 func _unhandled_input(event: InputEvent) -> void:
-	if sim == null:
+	if sim == null or _lab != null:
 		return
 	if event is InputEventKey:
 		var key := event as InputEventKey
@@ -3600,7 +3681,7 @@ func _jump_to_chevron(screen_pos: Vector2) -> bool:
 
 ## True while the pause / settings / game-over menu or the support window covers the screen.
 func is_menu_open() -> bool:
-	return _menu_kind != "" or _support_open() or _map_open() or (scope != null and scope.is_open)
+	return _lab != null or _menu_kind != "" or _support_open() or _map_open() or (scope != null and scope.is_open)
 
 
 func _map_open() -> bool:

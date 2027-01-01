@@ -100,6 +100,7 @@ func _build() -> void:
 	_add_slider_row(col, "MENU_VOL_MUSIC", "vol_music")
 	_add_slider_row(col, "MENU_VOL_SFX", "vol_sfx")
 	_add_slider_row(col, "MENU_VOL_UI", "vol_ui")
+	_add_check(col, "LAB_QUIET", "mute_current", "LAB_QUIET_HINT")
 
 	# --- toggles (display), then the accessibility ones, each with a short line on what it does
 	_add_check(switches, "MENU_FULLSCREEN", "fullscreen")
@@ -107,6 +108,7 @@ func _build() -> void:
 	_add_fps_row(switches)
 	_add_check(switches, "MENU_HIGH_CONTRAST", "high_contrast", "UIP_DESC_HIGH_CONTRAST")
 	_add_check(switches, "MENU_REDUCED_MOTION", "reduced_motion", "UIP_DESC_REDUCED_MOTION")
+	_add_check(switches, "LAB_CLASSIC", "classic_sprites", "LAB_CLASSIC_HINT")
 	_add_check(switches, "MENU_EDGE_SCROLL", "edge_scroll", "UIP_DESC_EDGE_SCROLL")
 	_add_check(switches, "MENU_HOMEOSTASIS", "homeostasis_assist", "UIP_DESC_HOMEOSTASIS")
 

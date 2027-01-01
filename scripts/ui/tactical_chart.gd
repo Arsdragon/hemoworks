@@ -184,7 +184,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(hue, 0.40), false, 1.0)
 
 func _sprite(icon: String, pos: Vector2, side: float, alpha: float = 1.0) -> void:
-	var tex := ArkArt.icon(icon)
+	var tex := ArkArt.field_icon(icon)
 	if tex == null:
 		return
 	var dims := Vector2(tex.get_size())

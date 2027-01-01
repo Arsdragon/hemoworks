@@ -45,7 +45,7 @@ def check(dest, files):
     info,sums = build.manifest(files)
     if (dest/"SHA256SUMS.txt").read_text(encoding="utf-8") != sums:
         raise ValueError("Incorrect website checksum manifest")
-    roots = ("index.html","en/index.html","play/index.html","art/index.html","en/art/index.html")
+    roots = ("index.html","en/index.html","play/index.html","art/index.html","en/art/index.html","models/index.html","en/models/index.html")
     docs = {key:Page(dest/key) for key in roots}
     count = 0
     for name,doc in docs.items():
@@ -109,8 +109,36 @@ def check(dest, files):
     for path in dest.rglob("*"):
         if path.is_symlink() or path.name.startswith(".") or path.stat().st_size >= 24 * 1024 * 1024:
             raise ValueError(f"Invalid static asset {path.name}")
-    for name in ("client.js","play/player.js","art/atlas.js","art/catalogue.js","play/data-map.js"):
+    clip = dest/"models/Living-Atlas.mp4"
+    with ZipFile(files/pages.files["models"]) as pack:
+        if clip.read_bytes() != pack.read("HEMOWORKS-Blender/Living-Atlas.mp4"):
+            raise ValueError("The clip differs from the Blender pack")
+    streams = json.loads(subprocess.check_output(["ffprobe","-v","error","-of","json",
+        "-show_entries","stream=codec_name,width,height,nb_frames,duration,avg_frame_rate",clip]))["streams"]
+    if (len(streams) != 2 or streams[1]["codec_name"] != "aac" or abs(float(streams[1]["duration"])-18.) > .04
+            or streams[0]["codec_name"] != "h264" or streams[0]["nb_frames"] != "432"
+            or streams[0]["avg_frame_rate"] != "24/1" or float(streams[0]["duration"]) != 18.0
+            or (streams[0]["width"],streams[0]["height"]) != (1280,720)):
+        raise ValueError("Check Living Atlas video and sound")
+    for lang in ("ru", "en"):
+        cues = (dest/f"models/living-{lang}.vtt").read_text(encoding="utf-8")
+        if cues.count("-->") != 6 or "00:00:18.000" not in cues:
+            raise ValueError("Missing video descriptions for " + lang)
+    with ZipFile(files/pages.files["sound"]) as sounds:
+        for ext in ("mp3","wav"):
+            name = "HEMOWORKS-Sound."+ext
+            if (dest/"models"/name).read_bytes() != sounds.read("HEMOWORKS-Sound/"+name):
+                raise ValueError(f"Incorrect audio demo {name}")
+    for key in build.model_pages.NAMES:
+        game_audio = build.HERE.parent/f"assets/audio/lab/{key}.wav"
+        if (dest/f"models/audio/{key}.wav").read_bytes() != game_audio.read_bytes():
+            raise ValueError(f"Bad lab loop {key}")
+        game_file = build.HERE.parent/"assets/models"/(key+".glb")
+        if (dest/f"models/{key}.glb").read_bytes() != game_file.read_bytes():
+            raise ValueError(f"Bad model export {key}")
+    for name in ("models/glb.js","models/lab.js","client.js","play/player.js","art/atlas.js","art/catalogue.js","play/data-map.js"):
         subprocess.run(["node","--check",dest/name],check=True)
+    subprocess.run(["node",build.HERE.parent/"tools/check_web_audio.mjs",dest/"play/index.js"],check=True)
     subprocess.run(["node",Path(__file__).with_name("stream_check.mjs"),dest,files],check=True)
 
 
@@ -122,5 +150,6 @@ if __name__ == "__main__":
     args=parser.parse_args()
     check(args.site.resolve(), args.files.resolve())
     if args.dom:
+        subprocess.run(["node",Path(__file__).with_name("tests")/"models.mjs",args.site.resolve()],check=True)
         subprocess.run(["node",Path(__file__).with_name("tests")/"client.mjs",
                         args.site.resolve(),args.files.resolve()],check=True)

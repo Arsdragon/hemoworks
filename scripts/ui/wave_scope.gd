@@ -19,6 +19,7 @@ var _world
 var _waves
 var _sim: Sim
 var _cards: Array[Button] = []
+var _studies: Array[Button] = []
 var _next: Dictionary = {}
 var _seen_wave := -1
 var _boss
@@ -106,7 +107,7 @@ static func _word(node: Control, title: String, x: float, y: float, pt: int, ink
 	node.draw_string(ArkArt.font(weight), Vector2(x, y), title, align, w, pt, ink)
 
 static func _icon(node: Control, id: String, x: float, y: float, side: float) -> void:
-	var tex := ArkArt.icon(id)
+	var tex := ArkArt.field_icon(id)
 	if tex != null:
 		node.draw_texture_rect(tex, Rect2(x, y, side, side), false)
 
@@ -256,6 +257,7 @@ func close(sound: bool = true) -> void:
 	_shade.hide()
 	_shade.queue_free()
 	_cards.clear()
+	_studies.clear()
 	if _resume_tree and not _sim.ended and not _hud.is_menu_open():
 		get_tree().paused = false
 	_resume_tree = false
@@ -263,6 +265,8 @@ func close(sound: bool = true) -> void:
 		Audio.play_sfx("click")
 
 func _input(event: InputEvent) -> void:
+	if _hud._lab != null:
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key := event as InputEventKey
@@ -279,6 +283,9 @@ func _input(event: InputEvent) -> void:
 			_select(_selected + 1)
 		KEY_LEFT, KEY_UP:
 			_select(_selected - 1)
+		KEY_M:
+			if not _studies.is_empty():
+				_studies.front().pressed.emit()
 		KEY_HOME:
 			_go_next()
 		KEY_END:
@@ -337,6 +344,7 @@ func _fit_scope() -> void:
 	_detail.size = Vector2(812, 817) if _tall else Vector2(1384, 475)
 	_next_wave.position = Vector2(506, 1222) if _tall else Vector2(1076, 726)
 	_next_wave.size.y = 76 if _tall else 56
+	_fit_studies()
 	_detail.queue_redraw()
 	_frame.queue_redraw()
 
@@ -367,6 +375,29 @@ func _select(n: int) -> void:
 			tone if _selected == wave else Color(tone, 0.32), 2 if _selected == wave else 1, 3))
 		btn.queue_redraw()
 	_detail.queue_redraw()
+	for old in _studies:
+		_detail.remove_child(old)
+		old.queue_free()
+	_studies.clear()
+	for group: Dictionary in _waves.forecast(_selected):
+		var id := str(group.enemy)
+		# The portrait, name and count are one large target on a phone.
+		var b := _button(_detail, Rect2(), "", _hud._open_model.bind(id,true), LILAC)
+		b.accessibility_name = Loc.t("LAB_PICK", [Loc.field(Defs.enemy(id),"name")])
+		b.tooltip_text = Loc.t("LAB_OPEN")
+		b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		b.add_theme_stylebox_override("hover", UITheme.key_box(Color(LILAC,.065), Color(LILAC,.48),1,4))
+		b.add_theme_stylebox_override("pressed", UITheme.key_box(Color(LILAC,.115), LILAC,1,4))
+		b.set_meta("model", id)
+		_studies.append(b)
+	_fit_studies()
+
+func _fit_studies() -> void:
+	for i in _studies.size():
+		var b := _studies[i]
+		var y := 86 + (181 if _tall else 96)*i
+		b.position = Vector2(6,y)
+		b.size = Vector2(361,88)
 
 func _arrival(n: int) -> String:
 	if n <= _waves.wave:
@@ -431,6 +462,8 @@ func _draw_details() -> void:
 		_icon(_detail, id, 17, y + 7, 72)
 		_word(_detail, Loc.field(d, "name"), 102, y + 37, 21, ICE, 275)
 		_word(_detail, "×%d" % int(g.left), 102, y + 68, 22, tone, 190)
+		_detail.draw_style_box(UITheme.key_box(INK, Color(LILAC,.54),1,5), Rect2(205,y+43,153,37))
+		_word(_detail, Loc.t("LAB_OPEN"), 205, y+68, 19, LILAC, 153, HORIZONTAL_ALIGNMENT_CENTER)
 		var hp: float = maxf(1.0, Defs.num(d, "hp", 40.0) * _sim.diff("enemy_hp")) * float(g.hp_mult)
 		var hit: float = maxf(0.0, Defs.num(d, "damage", 5.0) * _sim.diff("enemy_damage"))
 		_word(_detail, str(ceili(hp)), 381, y + 52, 23, AQUA, 138)

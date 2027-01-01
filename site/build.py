@@ -7,9 +7,11 @@ import gzip
 import hashlib
 import json
 import shutil
+import subprocess
 
 import media
 import pages
+import model_pages
 
 HERE = Path(__file__).resolve().parent
 CHUNK = 7_500_000
@@ -92,11 +94,30 @@ def build(files, dest, cache):
             media.prepare(files,Path(tmp))
             media.reuse(files,Path(tmp),dest)
     assemble_player(files/"HEMOWORKS-Web.zip",dest/"play")
+    model_pages.assets(dest)
+    # Reuse the exact clip from the Blender pack. The full gallery stays
+    # available as an image for browsers without accelerated graphics.
+    with ZipFile(files/pages.files["models"]) as pack:
+        clip = dest/"models/Living-Atlas.mp4"
+        clip.write_bytes(pack.read("HEMOWORKS-Blender/Living-Atlas.mp4"))
+        with TemporaryDirectory() as work:
+            poster = Path(work)/"heart.png"
+            subprocess.run(["ffmpeg","-v","error","-ss","0.5","-i",str(clip),
+                            "-frames:v","1","-threads","1",str(poster)], check=True)
+            media.convert(poster,dest/"img/living-atlas.webp",1280,92)
+            full = Path(work)/"Atlas.png"
+            full.write_bytes(pack.read("HEMOWORKS-Blender/Atlas.png"))
+            media.convert(full,dest/"img/models.webp",3400,94)
+    with ZipFile(files/pages.files["sound"]) as pack:
+        for ext in ("mp3","wav"):
+            name = "HEMOWORKS-Sound."+ext
+            (dest/"models"/name).write_bytes(pack.read("HEMOWORKS-Sound/"+name))
     for en in (False,True):
         preview = "saves-en.webp" if en else "saves.webp"
         shutil.copyfile(HERE.parent/"docs"/"visual-remake"/preview, dest/"img"/preview)
         pages.page(dest,info,en)
         pages.gallery(dest,info,en)
+        model_pages.page(dest,info,en)
     print(f"Generated {sum(f.is_file() for f in dest.rglob('*'))} static files in {dest}")
 
 

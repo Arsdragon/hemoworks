@@ -1,5 +1,5 @@
 // Run real scripts against the built pages without a browser or network.
-// DOM stand-ins are limited to native dialogs, clipboard and scrolling.
+// DOM stand-ins cover media, native dialogs, clipboard and scrolling.
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -53,6 +53,54 @@ function page(folder, scripts, platform='', agent='', hash='') {
   return {w,d,$,all,key,copied:()=>clipboard, done(){ eq(errors,[],'no unhandled DOM errors');w.close(); }};
 }
 
+async function soundNavigation(folder) {
+  const {w,$,all,done}=page(folder,['client.js'],'Win32','Windows');
+  const player=$('#sound-reel'),film=$('#living-atlas'),buttons=all('.sound-cues button');
+  let ready=0,stopped=true,playingFilm=false,plays=0,ended=false;
+  Object.defineProperties(player,{
+    paused:{get:()=>stopped},ended:{get:()=>ended},readyState:{get:()=>ready}
+  });
+  Object.defineProperty(film,'paused',{get:()=>!playingFilm});
+  player.play=()=>{plays++;stopped=false;player.dispatchEvent(new w.Event('play'));return Promise.resolve();};
+  player.pause=()=>{stopped=true;};
+  film.pause=()=>{playingFilm=false;};
+  eq(buttons.map(b=>Number(b.dataset.at)),[0,3,6,9,12,15,18,22,24],'Sound cue timings');
+  eq(player.preload,'none','no audio until user action');
+  eq($('.sound-cues').hidden,false,'cue navigation available');
+  eq($('.sound-wave path').getAttribute('d').split('M').length,181,'stereo waveform detail');
+  eq($('.sound-cues [aria-current]'),null,'start silent');
+  playingFilm=true;
+  buttons[6].click();
+  eq(playingFilm,false,'reel pauses film');
+  eq(plays,1,'play inside the pointer gesture');
+  eq(player.currentTime,0,'wait before seeking until metadata is ready');
+  buttons[4].click();
+  ready=1;
+  player.dispatchEvent(new w.Event('loadedmetadata'));
+  eq(player.currentTime,12,'latest click takes priority while loading');
+  player.currentTime=20.3;
+  player.dispatchEvent(new w.Event('timeupdate'));
+  eq($('.sound-cues [aria-current]')===buttons[6],true,'chapter follows playback');
+  eq($('.sound-now').getAttribute('offset'),'0.6767','wave progress');
+  for(const button of buttons){
+    button.click();
+    eq(player.currentTime,Number(button.dataset.at),'seek on cue click');
+    eq(all('.sound-cues [aria-current]').length,1,'one selected cue');
+  }
+  playingFilm=true;
+  film.dispatchEvent(new w.Event('play'));
+  eq(stopped,true,'film pauses reel');
+  ended=true;
+  player.dispatchEvent(new w.Event('ended'));
+  eq($('.sound-cues [aria-current]'),null,'clear on end');
+  player.play=()=>Promise.reject(new Error('media unavailable'));
+  buttons[8].click();
+  await setImmediate();
+  eq($('.sound-cues [aria-current]'),null,'clear on blocked playback');
+  done();
+}
+for(const folder of ['', 'en/']) await soundNavigation(folder);
+
 async function landing(folder) {
   const {w,d,$,all,key,copied,done}=page(folder,['vendor/sha256.umd.min.js','client.js'],'Win32','Windows');
   eq($('#install-save').textContent.includes('JSON'),true,'transfer instructions');
@@ -87,7 +135,7 @@ async function landing(folder) {
   eq($('#viewer').open,false,'close screenshot');
   $('[data-check]').click();
   eq($('#checks').open,true,'digest dialog');
-  eq(all('.hashes li').length,12,'all release files');
+  eq(all('.hashes li').length,15,'all release files');
   $('[data-copy]').click();
   await setImmediate();
   eq(copied(),$('.hashes li code').textContent,'copy SHA-256');

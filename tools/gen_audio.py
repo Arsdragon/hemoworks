@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """HEMOWORKS procedural audio generator.
 
-Synthesizes every sound effect and both music loops from scratch with numpy.
-No samples, no third-party assets: everything here is generated math.
+Generates the original procedural sounds. The separate Sound recordings
+listed in tools/sound/game.sha256 are preserved when refreshing this bank.
 
 Output (mono, 16-bit PCM WAV):
     assets/audio/<name>.wav             44.1 kHz SFX
@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import math
+from pathlib import Path
 import os
 import wave
 
@@ -31,6 +32,8 @@ OUT_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "audio"
 )
 
+SOUND_LIST = Path(__file__).with_name("sound") / "game.sha256"
+KEEP = {line.split(maxsplit=1)[1] for line in SOUND_LIST.read_text(encoding="utf-8").splitlines() if line}
 rng = np.random.default_rng(SEED)
 # Extra sounds use their own generator: the original SFX and music must stay
 # byte-identical for the fixed seed, so they never consume draws from `rng`.
@@ -151,6 +154,10 @@ def normalize(x: np.ndarray, peak_db: float) -> np.ndarray:
 
 
 def write_wav(name: str, x: np.ndarray, sr: int, peak_db: float) -> None:
+    # Keep drawing the legacy samples in the original order so later sounds
+    # retain exactly the same random sequence. Only skip the disk write.
+    if name + ".wav" in KEEP:
+        return
     x = normalize(np.asarray(x, dtype=np.float64), peak_db)
     x = fade_edges(x, 4.0 if sr == SR_SFX else 0.0, sr)
     pcm = np.clip(x, -1.0, 1.0)

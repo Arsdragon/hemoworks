@@ -99,6 +99,7 @@ def skin(name, col, lo=None, hi=None, deep=None, sss=0.45, sss_col=None, sss_sca
     cells: strength of a soft voronoi cell pattern in the bump (lobules / alveoli)."""
     m, nt, b = _new_mat(name)
     N = nt.nodes; L = nt.links.new
+    # MixRGB input 0 is called Fac in Blender 4.3 and Factor in Blender 5.
     lo = lo or tint(col, -0.42)
     hi = hi or tint(col, 0.22)
     deep = deep or tint(col, -0.75)
@@ -145,7 +146,7 @@ def skin(name, col, lo=None, hi=None, deep=None, sss=0.45, sss_col=None, sss_sca
         ym.inputs['From Min'].default_value = y0; ym.inputs['From Max'].default_value = y1
         ym.inputs['To Min'].default_value = 0.0; ym.inputs['To Max'].default_value = yamt
         yx = N.new('ShaderNodeMixRGB'); yx.blend_type = 'MIX'
-        L(ym.outputs[0], yx.inputs['Factor']); L(base_out, yx.inputs['Color1'])
+        L(ym.outputs[0], yx.inputs[0]); L(base_out, yx.inputs['Color1'])
         yx.inputs['Color2'].default_value = hexc(ycol)
         base_out = yx.outputs['Color']
     def radial(cx, cy, rad, top):
@@ -162,7 +163,7 @@ def skin(name, col, lo=None, hi=None, deep=None, sss=0.45, sss_col=None, sss_sca
         return gm.outputs[0]
     for (sx_, sy_), srad, scol, samt in (spots or []):
         sm = N.new('ShaderNodeMixRGB'); sm.blend_type = 'MIX'
-        L(radial(sx_, sy_, srad, samt), sm.inputs['Factor']); L(base_out, sm.inputs['Color1'])
+        L(radial(sx_, sy_, srad, samt), sm.inputs[0]); L(base_out, sm.inputs['Color1'])
         sm.inputs['Color2'].default_value = hexc(scol)
         base_out = sm.outputs['Color']
     if attr:
@@ -171,7 +172,7 @@ def skin(name, col, lo=None, hi=None, deep=None, sss=0.45, sss_col=None, sss_sca
         am = N.new('ShaderNodeMath'); am.operation = 'MULTIPLY'; am.use_clamp = True
         L(at.outputs['Fac'], am.inputs[0]); am.inputs[1].default_value = aamt
         ax = N.new('ShaderNodeMixRGB'); ax.blend_type = 'MIX'
-        L(am.outputs[0], ax.inputs['Factor']); L(base_out, ax.inputs['Color1'])
+        L(am.outputs[0], ax.inputs[0]); L(base_out, ax.inputs['Color1'])
         ax.inputs['Color2'].default_value = hexc(acol)
         base_out = ax.outputs['Color']
     # cavity: ambient occlusion (+ pointiness) pulls the colour toward a deep saturated tone
@@ -189,7 +190,7 @@ def skin(name, col, lo=None, hi=None, deep=None, sss=0.45, sss_col=None, sss_sca
         mx = N.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'
         L(aom.outputs[0], mx.inputs[0]); L(pm.outputs[0], mx.inputs[1])
         mix = N.new('ShaderNodeMixRGB'); mix.blend_type = 'MIX'
-        L(mx.outputs[0], mix.inputs['Factor']); L(base_out, mix.inputs['Color1'])
+        L(mx.outputs[0], mix.inputs[0]); L(base_out, mix.inputs['Color1'])
         mix.inputs['Color2'].default_value = hexc(deep)
         base_out = mix.outputs['Color']
     L(base_out, b.inputs['Base Color'])
@@ -280,7 +281,7 @@ def glow_mat(name, col, strength=3.0, core=None, rim=0.0):
     L(lw.outputs['Facing'], mr.inputs['Value'])
     mr.inputs['To Min'].default_value = strength; mr.inputs['To Max'].default_value = strength * 0.35
     mix = N.new('ShaderNodeMixRGB')
-    L(lw.outputs['Facing'], mix.inputs['Factor'])
+    L(lw.outputs['Facing'], mix.inputs[0])
     mix.inputs['Color1'].default_value = hexc(core or tint(col, 0.6))
     mix.inputs['Color2'].default_value = hexc(col)
     L(mix.outputs['Color'], b.inputs['Emission Color'])
@@ -697,7 +698,7 @@ def sun(name, frm, energy, col=(1, 1, 1), angle=10):
 def setup_render(fill, size, enemy=False, center=None, world_col=None, world_str=None, sun_energy=None):
     sc = bpy.context.scene
     if USE_EEVEE:
-        sc.render.engine = 'BLENDER_EEVEE'
+        sc.render.engine = 'BLENDER_EEVEE' if bpy.app.version >= (5, 0, 0) else 'BLENDER_EEVEE_NEXT'
         try:
             sc.eevee.taa_render_samples = 64
             sc.eevee.use_raytracing = True
@@ -709,7 +710,9 @@ def setup_render(fill, size, enemy=False, center=None, world_col=None, world_str
         cy.device = 'CPU'
         cy.samples = SAMPLES
         cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.015
-        cy.use_denoising = True
+        # Linux distributions may ship Cycles without the CPU denoiser.
+        import _cycles
+        cy.use_denoising = bool(getattr(_cycles, 'with_openimagedenoise', False))
         try: cy.denoiser = 'OPENIMAGEDENOISE'
         except Exception: pass
         cy.max_bounces = 8; cy.diffuse_bounces = 3; cy.glossy_bounces = 3

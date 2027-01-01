@@ -6,6 +6,47 @@
   const tr = (r, e) => ru ? r : e;
   const files = Object.fromEntries($$('a[data-file]').map(a => [a.dataset.file, {file:a.download,link:a.href}]));
   const sizes = Object.fromEntries($$('a[data-size]').map(a=>[a.dataset.file,(Number(a.dataset.size)/1e6).toFixed(1)]));
+  const media = $$('video,audio');
+  for (const clip of media) clip.addEventListener('play',()=>{
+    for (const other of media) if (other!==clip && !other.paused) other.pause();
+  });
+  // Jump directly from the first user gesture, including on mobile Safari.
+  const reel=$('#sound-reel');
+  const cueGroup=$('.sound-cues');
+  if (reel && cueGroup) {
+    const cues=$$('button[data-at]',cueGroup);
+    const stops=$$('.sound-now');
+    let pending=null;
+    let selected=-1;
+    const mark=(seconds)=>{
+      const next=cues.reduce((n,button,i)=>seconds>=Number(button.dataset.at)?i:n,-1);
+      if (next!==selected) {
+        if (selected>=0) cues[selected].removeAttribute('aria-current');
+        selected=next;
+        if (next>=0) cues[next].setAttribute('aria-current','true');
+      }
+      const offset=Math.min(1,Math.max(0,seconds/30)).toFixed(4);
+      for (const stop of stops) stop.setAttribute('offset',offset);
+    };
+    const seek=()=>{
+      if (pending!==null && reel.readyState>0) {
+        reel.currentTime=pending;
+        pending=null;
+      }
+    };
+    reel.addEventListener('loadedmetadata',seek);
+    const sync=()=>mark(reel.ended ? -1 : pending ?? reel.currentTime);
+    for (const event of ['timeupdate','seeking','play','ended']) reel.addEventListener(event,sync);
+    const reset=()=>{pending=null;mark(-1);};
+    reel.addEventListener('error',reset);
+    for (const button of cues) button.addEventListener('click',()=>{
+      pending=Number(button.dataset.at);
+      mark(pending);
+      seek();
+      reel.play()?.catch(reset);
+    });
+    cueGroup.hidden=false;
+  }
   const $primary = $('#primary');
   const platforms = {windows:'Windows',linux:'Linux',arm:'Linux ARM64',android:'Android'};
   function pickPlatform(){

@@ -73,7 +73,8 @@ static func fit_menu(menu) -> void:
 		factor = minf(2.80, minf((area.size.x - 234) / 418.0, (area.size.y - 110) * 0.72 / height))
 		y = area.position.y + (area.size.y - height * factor - 60) * 0.85
 		x = area.get_center().x - maxf(col.get_combined_minimum_size().x, 418) * factor * 0.5
-	col.anchor_bottom = 0.0 if tall else 1.0
+	# Size is computed below on every rotation, so use a fixed top anchor.
+	col.anchor_bottom = 0.0
 	col.position = Vector2(roundf(x), roundf(y))
 	col.size = Vector2(418.0, height if tall else screen.y - 62)
 	col.scale = Vector2.ONE * factor

@@ -5,6 +5,7 @@ extends RefCounted
 ## No extra node or autoload. Normal transitions between scenes never drain.
 
 static var closing := false
+const SCENE_VOICES := &"ark_scene_voices"
 
 
 static func watch(tree: SceneTree) -> void:
@@ -59,6 +60,12 @@ static func _drain(tree: SceneTree, status: int) -> void:
 	# otherwise start brand-new sound effects after the last buffer drains.
 	if tree.current_scene != null:
 		tree.current_scene.propagate_call("set_process", [false])
+	# The field current and the optional model sound belong to their scenes,
+	# outside the autoload pools. Release them while mixing is still running.
+	for voice: Node in tree.get_nodes_in_group(SCENE_VOICES):
+		if voice is AudioStreamPlayer:
+			voice.stop()
+			voice.stream = null
 	for animation: Tween in tree.get_processed_tweens():
 		animation.kill()
 	var mixer := tree.root.get_node_or_null("Audio")
@@ -67,6 +74,10 @@ static func _drain(tree: SceneTree, status: int) -> void:
 	# Fast-forwarded tests can process thousands of frames per real second.
 	# The audio driver runs on wall time, independently of speed and pause.
 	var deadline := Time.get_ticks_msec() + 130
-	while Time.get_ticks_msec() < deadline:
+	# Movie Writer advances the mix once per frame. A single slow render can
+	# exceed the wall-time limit before the retiring voices have drained.
+	var remaining := 4
+	while remaining > 0 or Time.get_ticks_msec() < deadline:
+		remaining -= 1
 		await tree.process_frame
 	tree.quit(status)

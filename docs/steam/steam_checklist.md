@@ -4,7 +4,7 @@
 
 ## Что уже можно посмотреть
 
-В архиве `HEMOWORKS-Steam-Prep.zip` из [сборки RC 2](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.2) находятся следующие материалы.
+В архиве `HEMOWORKS-Steam-Prep.zip` из [сборки RC 3](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.3) находятся следующие материалы.
 
 | Каталог | Содержимое |
 | --- | --- |

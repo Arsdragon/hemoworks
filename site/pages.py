@@ -3,7 +3,7 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 base = "https://github.com/Arsdragon/hemoworks"
-rev = "v0.3.1-rc.2"
+rev = "v0.3.1-rc.3"
 sources = base
 guide = base + "/blob/" + rev + "/docs/visual-remake/README.md"
 release = base + "/releases/tag/" + rev
@@ -13,6 +13,8 @@ files = {
     "linux":"HEMOWORKS-Linux.zip", "arm":"HEMOWORKS-Linux-ARM64.zip",
     "web":"HEMOWORKS-Web.zip", "source":"HEMOWORKS-Source.zip",
     "artbook":"HEMOWORKS-Artbook.pdf", "art":"HEMOWORKS-Art-236.zip",
+    "blend":"HEMOWORKS.blend", "models":"HEMOWORKS-Blender.zip",
+    "sound":"HEMOWORKS-Sound.zip",
     "studio":"HEMOWORKS-Studio.zip", "steam":"HEMOWORKS-Steam-Prep.zip",
     "filmru":"HEMOWORKS-Gameplay-RU.mp4", "filmen":"HEMOWORKS-Gameplay-EN.mp4"
 }
@@ -49,7 +51,40 @@ mark='''<svg class="heart-mark" width="40" height="38" viewBox="0 0 44 39" aria-
 </svg>'''
 wordmark=mark+'<span class="brand-name">HEMOWORKS</span>'
 heartline='''<svg class="trace" width="60" height="22" viewBox="0 0 60 22" fill="none" aria-hidden="true"><path d="M1 12H16L20 7 25 19 31 1.5 36 15 40 11H59" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>'''
+def sound_preview(wav, en):
+    """Render the sampler's stereo peak envelope at build time. No client audio fetch."""
+    from array import array
+    import sys
+    import wave
+    bars = 180
+    strokes = []
+    with wave.open(str(wav), "rb") as src:
+        rate = src.getframerate()
+        if (rate,src.getsampwidth(),src.getnchannels(),src.getnframes()) != (48000,2,2,30*48000):
+            raise ValueError("Expected the 30-second stereo Sound reel")
+        for i in range(bars):
+            data = array("h", src.readframes(src.getnframes()//bars))
+            if sys.byteorder != "little":
+                data.byteswap()
+            peak = max(max(data), -min(data))
+            height = max(1, round(41 * (peak/32768)**.55))
+            strokes.append(f"M{i*4+2} {44-height}v{height*2}")
+    wave_svg = f'''<svg class="sound-wave" viewBox="0 0 720 88" aria-hidden="true" focusable="false">
+<defs><linearGradient id="playhead"><stop offset="0" stop-color="#ff94b0"/><stop class="sound-now" offset="0" stop-color="#ffce91"/><stop class="sound-now" offset="0" stop-color="#62eed4"/><stop offset="1" stop-color="#72cdff"/></linearGradient></defs>
+<path stroke="url(#playhead)" fill="none" stroke-width="2.6" stroke-linecap="round" d="{"".join(strokes)}"/></svg>'''
+    cues = [
+        (0,"Сердце","Heart"), (3,"Лёгкое","Lung"), (6,"Клапан","Valve"),
+        (9,"Бурильщик","Driller"), (12,"Фаг","Phage"), (15,"Деление","Fission"),
+        (18,"Постройка","Building"), (22,"Бой","Combat"), (24,"Споровая Мать","Spore Mother")
+    ]
+    title = "Play from this sound" if en else "Слушать с этого звука"
+    buttons = "".join(f'<button type="button" aria-controls="sound-reel" data-at="{at}"><span>0:{int(at):02d}</span> {english if en else russian}</button>'
+                      for at,russian,english in cues)
+    return wave_svg,f'<div class="sound-cues" role="group" aria-label="{title}" hidden>{buttons}</div>'
+
+
 def page(dest, info, en=False):
+ wave_svg,sound_cues=sound_preview(dest/'models/HEMOWORKS-Sound.wav',en)
  lang='en' if en else 'ru'
  root='../' if en else './'
  def L(r,e):return e if en else r
@@ -71,7 +106,7 @@ def page(dest, info, en=False):
  sub=L('Станьте иммунной системой живого корабля.','Become the immune system of a living ship.')
  summary=L('Стройте сеть сосудов и сдерживайте инфекцию.','Build a network of vessels and fight off infections.')
  dl=L('Скачать','Download')
- badge='RC 2'
+ badge='RC 3'
  payload_mb=round(sum(part.stat().st_size for part in (dest/'play'/'data').glob('*.bin'))/1e6)
  if payload_mb < 1:
     raise ValueError('Assemble the browser game before generating download pages')
@@ -195,7 +230,40 @@ def page(dest, info, en=False):
  def extra(k,title,subtitle,fmt="ZIP"):
     return f'<a class="item" {attrib(k)}><span><strong>{title}</strong><small>{subtitle}</small></span><span class="weight">{fmt} · {num(k)} {svg("save")}</span></a>'
  gallery=f'''<section id="gallery" class="collection" aria-labelledby="collection-title">
-<div class="wrap"><div class="cover">
+<div class="wrap">
+<div class="lab-feature">
+<div class="film-view lab-film">
+<video id="living-atlas" controls playsinline preload="none" width="1280" height="720" poster="{media}living-atlas.webp" aria-label="{L('Живой атлас. Шесть образцов в движении, 18 секунд со звуком','Living Atlas. Six specimens in motion, 18 seconds with sound')}">
+<source src="{root}models/Living-Atlas.mp4" type="video/mp4">
+<track kind="captions" src="{root}models/living-{lang}.vtt" srclang="{lang}" label="{L('Описание движений','Movement descriptions')}">
+<a href="{root}models/Living-Atlas.mp4">{L('Смотреть ролик','Watch clip')}</a></video>
+</div>
+<div class="collection-copy"><div class="eyebrow">{heartline}{L('28 моделей · Blender','28 models · Blender')}</div>
+<h2>{L('Лаборатория 3D','3D lab')}</h2>
+<p>{L('Поверните сердце, прислушайтесь к его ритму и проследите за движением камер. Загляните внутрь клапана или остановите фага перед атакой.','Turn the heart and listen to its rhythm as the chambers contract. Look inside a valve or freeze a phage before it strikes.')}</p>
+<div class="lab-links"><a href="models/" class="btn btn-secondary">{svg('view')}{L('Смотреть модели','Explore models')}</a>
+<a class="quiet" href="{media}models.webp">{svg('disc')}{L('Общий стенд','Gallery image')}</a></div>
+</div></div>
+<div class="material-list">
+{extra('blend',L('Общая сцена','Full scene'),L('Все образцы на одном стенде','All specimens on a single tray'),'BLEND')}
+{extra('models',L('Исходники моделей','Model collection'),L('28 образцов, проект ролика, GLB и просмотр без сети','28 specimens, film project, GLBs and offline viewer'))}
+</div>
+<section class="sound-preview" id="sound" aria-labelledby="sound-title">
+<div><div class="eyebrow">{heartline}{L("Звуки игры · 30 с","Game sounds · 30 s")}</div>
+<h3 id="sound-title">{L("Как звучит Носитель","Inside the Host")}</h3>
+<p>{L("От первого удара сердца до зова Споровой Матери. В этом фрагменте слышны только звуки игры.","From the first heartbeat to the Spore Mother’s call. Hear the game effects on their own.")}</p>
+{sound_cues}
+</div>
+<div class="sound-player">
+{wave_svg}
+<audio id="sound-reel" controls preload="none" aria-labelledby="sound-title">
+<source src="{root}models/HEMOWORKS-Sound.mp3" type="audio/mpeg">
+<source src="{root}models/HEMOWORKS-Sound.wav" type="audio/wav">
+</audio>
+<div class="sound-links"><a href="{root}models/HEMOWORKS-Sound.wav" download>{svg("save")} WAV</a><a href="{root}models/HEMOWORKS-Sound.mp3" download>{svg("save")} MP3</a></div>
+{extra("sound",L("Звуки и исходные записи","Sound effects and recordings"),L("Эффекты, течение и 28 циклов для моделей","Effects, ambience and 28 model loops"))}
+</div></section>
+<div class="cover">
 <div class="collection-art" aria-hidden="true"><img loading="lazy" alt="" src="{root}art/plates/p039.webp"></div>
 <div class="collection-copy"><div class="eyebrow">{heartline}{L('236 работ · 20 глав','236 works · 20 chapters')}</div>
 <h2 id="collection-title">{L('Атлас Носителя','Atlas of the Host')}</h2>
@@ -241,7 +309,7 @@ def page(dest, info, en=False):
 <dialog id="checks" aria-labelledby="checks-title"><div class="sheet">
 <div class="sheet-top">{svg('shield','security')}<h2 id="checks-title">{L("Проверка файлов","File verification")}</h2>{overlay_x()}</div>
 <p>{L("Выберите скачанный файл игры, ролик или материалы проекта. Сайт сверит его SHA-256 с оригиналом прямо в браузере. Файл останется на устройстве.","Select a downloaded game file, video or art package. Your browser will compare its SHA-256 hash with the original. The file stays on your device.")}</p>
-<div id="verify-form"><input type="file" id="local-file" accept=".apk,.zip,.pdf,.mp4" hidden>
+<div id="verify-form"><input type="file" id="local-file" accept=".apk,.zip,.blend,.pdf,.mp4" hidden>
 <button class="btn btn-primary" id="choose-file" type="button">{svg('folder')} {L("Выбрать файл","Choose file")}</button>
 <output id="result" aria-live="polite"></output></div>
 <details class="hashes"><summary>{L("Контрольные суммы","Checksums")} SHA-256 {svg("down")}</summary>

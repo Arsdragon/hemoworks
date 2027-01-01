@@ -253,7 +253,13 @@ func _item_name(id: String) -> String:
 func _icon(id: String) -> Texture2D:
 	if id == "" or id == "remove":
 		return ArkArt.icon("symbiont" if id == "" else "biomass")
-	return ArkArt.icon(id)
+	return ArkArt.field_icon(id)
+
+func refresh_icons() -> void:
+	if is_instance_valid(catalog):
+		catalog.icon = _icon(str(_tool.selected))
+	if is_instance_valid(goal_tool) and not _recommendation.is_empty():
+		goal_tool.icon = _icon(_recommendation)
 
 func _selected(id: String) -> void:
 	_goal_color()
@@ -391,6 +397,7 @@ func open_catalog() -> void:
 			cross.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			pic.free()
 		else:
+			pic.texture = _icon(id)
 			_put(card, pic, Rect2(10, 21, 66, 66))
 		_label(card, _item_name(id), Rect2(88, 8, 170, 61), 19, PAPER, 650)
 		var cost: float = _hud._item_cost(id)

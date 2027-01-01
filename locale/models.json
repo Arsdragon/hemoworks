@@ -1,0 +1,426 @@
+{
+	"LAB_OPEN": {
+		"ru": "Модель 3D",
+		"en": "3D model"
+	},
+	"LAB_SHORT": {
+		"ru": "3D",
+		"en": "3D"
+	},
+	"LAB_HEADING": {
+		"ru": "Лаборатория 3D",
+		"en": "3D lab"
+	},
+	"LAB_BACK": {
+		"ru": "Назад",
+		"en": "Back"
+	},
+	"LAB_NTH": {
+		"ru": "%02d / %02d",
+		"en": "%02d / %02d"
+	},
+	"LAB_PICK": {
+		"ru": "Образец %s",
+		"en": "View %s"
+	},
+	"LAB_TOUCH": {
+		"ru": "Одним пальцем вращайте, двумя приближайте и двигайте.",
+		"en": "Drag to rotate. Use two fingers to zoom and pan."
+	},
+	"LAB_MOUSE": {
+		"ru": "Тяните для поворота, с Shift для сдвига. Колесо меняет масштаб.",
+		"en": "Drag to rotate. Scroll to zoom. Shift and drag to pan."
+	},
+	"LAB_PLAY": {
+		"ru": "Запустить",
+		"en": "Play"
+	},
+	"LAB_PAUSE": {
+		"ru": "Пауза",
+		"en": "Pause"
+	},
+	"LAB_TOP": {
+		"ru": "Сверху",
+		"en": "Top view"
+	},
+	"LAB_RESET": {
+		"ru": "Сбросить вид",
+		"en": "Reset view"
+	},
+	"LAB_PLUS": {
+		"ru": "Приблизить",
+		"en": "Zoom in"
+	},
+	"LAB_MINUS": {
+		"ru": "Отдалить",
+		"en": "Zoom out"
+	},
+	"LAB_ANIMATION": {
+		"ru": "Фаза движения",
+		"en": "Animation phase"
+	},
+	"LAB_PREV": {
+		"ru": "Предыдущая модель",
+		"en": "Previous model"
+	},
+	"LAB_NEXT": {
+		"ru": "Следующая модель",
+		"en": "Next model"
+	},
+	"LAB_TIME": {
+		"ru": "%.1f из %.1f с",
+		"en": "%.1f of %.1f s"
+	},
+	"LAB_BODY": {
+		"ru": "Органы и клетки",
+		"en": "Organs and cells"
+	},
+	"LAB_INFECTION": {
+		"ru": "Инфекция",
+		"en": "Infection"
+	},
+	"LAB_ELITE": {
+		"ru": "Элитные особи",
+		"en": "Elite variants"
+	},
+	"LAB_BLOOD": {
+		"ru": "Кровоток",
+		"en": "Circulation"
+	},
+	"LAB_FOCUS": {
+		"ru": "Что рассмотреть",
+		"en": "Look closer"
+	},
+	"LAB_MITE_ARMOR": {
+		"ru": "Панцирный клещ",
+		"en": "Armored mite"
+	},
+	"LAB_MITE_FAST": {
+		"ru": "Стремительный клещ",
+		"en": "Swift mite"
+	},
+	"LAB_MITE_SPLIT": {
+		"ru": "Делящийся клещ",
+		"en": "Splitting mite"
+	},
+	"LAB_MITE_REGEN": {
+		"ru": "Клещ с регенерацией",
+		"en": "Regenerating mite"
+	},
+	"LAB_LOST": {
+		"ru": "Модель недоступна.",
+		"en": "Model unavailable."
+	},
+	"LAB_HINT_HEART": {
+		"ru": "Сначала сжимаются верхние камеры. За ними сокращаются желудочки. Между ними светится узел, который задаёт ритм.",
+		"en": "The upper chambers squeeze first. The ventricles follow. The glowing node between them sets the rhythm."
+	},
+	"LAB_HINT_LUNG": {
+		"ru": "Проследите путь от светлой трахеи до голубых пузырьков. При вдохе нижний край лёгкого опускается.",
+		"en": "Follow the pale windpipe into the blue air sacs. The lower edge of the lung drops as it fills."
+	},
+	"LAB_HINT_GUT": {
+		"ru": "Найдите светлые крупинки глюкозы. За ними по складкам кишечника прокатывается волна сокращения.",
+		"en": "Look for the bright grains of glucose. A wave of muscle contractions runs through the folds beneath them."
+	},
+	"LAB_HINT_LIVER": {
+		"ru": "Зелёные протоки сходятся в один у края печени. Поверните её боком и посмотрите, как меняется объём пузыря.",
+		"en": "The green ducts converge near the edge of the liver. Turn it sideways to see the gallbladder expand."
+	},
+	"LAB_HINT_MEMBRANE": {
+		"ru": "Угловые каналы остаются на месте, пока гибкие нити тянутся за ядром. Соседние мембраны так держат общую стенку.",
+		"en": "The corner channels hold still while the fibres follow the nucleus. This keeps adjacent membranes joined."
+	},
+	"LAB_HINT_MAST_CELL": {
+		"ru": "Разглядите два ряда розовых гранул. Во время выброса гистамина отдельные пузырьки отрываются от края.",
+		"en": "Look for two rings of pink granules. Individual vesicles drift away as the cell releases histamine."
+	},
+	"LAB_HINT_ANTIBODY_GLAND": {
+		"ru": "По краю железы растут двенадцать раздвоенных рецепторов. Приблизьте один и посмотрите, как расходятся его концы.",
+		"en": "Twelve forked receptors surround the gland. Zoom in on one to see its tips spread."
+	},
+	"LAB_HINT_LYMPH_NODE": {
+		"ru": "Золотистые фолликулы выстроились вдоль края. Тонкие ветви собираются в общий проток под выемкой.",
+		"en": "Golden follicles line the edge. The thin vessels meet in a single duct beneath the notch."
+	},
+	"LAB_HINT_NERVE_NODE": {
+		"ru": "Поставьте на паузу в начале импульса. Сначала расширяется центр узла, затем движение доходит до кончиков отростков.",
+		"en": "Pause at the start of a pulse. The centre expands first, then the movement reaches the tips."
+	},
+	"LAB_HINT_PUMP": {
+		"ru": "Пять спиральных волокон закручиваются вокруг трёх створок. С обратной стороны видно входное кольцо.",
+		"en": "Five spiralling fibres surround a three-leaf valve. Turn the pump over to find its inlet ring."
+	},
+	"LAB_HINT_STEM_CELL": {
+		"ru": "Четыре дочерние клетки расходятся вдоль светлых борозд. У каждой уже есть своё ядро.",
+		"en": "Four daughter cells separate along the bright grooves. Each has a nucleus of its own."
+	},
+	"LAB_HINT_MACROPHAGE": {
+		"ru": "Между двумя отростками уже поймана спора. Замедлите движение ползунком и проследите за захватом.",
+		"en": "A spore is caught between two arms. Drag the slider slowly to watch the arms close around it."
+	},
+	"LAB_HINT_COMPLEMENT": {
+		"ru": "В центре венчика расходятся двенадцать белковых столбиков. Сбоку хорошо видно, как открывается пора.",
+		"en": "Twelve protein columns spread apart in the centre of the crown. Turn it sideways to see the pore open."
+	},
+	"LAB_HINT_SPLEEN": {
+		"ru": "Светлые островки вдоль верхнего края служат фильтрами. Чуть ниже расходятся ветви селезёночных сосудов.",
+		"en": "Pale clusters line the upper edge of the filter. The splenic vessels branch just below them."
+	},
+	"LAB_HINT_NK_CELL": {
+		"ru": "Четыре яркие гранулы собраны у основания шипов. Во время разряда вся корона вытягивается вперёд.",
+		"en": "Four bright granules sit at the base of the spikes. The crown extends as the cell fires."
+	},
+	"LAB_HINT_VESSEL": {
+		"ru": "Сосуд показан в разрезе. Поверните эритроцит ребром и найдите две впадины на его поверхности.",
+		"en": "The cutaway reveals red blood cells. Look at one edge-on to see the dimples on both faces."
+	},
+	"LAB_HINT_ARTERY": {
+		"ru": "По широкой артерии эритроциты проходят в два ряда. По бокам стенку охватывают золотистые волокна.",
+		"en": "Red cells travel two abreast in the wider artery. Golden fibres wrap around the vessel wall."
+	},
+	"LAB_HINT_VALVE": {
+		"ru": "Перетащите ползунок к середине цикла. Обе створки сойдутся по всей ширине, перекрывая просвет.",
+		"en": "Move the slider halfway across. The two leaflets meet along the entire seam to close the valve."
+	},
+	"LAB_HINT_SPORE_MITE": {
+		"ru": "У клеща шесть лапок. Две крайние с одной стороны шагают вместе со средней лапкой с другой.",
+		"en": "The mite has six feet. The outer two on one side move with the middle foot on the opposite side."
+	},
+	"LAB_HINT_DRILLER": {
+		"ru": "Пока панцирные сегменты изгибаются, спиральный бур на отдельной оси делает два оборота за цикл.",
+		"en": "The armour flexes while the spiral drill turns on its own axis, twice per cycle."
+	},
+	"LAB_HINT_PHAGE": {
+		"ru": "Между двадцатью гранями капсида светится ядро. Перед уколом хвост укорачивается, а лапки расходятся.",
+		"en": "The core shines through twenty plates. The tail contracts and the jointed feet spread before injection."
+	},
+	"LAB_HINT_SPORE_MOTHER": {
+		"ru": "На спине Матери созревают выводковые капсулы. Под кристаллической каймой спрятаны три пары лап.",
+		"en": "Brood capsules mature on the Mother’s back. Three pairs of legs move beneath her crystal fringe."
+	},
+	"LAB_HINT_SPORE_SAC": {
+		"ru": "Посмотрите на мешок сбоку. Его верхушка раздувается, пока тонкие корни стелются по ткани.",
+		"en": "Turn the sac sideways. The crown swells while the fine roots spread across the tissue."
+	},
+	"LAB_HINT_TUMOR": {
+		"ru": "Вокруг центрального очага растут новые узелки. От них к краю тянутся изогнутые корни.",
+		"en": "Smaller nodules grow around the central focus. Curved roots reach out from the edge."
+	},
+	"LAB_HINT_MITE_ARMOR": {
+		"ru": "Серебристые пластины перекрывают друг друга и защищают бока. Сквозь зазоры видны суставы лап.",
+		"en": "Overlapping silver plates shield the flanks. Look through the gaps to see the leg joints."
+	},
+	"LAB_HINT_MITE_FAST": {
+		"ru": "Три голубых плавника заострены по ходу струй. Длинный центральный гребень виден и сверху, и сбоку.",
+		"en": "Three blue fins taper into the slipstream. The longer central fin stands out from above and from the side."
+	},
+	"LAB_HINT_MITE_SPLIT": {
+		"ru": "У четырёх лап растут зелёные капсулы с парными почками. После гибели клеща из них выходят две новые особи.",
+		"en": "Green capsules carry twin buds on four legs. Two new mites emerge when this one dies."
+	},
+	"LAB_HINT_MITE_REGEN": {
+		"ru": "Вокруг клеща вращаются четыре розовые дуги. Светлые кресты отмечают границу поля восстановления.",
+		"en": "Four pink arcs surround the mite. Bright crosses mark the perimeter of its healing field."
+	},
+	"LAB_ROLE": {
+		"ru": "В игре",
+		"en": "In play"
+	},
+	"LAB_PREV_SIGN": {
+		"ru": "‹",
+		"en": "‹"
+	},
+	"LAB_NEXT_SIGN": {
+		"ru": "›",
+		"en": "›"
+	},
+	"LAB_LARGER": {
+		"ru": "+",
+		"en": "+"
+	},
+	"LAB_SMALLER": {
+		"ru": "−",
+		"en": "−"
+	},
+	"LAB_ROLE_MITE_ARMOR": {
+		"ru": "Утолщённый панцирь защищает клеща от урона, но замедляет его.",
+		"en": "Thick plates help this mite absorb damage at the cost of speed."
+	},
+	"LAB_ROLE_MITE_FAST": {
+		"ru": "Успевает проскочить через короткий прострел. Замедлите его комплементом.",
+		"en": "This mite can dash past a short line of fire. Use complement to slow it down."
+	},
+	"LAB_ROLE_MITE_SPLIT": {
+		"ru": "Приготовьте защиту по площади. После гибели клеща останутся две быстрые цели.",
+		"en": "Keep area damage ready. When this mite falls, two fast targets take its place."
+	},
+	"LAB_ROLE_MITE_REGEN": {
+		"ru": "Восстанавливает здоровье на ходу. Сосредоточьте огонь на одной цели.",
+		"en": "Recovers health as it moves. Focus your fire to finish it off."
+	},
+	"LAB_ROLE_MACROPHAGE": {
+		"ru": "Глотает врагов вблизи и лечится с каждым укусом. Хорошо держит узкие проходы. Ест всё, кроме брокколи.",
+		"en": "Swallows nearby enemies and heals with each bite. Ideal for narrow passages. Eats everything except broccoli."
+	},
+	"LAB_ROLE_SPLEEN": {
+		"ru": "Собирает биомассу с павших врагов, ловит патогены в сосудах и очищает соседние органы от инфекции.",
+		"en": "Salvages biomass from fallen enemies, traps pathogens in blood vessels and clears infections in nearby organs."
+	},
+	"LAB_CLASSIC": {
+		"ru": "Классические спрайты",
+		"en": "Classic sprites"
+	},
+	"LAB_CLASSIC_HINT": {
+		"ru": "Вернуть прежний вид органов и врагов на поле.",
+		"en": "Restore the original organ and enemy art on the field."
+	},
+	"LAB_LAYER_HEART": {
+		"ru": "Сосуды и узел",
+		"en": "Vessels and node"
+	},
+	"LAB_LAYER_LUNG": {
+		"ru": "Дерево бронхов",
+		"en": "Airways"
+	},
+	"LAB_LAYER_GUT": {
+		"ru": "Складки и глюкоза",
+		"en": "Folds and glucose"
+	},
+	"LAB_LAYER_LIVER": {
+		"ru": "Жёлчные протоки",
+		"en": "Biliary ducts"
+	},
+	"LAB_LAYER_MEMBRANE": {
+		"ru": "Ядро и каналы",
+		"en": "Nucleus and channels"
+	},
+	"LAB_LAYER_MAST_CELL": {
+		"ru": "Гранулы гистамина",
+		"en": "Histamine granules"
+	},
+	"LAB_LAYER_ANTIBODY_GLAND": {
+		"ru": "Рецепторы",
+		"en": "Receptors"
+	},
+	"LAB_LAYER_LYMPH_NODE": {
+		"ru": "Фолликулы и проток",
+		"en": "Follicles and duct"
+	},
+	"LAB_LAYER_NERVE_NODE": {
+		"ru": "Нервные волокна",
+		"en": "Nerve fibres"
+	},
+	"LAB_LAYER_STEM_CELL": {
+		"ru": "Дочерние ядра",
+		"en": "Daughter nuclei"
+	},
+	"LAB_LAYER_PUMP": {
+		"ru": "Створки и волокна",
+		"en": "Valve and fibres"
+	},
+	"LAB_LAYER_MACROPHAGE": {
+		"ru": "Захваченная спора",
+		"en": "Captured spore"
+	},
+	"LAB_LAYER_COMPLEMENT": {
+		"ru": "Белковая пора",
+		"en": "Protein pore"
+	},
+	"LAB_LAYER_SPLEEN": {
+		"ru": "Фильтры и сосуды",
+		"en": "Filters and vessels"
+	},
+	"LAB_LAYER_NK_CELL": {
+		"ru": "Гранулы и шипы",
+		"en": "Granules and spines"
+	},
+	"LAB_LAYER_VESSEL": {
+		"ru": "Эритроциты",
+		"en": "Red blood cells"
+	},
+	"LAB_LAYER_ARTERY": {
+		"ru": "Эритроциты и спирали",
+		"en": "Blood cells and coils"
+	},
+	"LAB_LAYER_VALVE": {
+		"ru": "Створки клапана",
+		"en": "Valve leaflets"
+	},
+	"LAB_LAYER_SPORE_MITE": {
+		"ru": "Ходильные ноги",
+		"en": "Walking legs"
+	},
+	"LAB_LAYER_DRILLER": {
+		"ru": "Вращающийся бур",
+		"en": "Rotary drill"
+	},
+	"LAB_LAYER_PHAGE": {
+		"ru": "Ядро и чехол хвоста",
+		"en": "Core and tail sheath"
+	},
+	"LAB_LAYER_SPORE_MOTHER": {
+		"ru": "Выводковые капсулы",
+		"en": "Brood sacs"
+	},
+	"LAB_LAYER_SPORE_SAC": {
+		"ru": "Корни и споры",
+		"en": "Roots and spores"
+	},
+	"LAB_LAYER_TUMOR": {
+		"ru": "Корневые отростки",
+		"en": "Root filaments"
+	},
+	"LAB_LAYER_MITE_ARMOR": {
+		"ru": "Пластины панциря",
+		"en": "Armour plates"
+	},
+	"LAB_LAYER_MITE_FAST": {
+		"ru": "Плавники",
+		"en": "Stream fins"
+	},
+	"LAB_LAYER_MITE_SPLIT": {
+		"ru": "Капсулы деления",
+		"en": "Fission sacs"
+	},
+	"LAB_LAYER_MITE_REGEN": {
+		"ru": "Кольцо регенерации",
+		"en": "Healing ring"
+	},
+	"LAB_ISOLATE": {
+		"ru": "Выделить",
+		"en": "Isolate"
+	},
+	"LAB_WHOLE": {
+		"ru": "Показать всё",
+		"en": "Show all"
+	},
+	"LAB_ONLY": {
+		"ru": "Выделить деталь «%s»",
+		"en": "Isolate %s"
+	},
+	"LAB_QUIET": {
+		"ru": "Отключить шум течения",
+		"en": "Mute the current"
+	},
+	"LAB_QUIET_HINT": {
+		"ru": "Оставить пульс и звуки действий без фона течения.",
+		"en": "Keep the pulse and action sounds without the underwater ambience."
+	},
+	"LAB_LISTEN": {
+		"ru": "Слушать",
+		"en": "Listen"
+	},
+	"LAB_SILENCE": {
+		"ru": "Выключить",
+		"en": "Mute"
+	},
+	"LAB_START_AUDIO": {
+		"ru": "Включить звук модели и воспроизведение (S)",
+		"en": "Listen to the animated model (S)"
+	},
+	"LAB_STOP_AUDIO": {
+		"ru": "Отключить звук модели (S)",
+		"en": "Mute this model (S)"
+	}
+}

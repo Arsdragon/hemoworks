@@ -10,6 +10,7 @@ const BRIGHT := Color("#fff5f9")
 const SANS := preload("res://assets/fonts/Onest.ttf")
 const WARDS := "res://assets/branding/wards/%s.png"
 const ART := "res://assets/art/"
+const SCULPT := "res://assets/sculpt/%s.png"
 const ICONS := "res://assets/sprites/atlas/%s.png"
 const ORGANS := "res://assets/sprites/organs/%s.png"
 const ENEMIES := "res://assets/sprites/enemies/%s.png"
@@ -40,6 +41,26 @@ static func theme() -> Theme:
 		ui.set_font("font", "CheckButton", font(550))
 		ui.set_font("font", "OptionButton", font(600))
 	return ui
+
+
+static func sculpt(id: String) -> Texture2D:
+	var path := SCULPT % id
+	if not _icons.has(path) and ResourceLoader.exists(path):
+		_icons[path] = load(path) as Texture2D
+	return _icons.get(path)
+
+
+static func field_icon(id: String) -> Texture2D:
+	if not classic() and (Defs.organs.has(id) or Defs.enemies.has(id) or
+			id in ["valve", "valve_shut", "artery", "vessel"] or id.begins_with("mite_")):
+		var texture := sculpt(id)
+		if texture != null:
+			return texture
+	return icon(id)
+
+
+static func classic() -> bool:
+	return bool(Game.settings.get("classic_sprites", false))
 
 
 static func icon(id: String) -> Texture2D:

@@ -82,7 +82,7 @@ const {createSHA256} = createRequire(import.meta.url)(join(site,"vendor","sha256
 const records = (await readFile(join(site,"SHA256SUMS.txt"),"utf8")).trim().split("\n");
 for (const record of records) {
   const [expected, name] = record.split("  ");
-  assert.match(name,/^HEMOWORKS-[a-zA-Z0-9-]+\.(apk|zip|pdf|mp4)$/);
+  assert.match(name,/^HEMOWORKS(?:-[a-zA-Z0-9-]+\.(?:apk|zip|pdf|mp4)|\.blend)$/);
   const hasher = await createSHA256();
   hasher.init();
   for await (const chunk of createReadStream(join(release,name),{highWaterMark:2*1024*1024})){

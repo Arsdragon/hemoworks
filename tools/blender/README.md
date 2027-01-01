@@ -1,4 +1,8 @@
-# Blender sprite generator
+# HEMOWORKS · Blender
+
+[Living Atlas](living/README.md) includes the 28 editable Blender studies, the MCP client and server, the recipes for the animated glTF models and the new game art. The original sprites remain available from the game's **Classic sprites** setting.
+
+## Classic sprite generator
 
 Renders top-down orthographic 256x256 transparent PNGs (Blender 5.0, EEVEE, headless).
 

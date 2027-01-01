@@ -59,6 +59,8 @@ const ENTITY_CHAPTER := {
 const FOE_CHAPTER := {"spore_mite": 0, "driller": 1, "phage": 2, "spore_mother": 3, "spore_sac": 4, "tumor": 5}
 const VESSEL_CHAPTER := {"vessel": 0, "artery": 1, "valve": 2}
 const Catalog = preload("res://scripts/ui/art_catalogue.gd")
+const ModelLab := preload("res://scripts/ui/model_lab.gd")
+var _lab: ModelLab
 const Gallery = preload("res://scripts/ui/art_gallery.gd")
 var _gallery: Gallery
 var _gallery_state: Dictionary = {}
@@ -481,6 +483,8 @@ func _branch_name(bid: String) -> String:
 
 func _organ_texture(id: String, d: Dictionary) -> Texture2D:
 	var spr := str(d.get("sprite", id))
+	if not ArkArt.classic() and ArkArt.sculpt(spr) != null:
+		return ArkArt.sculpt(spr)
 	var path := ORGAN_DIR + spr + ".png"
 	if not ResourceLoader.exists(path):
 		return null
@@ -491,6 +495,8 @@ func _organ_texture(id: String, d: Dictionary) -> Texture2D:
 
 
 func _enemy_texture(id: String) -> Texture2D:
+	if not ArkArt.classic() and ArkArt.sculpt(id) != null:
+		return ArkArt.sculpt(id)
 	var path := ENEMY_DIR + id + ".png"
 	if not ResourceLoader.exists(path):
 		return null
@@ -835,7 +841,7 @@ func _organ_item(o: Dictionary) -> Dictionary:
 		"glyph": oid if vessel else "organ",
 		"name": Loc.field(d, "name"),
 		"tint": Defs.color(d, "color", UITheme.PINK),
-		"texture": ArkArt.icon(oid) if vessel else _organ_texture(oid, d),
+		"texture": (ArkArt.icon(oid) if ArkArt.classic() else ArkArt.sculpt(oid)) if vessel else _organ_texture(oid, d),
 		"vessel": vessel,
 		"def": d,
 	}
@@ -988,7 +994,32 @@ func _add_header(item: Dictionary, sub: String, hotkey: String) -> void:
 		link.add_theme_font_size_override("font_size", 16)
 		link.pressed.connect(open_atlas.bind(chapter, page))
 		UITheme.animate_key(link)
-		hb.add_child(link)
+		var links := VBoxContainer.new()
+		links.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		links.add_theme_constant_override("separation", 9)
+		hb.add_child(links)
+		if ModelLab.available(id):
+			var view := Button.new()
+			view.name = "OpenModel"
+			view.text = Loc.t("LAB_OPEN")
+			view.focus_mode = Control.FOCUS_NONE
+			view.add_theme_font_size_override("font_size", 17)
+			view.custom_minimum_size = Vector2(158, 53)
+			view.pressed.connect(open_model.bind(id))
+			UITheme.animate_key(view)
+			links.add_child(view)
+		link.size_flags_horizontal = Control.SIZE_FILL
+		link.custom_minimum_size.y = 48
+		links.add_child(link)
+
+
+func open_model(id: String) -> void:
+	if _lab != null or not ModelLab.available(id):
+		return
+	_lab = ModelLab.new()
+	add_child(_lab)
+	_lab.dismissed.connect(func() -> void: _lab = null)
+	_lab.setup(id)
 
 
 func _open_gallery(number: int) -> void:
@@ -1402,6 +1433,12 @@ func _input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if _lab != null:
+		return
+	if key.keycode == KEY_M and _tab in [0, 1]:
+		open_model(str(_current_item().get("id", "")))
+		_handled()
 		return
 	if _gallery != null:
 		if _gallery.handle_key(key):

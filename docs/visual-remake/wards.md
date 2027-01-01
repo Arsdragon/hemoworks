@@ -1,6 +1,6 @@
 # Одиннадцать отсеков Носителя
 
-[Играть в браузере](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=ru) · [Управление](README.md) · [Версия RC 2](../RC2.md) · [Оригиналы фонов](https://github.com/Arsdragon/hemoworks/releases/download/v0.3.1-rc.2/HEMOWORKS-Studio.zip)
+[Играть в браузере](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=ru) · [Управление](README.md) · [Версия RC 3](../RC3.md) · [Оригиналы фонов](https://github.com/Arsdragon/hemoworks/releases/download/v0.3.1-rc.3/HEMOWORKS-Studio.zip)
 
 Снимки сделаны в самой игре на нормальной сложности. На каждом открыт общий план. Нажмите **End** или рамку рядом с сердцем на мини-карте, чтобы увидеть всю сеть. Нажмите ещё раз, чтобы вернуться к работе над отдельной ветвью.
 

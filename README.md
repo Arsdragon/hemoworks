@@ -1,6 +1,6 @@
 # HEMOWORKS
 
-[Играть в браузере](https://hemoworks.mysticdough256.chatgpt.site/play/) · [Скачать игру](https://hemoworks.mysticdough256.chatgpt.site/) · [Файлы RC 2 и исходники](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.2) · [Что изменилось](docs/RC2.md)
+[Играть в браузере](https://hemoworks.mysticdough256.chatgpt.site/play/) · [Скачать игру](https://hemoworks.mysticdough256.chatgpt.site/) · [Файлы RC 3 и исходники](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.3) · [Живой атлас](https://hemoworks.mysticdough256.chatgpt.site/models/) · [Что изменилось](docs/RC3.md)
 
 **Вы управляете иммунной системой живого космического корабля.** Соедините сердце с лёгким и кишечником, чтобы запустить обмен веществ. Укрепите оборону у раны. Когда фаг проникнет в кровоток, придётся выбирать, какую ветвь перекрыть и какие органы временно оставить без питания.
 
@@ -13,6 +13,14 @@
 | Кровообращение и оборона | Карта Носителя |
 |---|---|
 | ![Сердце и работающие органы](docs/visual-remake/game.webp) | ![Выбор отсека кампании](docs/visual-remake/campaign.webp) |
+
+## Как рассмотреть работу органа
+
+Выберите в бою сердце, лёгкое или клапан и нажмите **3D** в закреплённой карточке. Кнопка **Выделить** покажет сосуды, бронхи или створки сквозь полупрозрачную оболочку. Потяните ползунок, чтобы сравнить фазы движения. Бой ждёт, пока вы не вернётесь. В **Прогнозе волн** можно так же открыть противника по его портрету.
+
+[![28 анимированных моделей из Blender](docs/visual-remake/models.jpg)](https://hemoworks.mysticdough256.chatgpt.site/models/)
+
+[Открыть сердце в игре](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=ru&model=heart) · [Сцена Blender](https://github.com/Arsdragon/hemoworks/releases/download/v0.3.1-rc.3/HEMOWORKS.blend) · [Все исходники моделей и автономный просмотрщик](https://github.com/Arsdragon/hemoworks/releases/download/v0.3.1-rc.3/HEMOWORKS-Blender.zip) · [Инструкция для Blender и MCP](tools/blender/living/README.md)
 
 ## Как вернуться в игру
 
@@ -51,6 +59,7 @@
 - **15 органов и клеток.** Сердце, лёгкое, кишечник, печень, мембрана, тучная клетка, железа антител, лимфоузел, нервный узел, стволовая клетка и насосный узел. В геноме можно открыть макрофаг, комплемент, селезёнку и NK-клетку.
 - **6 противников.** Споровый клещ, бурильщик, фаг, споровый мешок, Споровая Мать и опухоль.
 - **Развитие.** За ДНК изучайте 19 генов в четырёх ветвях. Внутри боя выбирайте из 12 мутаций с преимуществами и побочными эффектами. В игре 18 достижений.
+- **Лаборатория 3D.** В энциклопедии откройте живую модель, разверните её и посмотрите, как движутся отдельные части. Для игры на поле используются кадры тех же анимаций.
 - **Иллюстрированный атлас.** В энциклопедии 236 рисунков в 20 главах. Ищите по названию, главе или номеру. Нажмите на рисунок, чтобы рассмотреть детали.
 - **Настройки.** Русский и английский языки, три уровня сложности, высокий контраст, уменьшение движения и помощь гомеостаза.
 
@@ -69,6 +78,8 @@
 | Весь отсек / вернуться к прежнему ракурсу в бою | End |
 | Разведка на экране кампании | M |
 | Прогноз волн / памятка в обучении | F2 |
+| Модель в энциклопедии или первом ряду прогноза | M |
+| В лаборатории | ← / → для смены модели, F для выделения деталей, пробел для паузы, T для вида сверху, 0 для сброса ракурса |
 | Поиск в атласе | Ctrl+F |
 | На карте | Tab меняет режим, 1–4 переносят камеру к цели, колесо меняет масштаб, 0 возвращает общий вид |
 | План подключения | G для выбранного органа без крови, V / R для сравнения, Enter для постройки, Esc для отмены |
@@ -116,6 +127,9 @@ locale/             core.json + по одному JSON на задачу/экр�
 scenes/             main.tscn (меню), world.tscn (игра)
 shaders/            map.gdshader, menu_bg.gdshader, tactical_tissue.gdshader
 assets/             спрайты, атлас, фоны, шрифты, музыка и звуки
+assets/models/      28 анимированных GLB для лаборатории
+assets/sculpt/      виды сверху и листы анимации для боя
+tools/blender/      сцены, материалы, анимация и экспорт через MCP
 tools/              qa.py, art_assets.py, package_game.py, build_android.py, build.ps1, gen_audio.py
 export_presets.cfg  пресеты Windows Desktop, Linux, Linux ARM64, Web и Android
 ```
@@ -136,7 +150,11 @@ python tools/qa.py            # + все сложности и полный пр
 Отладочные аргументы (после `--`): `--mode=`, `--difficulty=`, `--seed=`, `--demo`, `--enemies`,
 `--sim=`, `--report`, `--shot=PATH`, `--bot`, `--tutbot`, `--stress=N`, `--mapcheck=N`.
 
-Дополнительные проверки и условия прогона описаны в [отчёте RC 2](docs/qa/RC2.md). Для подготовки материалов Steamworks есть [отдельная инструкция](docs/steam/steam_checklist.md). Публичные сборки запускаются автономно, без Steam. Исходники [сайта загрузки](site/README.md) включены в репозиторий.
+Дополнительные проверки и условия прогона описаны в [отчёте RC 3](docs/qa/RC3.md). Для подготовки материалов Steamworks есть [отдельная инструкция](docs/steam/steam_checklist.md). Публичные сборки запускаются автономно, без Steam. Исходники [сайта загрузки](site/README.md) включены в репозиторий.
+
+## Звуки игры
+
+В лаборатории нажмите **Слушать** или **S**, чтобы услышать выбранный образец. На поле слышны пульс, щелчки створок, шаги и атаки. В **Настройках** можно отключить шум течения отдельно от эффектов. Послушайте [30 секунд игры без музыки](https://hemoworks.mysticdough256.chatgpt.site/#sound) или скачайте [исходные записи и готовые эффекты](https://github.com/Arsdragon/hemoworks/releases/download/v0.3.1-rc.3/HEMOWORKS-Sound.zip).
 
 ## Исходная графика и звук
 
@@ -146,11 +164,11 @@ python tools/qa.py            # + все сложности и полный пр
 
 Старый [генератор моделей Blender](tools/blender/README.md) пишет в каталог игровых спрайтов.
 Для экспериментов запустите его в отдельной копии проекта. Скрипт `python tools/gen_audio.py`
-с зависимостью NumPy создаёт процедурные эффекты и звуковые циклы в `assets/audio/`.
+с зависимостью NumPy сохраняет прежние процедурные эффекты и оставляет файлы Sound нетронутыми. [Повторить монтаж](tools/sound/README.md).
 
 ## English
 
-[Play in your browser](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=en) · [Download](https://hemoworks.mysticdough256.chatgpt.site/en/) · [Files and source code](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.2)
+[Play in your browser](https://hemoworks.mysticdough256.chatgpt.site/play/?lang=en) · [Download](https://hemoworks.mysticdough256.chatgpt.site/en/) · [3D lab](https://hemoworks.mysticdough256.chatgpt.site/en/models/) · [Files and source code](https://github.com/Arsdragon/hemoworks/releases/tag/v0.3.1-rc.3)
 
 **HEMOWORKS** is a factory and tower defense game inside a living starship. Connect organs to a beating heart, keep oxygen and glucose flowing, and defend the vessel network from infection.
 
@@ -161,6 +179,10 @@ Open **Codex → Atlas** to explore 236 illustrations in 20 chapters. Press **Ct
 Open **Saved games** for a map preview and a choice of checkpoints. Select **Export a copy** to move one run to another device. Choose **Saved games → Open file**, check the preview and press **Play**. Save in the pause menu to keep it. Campaign wards must be unlocked on the destination device. Your profile, DNA and achievements stay on the original device.
 
 Press **M** on the campaign map to survey wounds and nutrients. Each unlocked ward has a practice mode with a separate save. In combat, **F2** shows the wave forecast. During the tutorial it opens a handbook with all 40 steps. Select a vessel with no tool equipped to preview its load after an artery upgrade.
+
+Select an organ or a vessel in battle and tap **3D**. You can also select an enemy portrait in the wave forecast. Rotate with one finger. Use two fingers to zoom and pan. The **Isolate** control reveals the moving structures beneath the outer surface. [Open a phage](https://hemoworks.mysticdough256.chatgpt.site/en/models/?model=phage) or [download the Blender files](https://github.com/Arsdragon/hemoworks/releases/download/v0.3.1-rc.3/HEMOWORKS-Blender.zip).
+
+Press **Listen** or **S** in the lab to hear each model. **Mute the current** in Settings turns off only the ambient flow. [Listen to the sound reel](https://hemoworks.mysticdough256.chatgpt.site/en/#sound) · [Download the Sound pack](https://github.com/Arsdragon/hemoworks/releases/download/v0.3.1-rc.3/HEMOWORKS-Sound.zip).
 
 Try **New game → Petri dish → Twin Wings → Start practice**. Open the ward map with **T**, choose **Blood flow** and press **G** to plan a connection. Compare vessel and artery costs with **V** and **R**. Press **Enter** to build or **Esc** to cancel. In the ward map, **Tab** cycles through threats, blood flow and nutrients. Use **1–4** to jump to a target and **H** to return to the heart. Each practice layout has a separate save slot. Save from the pause menu, then select the same layout and choose **Resume**.
 

@@ -78,4 +78,4 @@ Single player. English and Russian interface and text. High contrast and reduced
 
 ## AI content disclosure draft
 
-We used generative AI during development to create illustrations and visual references for the Host, organs, enemies, environments, medals, menus and the in-game atlas. We also used AI assistance for code, interface text, translations, tests and store materials. Game assets are prepared before distribution. The shipped game does not call a generative model to create new content while you play.
+We used generative AI during development to create illustrations and visual references for the Host, organs, enemies, environments, medals, menus and the in-game atlas. We also used AI assistance for Blender modelling and animation scripts, code, interface text, translations, tests and store materials. Game assets are prepared before distribution. The shipped game does not call a generative model to create new content while you play.

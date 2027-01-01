@@ -1,6 +1,6 @@
 # HEMOWORKS · Данные игрока / Player data
 
-Обновлено 29 декабря 2026 года. Это описание поведения текущей версии и подготовленных функций Steam. Перед выходом в магазине владелец проекта должен проверить контактные данные и юридические требования своей страны.
+Обновлено 30 декабря 2026 года. Это описание поведения текущей версии и подготовленных функций Steam. Перед выходом в магазине владелец проекта должен проверить контактные данные и юридические требования своей страны.
 
 ## Русский
 
@@ -10,11 +10,11 @@
 
 При экспорте партии игра записывает один файл JSON с картой, состоянием боя и другими данными этой партии. Профиль игрока и переписка с поддержкой в него не включаются. Импорт и проверка файла выполняются на устройстве. Способ передачи файла другому человеку или на другое устройство выбираете вы.
 
-При загрузке сайта и браузерной версии запросы получает хостинг ChatGPT Sites. Файлы для скачивания размещены на GitHub. Эти сервисы могут получать IP-адрес и обычные технические данные запроса. Если вы проверяете контрольную сумму через сайт, выбранный файл читается на вашем устройстве. Сам файл не отправляется разработчику.
+При загрузке сайта и браузерной версии запросы получает хостинг ChatGPT Sites. Лаборатория на сайте загружает выбранную модель с этого же сайта. Сборки игры и архивы размещены на GitHub. Локальный просмотрщик из архива Blender открывает файлы с устройства. Эти сервисы могут получать IP-адрес и обычные технические данные запроса. Если вы проверяете контрольную сумму через сайт, выбранный файл читается на вашем устройстве. Сам файл не отправляется разработчику.
 
 ### Поддержка в настольной версии
 
-Отправка письма добровольна. В Android и браузерной сборке RC 2 встроенная поддержка отключена. В Windows и Linux игру можно использовать без переписки.
+Отправка письма добровольна. В Android и браузерной сборке RC 3 встроенная поддержка отключена. В Windows и Linux игру можно использовать без переписки.
 
 - При первом обращении игра создаёт на устройстве случайный номер и секретный ключ. Они подтверждают доступ к переписке. Не делитесь файлом `support_id.json` или полными адресами запросов. На компьютере с общим профилем ОС другой пользователь этого профиля может прочитать ответы.
 - В поддержку передаются номер, ключ для проверки, текст, тема и указанное вами имя. Сервер сохраняет хеш ключа. При наличии локальной учётной записи поддержки игра проверяет ответы в меню и периодически обновляет открытый диалог.
@@ -36,11 +36,11 @@ HEMOWORKS is developed by Arsdrako. No account is required to play the desktop o
 
 Exporting creates a JSON file for one run, including its map and combat state. It excludes your player profile and support correspondence. Import and validation run locally. You choose how to transfer the file to another person or device.
 
-ChatGPT Sites hosts the website and browser game. GitHub hosts the downloads. These services may receive your IP address and normal request metadata. Checking a file's checksum in the browser reads the file on your device. The file is not uploaded to the developer.
+ChatGPT Sites hosts the website and browser game. The online 3D lab fetches the selected model from that site. GitHub hosts the game builds and archives. The offline viewer in the Blender ZIP reads the model data from your device. These services may receive your IP address and normal request metadata. Checking a file's checksum in the browser reads the file on your device. The file is not uploaded to the developer.
 
 ### Desktop support
 
-Sending a letter is optional. In-game support is disabled in the Android and browser builds of RC 2. Windows and Linux players can play without contacting support.
+Sending a letter is optional. In-game support is disabled in the Android and browser builds of RC 3. Windows and Linux players can play without contacting support.
 
 - The game generates a random player ID and a local secret when you first contact support. They provide access to your correspondence. Keep `support_id.json` and full request URLs private. People sharing the same OS account may have access to your messages.
 - The service receives your ID and key for authentication, your message, subject and any name you enter. The database stores a hash of the key. Once a local support identity exists, the game checks for replies from the menu and refreshes an open conversation periodically.

@@ -23,7 +23,7 @@ NOTICE_FILES = ["CREDITS.md", "assets/fonts/Onest-OFL.txt", "licenses/music_cc0.
 
 
 def web_loader(raw):
-    """Propagate loader failures to the HTML shell in the 4.7.2 Standard export.
+    """Fix bus routing, full-sample loops and startup errors in the 4.7.2 Web export.
 
     Godot's generated glue drops the result of the stream reader and of
     several promises during WASM setup. A reset connection can then leave
@@ -32,6 +32,22 @@ def web_loader(raw):
     """
     source = raw.decode("utf-8").replace("\r\n", "\n")
     changes = [
+        # Godot 4.7.2 maps AudioServer.add_bus() to addAt(-1). Bus.create()
+        # already appended the bus. Moving it again with JS splice(-2, ...)
+        # moves it ahead of Master, disconnecting Master from the speakers.
+        ("static addAt(index){const newBus=GodotAudio.Bus.create();if(index!==newBus.getId()){",
+         "static addAt(index){const newBus=GodotAudio.Bus.create();if(index>=0&&index!==newBus.getId()){"),
+        # All forward loops in HEMOWORKS run from zero to the end of the
+        # clip. A deferred 'ended' callback repeats the initial seek offset
+        # on every lap. Loop in the audio device so each new lap starts at
+        # zero even if a slow frame delays the main thread.
+        ("_addEndedListener(){if(this._onended!=null){",
+         "_addEndedListener(){const clip=this.getSample();"
+         'if(clip.loopMode==="forward"&&clip.loopBegin===0){this._source.loop=true}'
+         "if(this._onended!=null){"),
+        ("getPlaybackPosition(){return this._playbackPosition}",
+         "getPlaybackPosition(){const t=this._playbackPosition;"
+         "return this._source?.loop&&this._source.buffer?.duration?t%this._source.buffer.duration:t}"),
         ("onloadprogress(reader, controller).then(function () {\n\t\t\t\t\tcontroller.close();\n\t\t\t\t});",
          "return onloadprogress(reader, controller).then(function () {\n\t\t\t\t\tcontroller.close();\n"
          "\t\t\t\t}, function (err) { load_status.done = true; controller.error(err); });"),
@@ -80,7 +96,10 @@ F1 открывает управление. Пробел ставит игру �
 Задержите палец над клеткой во время строительства, чтобы рассмотреть её через лупу.
 На сенсорном экране выберите «Постройки» и проведите сосуд пальцем. Двумя пальцами двигайте и масштабируйте карту. В меню паузы есть инструкция по жестам.
 Откройте «Энциклопедия → Атлас». Ctrl+F ищет среди 236 рисунков по названию или номеру.
-Язык можно сменить в настройках.
+Нажмите M в энциклопедии или выберите «3D» у закреплённого органа или сосуда. В прогнозе волн коснитесь портрета врага.
+Поворачивайте модель пальцем или мышью, меняйте масштаб двумя пальцами или колёсиком. F выделяет детали, пробел останавливает движение.
+Нажмите S или «Слушать», чтобы услышать модель. Клавиши запятой и точки сдвигают анимацию на один кадр назад и вперёд.
+В настройках можно отключить шум течения, изменить язык и включить «Классические спрайты».
 
 Extract the entire archive.
 {eng}
@@ -102,7 +121,12 @@ Turn between portrait and landscape in the same game. Rotation cancels unfinishe
 Hold your finger over a tile while building to magnify it.
 On a touchscreen, choose Build and draw a vessel with one finger. Use two fingers to pan and zoom. Find the gesture guide in the pause menu.
 Open Codex → Atlas and press Ctrl+F to search 236 illustrations by name or number.
-Choose English or Russian in Settings.
+Press M in the Codex or select 3D on a pinned organ or vessel. Tap an enemy portrait in the wave forecast.
+Drag to rotate. Pinch or scroll to zoom. F isolates details and Space freezes motion.
+Press S or Listen to hear the model. Press comma or period to step backward or forward by one frame.
+In Settings you can mute the current, choose your language and toggle Classic sprites.
+
+https://hemoworks.mysticdough256.chatgpt.site/models/
 
 https://hemoworks.mysticdough256.chatgpt.site/
 https://github.com/Arsdragon/hemoworks
